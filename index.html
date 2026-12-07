@@ -118,6 +118,7 @@ body.dark-theme{--bg-color:#0b0b0c;--card-bg:rgba(26,26,29,.92);--text-color:#ff
 .pos-card-price{font-size:17px;font-weight:800;color:var(--brand-accent,#c6f432);margin-bottom:4px}
 .pos-card-left{font-size:13px;color:var(--sub-text);font-weight:600}
 .pos-add-btn{background:var(--brand-accent,#c6f432);color:#0b0b0c;border:none;width:40px;height:40px;border-radius:50%;font-size:22px;font-weight:700;cursor:pointer;align-self:flex-end;margin-top:8px}
+.pthumb{width:46px;height:46px;border-radius:10px;object-fit:cover;float:left;margin-right:10px;background:#2b2b2f}
 .search-row{display:flex;gap:8px}.search-row .input-box{flex:1}
 .scan-btn{background:var(--brand-accent,#c6f432);color:#0b0b0c;border:none;border-radius:14px;width:54px;height:54px;font-size:22px;cursor:pointer;margin-bottom:12px}
 #floating-cart{position:fixed;bottom:95px;left:50%;transform:translateX(-50%) translateY(120px);background:linear-gradient(135deg,#059669,#10b981);color:#fff;padding:14px 28px;border-radius:35px;display:flex;gap:15px;z-index:999;font-weight:800;font-size:16px;opacity:0;transition:.35s;cursor:pointer;box-shadow:0 15px 35px rgba(16,185,129,.4);pointer-events:none}
@@ -970,6 +971,12 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
         </div>
         <input type="text" id="inv-cat" list="cat-datalist" class="input-box" placeholder="Category (jaise Mobile, Cover, Charger) - munafa ke liye" autocomplete="off">
         <datalist id="cat-datalist"></datalist>
+        <div style="display:flex;align-items:center;gap:10px;margin:2px 0 12px">
+          <button type="button" class="btn btn-secondary" style="margin:0;width:auto;padding:12px 16px" onclick="document.getElementById('inv-photo').click()">📷 Product ki photo</button>
+          <img id="inv-photo-prev" alt="" style="display:none;width:56px;height:56px;border-radius:12px;object-fit:cover">
+          <button type="button" id="inv-photo-del" style="display:none;background:none;border:0;color:#f87171;font-size:20px;padding:6px" onclick="photoClear()" aria-label="Photo hatayein">✕</button>
+          <input type="file" id="inv-photo" accept="image/*" style="display:none" onchange="photoPick(this)">
+        </div>
         <button class="btn" onclick="addInventoryItem()">Save Product</button>
         <button class="btn btn-sm" style="margin-top:8px;background:#2b2b2f;color:#fff" onclick="printAllLabels()">🏷️ Sab products ke barcode labels print</button>
         <button class="btn btn-secondary" id="inv-cancel-btn" style="display:none" onclick="resetInventoryForm()">Edit cancel karein</button>
@@ -1479,7 +1486,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2026-12-19';
+const APP_VER='2026-12-21';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -2924,6 +2931,7 @@ const BT={
  electronics:{i:'🔌',l:'Electronics & Appliances',d:'Pankhe, iron, TV, bulb aur bijli ka saman.',f:[['brand','Brand'],['model','Model'],['warranty','Warranty','sel',WARR],['serial','Serial number (optional)']]},
  hardware:{i:'🔨',l:'Hardware & Construction',d:'Pipe, tools, paint, cement aur taameer ka saman.',f:[['unit','Unit','sel',['piece','kg','meter','feet','box','bag']],['size','Size'],['brand','Brand']]},
  clothing:{i:'👕',l:'Clothing & Footwear',d:'Kapre, joote aur fashion ka saman.',f:[['gender','Type','sel',['Gents','Ladies','Kids']],['size','Size','sel',['XS','S','M','L','XL','XXL','Free size','6','7','8','9','10','11']],['color','Color'],['brand','Brand']]},
+ watches:{i:'⌚',l:'Watches / Ghariyan',d:'Ghariyan: analog, digital aur smart watch, strap, battery, warranty aur serial number.',cats:['Gents Watch','Ladies Watch','Kids Watch','Smart Watch','Digital Watch','Wall Clock','Strap / Band','Battery / Cell','Accessories'],f:[['brand','Brand'],['model','Model'],['gender','Type','sel',['Gents','Ladies','Kids','Unisex']],['kind','Watch ki qism','sel',['Analog','Digital','Smart','Wall clock']],['strap','Strap','sel',['Leather','Steel','Rubber','Chain','Cloth']],['color','Color'],['warranty','Warranty','sel',WARR],['serial','Serial / Model no. (optional)']]},
  tailor:{i:'🧵',l:'Darzi / Tailor',d:'Silai ke orders: naap, advance, delivery date aur customer ko WhatsApp. Kapre ya saman bhi bech sakte hain.',f:[['unit','Unit','sel',['piece','meter','gaz','suit']],['color','Color'],['brand','Brand']]},
  gym:{i:'🏋️',l:'Gym / Fitness Club',d:'Members, monthly fees, expiry, attendance aur WhatsApp reminder. Supplements ya drinks bhi bech sakte hain.',f:[['unit','Unit','sel',['piece','pack','kg','scoop','bottle']],['brand','Brand'],['expiry','Expiry date','date']]},
  pharmacy:{i:'💊',l:'Medical Store / Pharmacy',d:'Dawai ki dukaan: patta/dabba aur khuli goli dono bik sakti hain, stock aur munafa goliyon ke hisab se.',f:[['form','Type','sel',['Tablet','Capsule','Syrup','Injection','Cream / Ointment','Drops','Other']],['company','Company'],['salt','Salt / Formula'],['batch','Batch no.'],['expiry','Expiry date','date']]},
@@ -4792,7 +4800,7 @@ function renderInventoryList(){
     if(q&&!name.toLowerCase().includes(q)&&!String(it.code||'').toLowerCase().includes(q)&&!attrLine(it).toLowerCase().includes(q))continue;
     if(shown>=invLimit){more++;continue}
     shown++;
-    html+=`<div class="list-item${ic('inv:'+name)}"><div><strong>${esc(name)}</strong> ${isLow(it)?`<span class="low-stock-badge">⚠️ Low (${esc(stockTxt(it))})</span>`:''}<br>${attrLine(it)?`<small style="color:#c6f432">${esc(attrLine(it))}</small><br>`:''}${it.wholesalePrice>0?`<small style="color:#a78bfa">Thok: Rs ${fmt(it.wholesalePrice)}</small><br>`:''}<small>Code: ${esc(it.code||'N/A')} | Qty: ${esc(stockTxt(it))} | Cost: ${packOf(it)>1?fmt(it.costPrice*packOf(it))+'/patta':fmt(it.costPrice)} | Alert: ${packOf(it)>1?stockTxt({qty:lowOf(it),pack:it.pack}):lowOf(it)}</small></div>
+    html+=`<div class="list-item${ic('inv:'+name)}"><div>${imgOk(it.img)?'<img class="pthumb" alt="" loading="lazy" src="'+it.img+'">':''}<strong>${esc(name)}</strong> ${isLow(it)?`<span class="low-stock-badge">⚠️ Low (${esc(stockTxt(it))})</span>`:''}<br>${attrLine(it)?`<small style="color:#c6f432">${esc(attrLine(it))}</small><br>`:''}${it.wholesalePrice>0?`<small style="color:#a78bfa">Thok: Rs ${fmt(it.wholesalePrice)}</small><br>`:''}<small>Code: ${esc(it.code||'N/A')} | Qty: ${esc(stockTxt(it))} | Cost: ${packOf(it)>1?fmt(it.costPrice*packOf(it))+'/patta':fmt(it.costPrice)} | Alert: ${packOf(it)>1?stockTxt({qty:lowOf(it),pack:it.pack}):lowOf(it)}</small></div>
       <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><strong>${packOf(it)>1?'Rs '+fmt(it.sellPrice*packOf(it))+'/patta':'Rs '+it.sellPrice}</strong>${packOf(it)>1?'<small style="color:var(--sub-text)">Rs '+fmt(it.sellPrice)+' / goli</small>':''}
       <div style="display:flex;gap:6px"><button class="edit-btn" data-name="${esc(name)}" onclick="printLabelFor(this.dataset.name)">🏷️</button><button class="edit-btn" data-name="${esc(name)}" onclick="editInventoryItem(this.dataset.name)">Edit</button>
       <button class="del-btn" data-name="${esc(name)}" onclick="deleteInventoryItem(this.dataset.name)">Delete</button></div></div></div>`;
@@ -4804,6 +4812,30 @@ function renderInventoryList(){
   if(cl)cl.innerHTML=[...new Set([...((BT[bizType]||{}).cats||[]),...Object.values(inventoryStock).map(i=>i.category).filter(Boolean)])].map(n=>`<option value="${esc(n)}">`).join('');
 }
 
+/* ===== Product ki photo: chhoti (160px) JPEG, product ke document mein hi save (Storage ki zaroorat nahi) ===== */
+let invImg=null; /* null = badla nahi, '' = hata di, 'data:...' = nayi */
+const imgOk=v=>typeof v==='string'&&v.length<=20000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v);
+function photoShow(src){
+  const im=document.getElementById('inv-photo-prev'),dl=document.getElementById('inv-photo-del');if(!im)return;
+  if(src&&imgOk(src)){im.src=src;im.style.display='block';dl.style.display='inline-block'}else{im.removeAttribute('src');im.style.display='none';dl.style.display='none'}
+}
+function photoClear(){invImg='';photoShow('')}
+async function photoPick(inp){
+  const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+  if(!/^image\//.test(f.type))return alert('Sirf tasveer chunein.');
+  try{
+    const url=URL.createObjectURL(f);
+    const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+    URL.revokeObjectURL(url);
+    const S=160,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+    const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,m=Math.min(w,h);
+    x.fillStyle='#fff';x.fillRect(0,0,S,S);x.drawImage(im,(w-m)/2,(h-m)/2,m,m,0,0,S,S);
+    let q=.7,d=c.toDataURL('image/jpeg',q);
+    while(d.length>14000&&q>.25){q-=.1;d=c.toDataURL('image/jpeg',q)}
+    if(!imgOk(d))return alert('Ye tasveer use nahi ho saki. Doosri try karein.');
+    invImg=d;photoShow(d);
+  }catch(e){alert('Tasveer khul nahi saki. Doosri try karein.')}
+}
 function addInventoryItem(){
   if(!can('Owner','Manager'))return alert('Sirf Owner/Manager ye kar sakta hai!');
   const name=document.getElementById('inv-name').value.trim();
@@ -4831,7 +4863,8 @@ function addInventoryItem(){
   if(code){const dup=Object.keys(inventoryStock).find(n=>inventoryStock[n].code===code&&(!editing||inventoryStock[n].id!==editing.id));if(dup)return alert('Ye barcode "'+dup+'" ke liye pehle se hai!')}
   const id=editing?editing.id:newId('products');
   if(editing&&editingProduct!==name&&cartItems[editingProduct]){delete cartItems[editingProduct];updateFloatingCart()}
-  wr(fb.F.setDoc(dref('products',id),{name,code,costPrice:cost,sellPrice:price,wholesalePrice:Math.max(0,wpk),qty,low,pack:pk,category:document.getElementById('inv-cat').value.trim().slice(0,30),attrs:readExtra()}));
+  {const keepImg=invImg===null?(editing&&imgOk(editing.img)?editing.img:''):invImg;
+  wr(fb.F.setDoc(dref('products',id),Object.assign({name,code,costPrice:cost,sellPrice:price,wholesalePrice:Math.max(0,wpk),qty,low,pack:pk,category:document.getElementById('inv-cat').value.trim().slice(0,30),attrs:readExtra()},keepImg?{img:keepImg}:{})))}
   if(editing){
     if(editing.sellPrice!==price)audit('Bechne ki qeemat badli',name+': Rs '+editing.sellPrice+' → Rs '+price);
     if(editing.costPrice!==cost)audit('Cost qeemat badli',name+': Rs '+editing.costPrice+' → Rs '+cost);
@@ -4842,7 +4875,7 @@ function addInventoryItem(){
 }
 function editInventoryItem(name){
   const it=inventoryStock[name];if(!it)return;
-  editingProduct=name;
+  editingProduct=name;invImg=null;photoShow(it.img);
   document.getElementById('inv-name').value=name;document.getElementById('inv-code').value=it.code||'';
   document.getElementById('inv-cat').value=it.category||'';{const pk=(bizType==='pharmacy')?packOf(it):1;
   document.getElementById('inv-cost').value=fmt(it.costPrice*pk);document.getElementById('inv-price').value=fmt(it.sellPrice*pk);document.getElementById('inv-wprice').value=it.wholesalePrice?fmt(it.wholesalePrice*pk):'';
@@ -4854,7 +4887,7 @@ function editInventoryItem(name){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function resetInventoryForm(){
-  editingProduct=null;
+  editingProduct=null;invImg=null;photoShow('');
   ['inv-name','inv-code','inv-cost','inv-price','inv-wprice','inv-qty','inv-low','inv-cat','inv-pack','inv-loose'].forEach(i=>document.getElementById(i).value='');
   renderExtra();document.getElementById('inv-pack-hint').innerText='';
   document.getElementById('inv-form-title').innerText='Inventory Stock';
@@ -4900,7 +4933,7 @@ function renderPosProducts(filter=''){
     const bdg=out?'<span class="bdg out">OUT OF STOCK</span>':(isLow(it)?'<span class="bdg">'+esc(stockTxt(it))+' LEFT</span>':'');
     const price=pk>1?'Rs '+fmt(it.sellPrice)+'<small>/goli</small>':'Rs '+fmt(it.sellPrice);
     html+=`<div class="sc${out?' off':''}${ic('pos:'+name)}" data-name="${esc(name)}" onclick="addToCart(this.dataset.name,this)">
-      <div class="tile" style="background:linear-gradient(135deg,${tileColor(name)},${tileColor(name)}aa)">${esc(name.charAt(0).toUpperCase())}${bdg}</div>
+      <div class="tile" style="${imgOk(it.img)?'background:#fff url('+it.img+') center/cover':'background:linear-gradient(135deg,'+tileColor(name)+','+tileColor(name)+'aa)'}">${imgOk(it.img)?'':esc(name.charAt(0).toUpperCase())}${bdg}</div>
       <div class="nm">${esc(name)}</div>
       <div class="pr">${price}</div>
       ${out?'<small>Out of stock</small>':'<small>'+esc(stockTxt(it))+' left</small>'}
@@ -5209,13 +5242,22 @@ async function publishCatalog(){
     const av=stockOfIt(it);
     if(hide0&&av<=0)return;
     if(!(it.sellPrice>0))return;
-    items.push({n:String(it.name).slice(0,60),p:fmt(it.sellPrice),c:String(it.category||'').slice(0,24),a:av>0?1:0});
+    const o={n:String(it.name).slice(0,60),p:fmt(it.sellPrice),c:String(it.category||'').slice(0,24),a:av>0?1:0};
+    if(imgOk(it.img)){o.k=String(it.id).slice(0,24);o._img=it.img}
+    items.push(o);
   });
   if(!items.length)return alert('Koi product nahi mila. Pehle products jodein (qeemat ke saath).');
   items.sort((a,b)=>a.n.localeCompare(b.n));
   let cut=0;if(items.length>500){cut=items.length-500;items.length=500}
   try{
-    await fb.F.setDoc(fb.F.doc(fb.db,'catalog',activeOwnerUid),{name:String(storeName||'Dukaan').slice(0,100),phone:ph,addr:String(shopAddr||'').slice(0,120),items,upd:Date.now()});
+    /* tasveerein alag chhote documents mein (har ek ~700KB se kam), taake catalog ka main document halka rahe */
+    const chunks=[];let cur={},sz=0;
+    items.forEach(o=>{if(o._img){if(sz+o._img.length>700000){chunks.push(cur);cur={};sz=0}cur[o.k]=o._img;sz+=o._img.length}delete o._img});
+    if(sz>0)chunks.push(cur);
+    let oldPc=0;try{const od=await fb.F.getDoc(fb.F.doc(fb.db,'catalog',activeOwnerUid));if(od.exists())oldPc=+(od.data().pc||0)}catch(e){}
+    for(let i=0;i<chunks.length;i++)await fb.F.setDoc(fb.F.doc(fb.db,'catalog',activeOwnerUid,'pics',String(i)),{m:chunks[i]});
+    await fb.F.setDoc(fb.F.doc(fb.db,'catalog',activeOwnerUid),{name:String(storeName||'Dukaan').slice(0,100),phone:ph,addr:String(shopAddr||'').slice(0,120),items,pc:chunks.length,upd:Date.now()});
+    for(let i=chunks.length;i<oldPc;i++){try{await fb.F.deleteDoc(fb.F.doc(fb.db,'catalog',activeOwnerUid,'pics',String(i)))}catch(e){}}
     try{localStorage.setItem('ms_cat_on_'+activeOwnerUid,new Date().toLocaleString());localStorage.setItem('ms_cat_ph_'+activeOwnerUid,ph)}catch(e){}
     catShow();toast('Catalog publish ho gaya ✓ ('+items.length+' products)');
     if(cut)alert('Sirf pehle 500 products dikhaye gaye. '+cut+' aur products chhoot gaye.');
@@ -5225,7 +5267,9 @@ function catCopy(){const e=document.getElementById('cat-url');if(!e)return;try{n
 function catShare(){window.open('https://wa.me/?text='+encodeURIComponent((storeName||'Dukaan')+' ki online dukaan:\n'+catLink()),'_blank')}
 async function catOff(){
   if(!confirm('Online dukaan band karein? Link kaam karna chhor dega.'))return;
-  try{await fb.F.deleteDoc(fb.F.doc(fb.db,'catalog',activeOwnerUid));try{localStorage.removeItem('ms_cat_on_'+activeOwnerUid)}catch(e){}catShow();toast('Online dukaan band ✓')}catch(e){showErr(e)}
+  try{let pc=0;try{const od=await fb.F.getDoc(fb.F.doc(fb.db,'catalog',activeOwnerUid));if(od.exists())pc=+(od.data().pc||0)}catch(e){}
+    for(let i=0;i<pc;i++){try{await fb.F.deleteDoc(fb.F.doc(fb.db,'catalog',activeOwnerUid,'pics',String(i)))}catch(e){}}
+    await fb.F.deleteDoc(fb.F.doc(fb.db,'catalog',activeOwnerUid));try{localStorage.removeItem('ms_cat_on_'+activeOwnerUid)}catch(e){}catShow();toast('Online dukaan band ✓')}catch(e){showErr(e)}
 }
 function setOnlineSub(sub,btn){
   selectedOnlineSub=sub;
@@ -6246,6 +6290,7 @@ const DEMO_SETS={
  mobile:[['Fast Charger 20W',450,750,'Charger'],['Type-C Cable',120,250,'Cable'],['Bluetooth Earbuds',900,1500,'Earbuds'],['Mobile Cover',80,250,'Cover'],['Glass Protector',40,150,'Glass'],['Power Bank 10000mAh',1800,2600,'Power Bank'],['Handsfree',90,200,'Earbuds'],['Memory Card 32GB',500,750,'Memory'],['Phone Stand',100,250,'Accessory'],['Car Charger',250,450,'Charger']],
  clothing:[['Gents Shirt',900,1500,'Gents'],['Gents Jeans',1300,2200,'Gents'],['Ladies Kurti',1100,1800,'Ladies'],['Kids Frock',700,1200,'Kids'],['Lawn Suit 3pc',2200,3200,'Ladies'],['Sports Shoes',1800,2800,'Shoes'],['Sandal',500,900,'Shoes'],['Socks Pack',150,300,'Accessory'],['Belt',250,500,'Accessory'],['Cap',200,400,'Accessory']],
  kiryana:[['Chawal 1kg',280,340,'Anaj'],['Cheeni 1kg',140,165,'Anaj'],['Cooking Oil 1L',520,590,'Ghee/Oil'],['Chai Patti 190g',260,310,'Chai'],['Doodh Pack 1L',200,230,'Dairy'],['Biscuit Pack',40,60,'Snacks'],['Surf Excel 500g',320,380,'Safai'],['Sabun',90,120,'Safai'],['Daal Masoor 1kg',260,310,'Anaj'],['Namak 800g',45,60,'Masala']],
+ watches:[['Casio Digital Watch',2200,3200,'Digital Watch'],['Gents Analog Watch',1800,2800,'Gents Watch'],['Ladies Fancy Watch',1500,2400,'Ladies Watch'],['Kids Cartoon Watch',500,900,'Kids Watch'],['Smart Watch T800',2800,4200,'Smart Watch'],['Wall Clock',700,1200,'Wall Clock'],['Leather Strap',250,500,'Strap / Band'],['Watch Battery',40,100,'Battery / Cell']],
  electronics:[['Table Fan',4500,6200,'Fan'],['LED Bulb 12W',160,280,'Bulb'],['Electric Iron',1800,2800,'Appliance'],['Extension Board',450,800,'Wiring'],['Juicer',3500,5000,'Appliance'],['Hair Dryer',1400,2200,'Appliance'],['Rice Cooker',3200,4500,'Appliance'],['Ceiling Fan',7500,9800,'Fan'],['Tube Light',500,800,'Bulb'],['Switch Socket',60,120,'Wiring']],
  hardware:[['Hammer',350,550,'Tools'],['Screwdriver Set',500,850,'Tools'],['PVC Pipe 1in',300,450,'Pipe'],['Paint 4L',2800,3600,'Paint'],['Cement Bag',1150,1300,'Cement'],['Wall Brush',90,160,'Paint'],['Drill Bit Set',600,950,'Tools'],['Lock Large',400,700,'Fittings'],['Wire Roll',2400,3100,'Wiring'],['Tape Measure',150,280,'Tools']],
  pharmacy:[['Panadol (patta)',40,55,'Tablet',10],['Brufen 400 (patta)',60,85,'Tablet',10],['Augmentin 625 (dabba)',420,520,'Antibiotic',6],['Calpol Syrup',110,150,'Syrup'],['Disprin (patta)',30,45,'Tablet',10],['ORS Sachet',20,30,'ORS'],['Vicks Rub',90,120,'Balm'],['Cetirizine (patta)',35,50,'Tablet',10],['Dettol 250ml',210,260,'Antiseptic'],['Cotton Roll',60,90,'Misc']],
