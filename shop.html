@@ -39,11 +39,16 @@ header small{color:#c6f24a;font-size:12px}
 input.f,textarea.f{width:100%;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:16px;margin-top:8px;font-family:inherit}
 .send{width:100%;margin-top:12px;background:#22c55e;color:#fff;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:800}
 .x{width:100%;margin-top:8px;background:transparent;color:var(--sub);border:0;padding:10px;font-size:14px}
+.trk{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:20px 16px;text-align:center;margin-top:14px}
+.trk .big{font-size:44px}.trk h2{font-size:22px;margin:6px 0}.trk .eta{font-size:20px;font-weight:800;margin:10px 0;color:#f59e0b}
+.trk .btnx{display:inline-block;margin-top:14px;padding:12px 18px;border-radius:12px;background:var(--ac);color:var(--lime);text-decoration:none;font-weight:800}
+.lastban{display:block;background:#10b981;color:#fff;text-decoration:none;border-radius:12px;padding:12px 14px;font-weight:800;margin:10px 0;text-align:center}
 .msg{text-align:center;color:var(--sub);padding:40px 10px;line-height:1.7}
 .note{font-size:12px;color:var(--sub);margin-top:10px;line-height:1.5}
 </style></head><body>
 <header><div class="wrap" style="padding:0"><h1 id="sn">Online Dukaan</h1><small id="up"></small></div></header>
 <div class="wrap">
+  <div id="trk"></div>
   <input id="q" type="search" placeholder="🔍 Product dhoondhein" autocomplete="off">
   <div id="cats"></div>
   <div id="list"><div class="msg">Load ho raha hai…</div></div>
@@ -52,16 +57,17 @@ input.f,textarea.f{width:100%;padding:12px;border-radius:10px;border:1px solid v
 <div id="ov"><div id="sheet"></div></div>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {getFirestore,doc,getDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getFirestore,doc,getDoc,setDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const cfg={apiKey:"AIzaSyCgGzooDfSwb1sVLJrYG4UpYAArnzYa6eo",authDomain:"storepix-pro.firebaseapp.com",projectId:"storepix-pro",storageBucket:"storepix-pro.firebasestorage.app",messagingSenderId:"704826954131",appId:"1:704826954131:web:8af674800cf14f6b9b5866"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>(Math.round(n*100)/100).toLocaleString('en-US');
 let C=null,items=[],cart={},cat='',term='',IM={},DB=null;
 const imgOk=v=>typeof v==='string'&&v.length<=20000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v);
-const sid=new URLSearchParams(location.search).get('s')||'';
+const qs=new URLSearchParams(location.search),sid=qs.get('s')||'',oid=qs.get('o')||'';
 async function load(){
   if(!sid){$('list').innerHTML='<div class="msg">Ye link theek nahi hai.</div>';return}
+  if(oid){track();return}
   try{
     DB=getFirestore(initializeApp(cfg));
     const snap=await getDoc(doc(DB,'catalog',sid));
@@ -70,6 +76,7 @@ async function load(){
     $('sn').textContent=C.name||'Dukaan';document.title=(C.name||'Dukaan')+' — Online Dukaan';
     $('up').textContent='Aakhri update: '+new Date(C.upd||Date.now()).toLocaleDateString('en-GB');
     draw();loadPics();
+    if(!oid){try{const lo=JSON.parse(localStorage.getItem('ms_lo_'+sid)||'null');if(lo&&lo.id&&Date.now()-lo.ts<43200000){const a=document.createElement('a');a.className='lastban';a.href='?s='+encodeURIComponent(sid)+'&o='+encodeURIComponent(lo.id);a.textContent='🔔 Aap ka pichla order #'+lo.c+' dekhein ›';$('trk').appendChild(a)}}catch(e){}}
   }catch(e){$('list').innerHTML='<div class="msg">Load nahi ho saka. Internet check karke dobara koshish karein.</div>'}
 }
 async function loadPics(){
@@ -95,6 +102,35 @@ document.addEventListener('click',e=>{
   if(b.dataset.m!==undefined){const k=b.dataset.m;cart[k]=(cart[k]||0)-1;if(cart[k]<=0)delete cart[k];draw()}
 });
 $('q').addEventListener('input',e=>{term=e.target.value;draw()});
+const ST={new:['🆕','Order mil gaya','Dukaan jaldi confirm karegi.'],cooking:['⏳','Tayar ho raha hai',''],ready:['✅','Aap ka order tayar hai!','Aa kar le lein.'],done:['📦','Order mukammal','Shukriya!'],cancel:['✖','Order cancel ho gaya','Dukaan se rabta karein.']};
+let _tv=null,_te=0;
+function fmtDur(ms){const m=Math.max(0,Math.round(ms/60000));
+  if(m>=2880){const d=Math.floor(m/1440),h=Math.round((m%1440)/60);return d+' din'+(h?' '+h+' ghante':'')}
+  if(m>=1440)return '1 din'+(m%1440>=60?' '+Math.floor((m%1440)/60)+' ghante':'');
+  if(m>=60)return Math.floor(m/60)+' ghante'+(m%60?' '+(m%60)+' min':'');
+  return Math.max(1,m)+' min'}
+function fmtDay(ts){try{return new Date(ts).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}catch(e){return ''}}
+async function track(){
+  document.querySelectorAll('#q,#cats,#list').forEach(e=>e.style.display='none');
+  if(!DB)DB=getFirestore(initializeApp(cfg));
+  const t=$('trk');t.innerHTML='<div class="msg">Load ho raha hai…</div>';
+  async function pull(){
+    try{
+      const s=await getDoc(doc(DB,'catalog',sid,'orders',oid));
+      if(!s.exists()){t.innerHTML='<div class="msg">Ye order nahi mila.</div>';return}
+      const o=s.data();_te=o.eta||0;_tv=o;paint();
+    }catch(e){if(!_tv)t.innerHTML='<div class="msg">Load nahi ho saka. Internet check karein.</div>'}
+  }
+  function paint(){
+    const o=_tv,st=ST[o.status]||ST.new;
+    let left='';
+    if(o.status==='cooking'&&_te>0){const d=_te-Date.now();left=d>0?'⏱ Taqreeban '+fmtDur(d)+' baqi'+(d>=86400000?'<br><small style="font-weight:600;color:var(--sub)">'+fmtDay(_te)+' tak</small>':''):'⏰ Bas tayar hone wala hai…'}
+    t.innerHTML='<div class="trk"><div class="big">'+st[0]+'</div><h2>'+esc(st[1])+'</h2><div style="color:var(--sub)">Order #'+esc(String(o.code||''))+' · Rs '+fmt(o.total||0)+'</div>'
+      +(left?'<div class="eta">'+left+'</div>':'')+(st[2]?'<p style="margin-top:8px">'+esc(st[2])+'</p>':'')
+      +'<p class="note">Ye page khud update hota rehta hai.</p><a class="btnx" href="?s='+encodeURIComponent(sid)+'">← Dukaan par wapas</a></div>';
+  }
+  await pull();setInterval(pull,20000);setInterval(()=>{if(_tv)paint()},30000);
+}
 window.openOrder=()=>{
   const{t}=tot();
   const ln=Object.keys(cart).map(k=>'<div class="ln"><span>'+esc(items[k].n)+' × '+cart[k]+'</span><b>Rs '+fmt(items[k].p*cart[k])+'</b></div>').join('');
@@ -102,7 +138,7 @@ window.openOrder=()=>{
   $('ov').style.display='flex';
 };
 window.closeOrder=()=>{$('ov').style.display='none'};
-window.sendOrder=()=>{
+window.sendOrder=async()=>{
   const nm=$('nm').value.trim();if(!nm){$('nm').focus();return alert('Apna naam likhein.')}
   const{t}=tot();
   let m='Assalam o Alaikum! *'+(C.name||'Dukaan')+'* se order:\n\n';
@@ -111,6 +147,19 @@ window.sendOrder=()=>{
   const ph=$('ph').value.trim(),ad=$('ad').value.trim();
   if(ph)m+='\nPhone: '+ph;if(ad)m+='\nPata: '+ad;
   let n=String(C.phone||'').replace(/\D/g,'');if(n.startsWith('0'))n='92'+n.slice(1);
+  const bt=document.querySelector('#sheet .send');if(bt){bt.disabled=true;bt.textContent='Bhej rahe hain…'}
+  let link='';
+  try{
+    const a=new Uint8Array(20);crypto.getRandomValues(a);
+    const id=Array.from(a,x=>'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[x%62]).join('');
+    const ks=Object.keys(cart);
+    const order={code:id.slice(0,4).toUpperCase(),name:nm.slice(0,40),phone:ph.slice(0,24),addr:ad.slice(0,120),items:ks.map(k=>({n:String(items[k].n).slice(0,60),q:cart[k],p:+items[k].p||0})),total:Math.round(t*100)/100,status:'new',eta:0,ts:Date.now()};
+    if(!DB)DB=getFirestore(initializeApp(cfg));
+    await Promise.race([setDoc(doc(DB,'catalog',sid,'orders',id),order),new Promise((_,rj)=>setTimeout(()=>rj(new Error('t')),7000))]);
+    link=location.origin+location.pathname+'?s='+encodeURIComponent(sid)+'&o='+id;
+    try{localStorage.setItem('ms_lo_'+sid,JSON.stringify({id,c:order.code,ts:Date.now()}))}catch(e){}
+    m+='\n\nOrder #'+order.code+'\nStatus dekhein: '+link;
+  }catch(e){}
   location.href='https://wa.me/'+n+'?text='+encodeURIComponent(m);
 };
 load();
