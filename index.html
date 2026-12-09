@@ -437,7 +437,8 @@ body.lang-ur .list-item,body.lang-ur .btn,body.lang-ur .stat-box .label{line-hei
 .mode-tabs{display:none;gap:8px;margin:0 0 12px}.mode-tabs button{flex:1;padding:11px;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;font-weight:700;color:#2b2b2f}.mode-tabs button.active{background:#0b0b0c;border-color:#0b0b0c;color:#c6f432}
 #pin-screen{display:none;position:fixed;inset:0;z-index:9000;background:radial-gradient(circle at center,#1c1d12,#0b0b0c);flex-direction:column;align-items:center;justify-content:center;padding:24px;color:#fff}.pin-dots{display:flex;gap:16px;margin:22px 0}.pin-dots i{width:18px;height:18px;border-radius:50%;border:2px solid #94a3b8;transition:background .15s}.pin-dots i.on{background:#60a5fa;border-color:#60a5fa}.pin-pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px}.pin-pad button{height:76px;border-radius:50%;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:28px;font-weight:700}.pin-pad button:active{background:#2563eb}.pin-shake{animation:pshake .35s}@keyframes pshake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
 #rec-logo{display:none;max-width:90px;max-height:70px;margin:0 auto 6px;object-fit:contain}
-#lock-screen{display:none;position:fixed;inset:0;z-index:7000;background:radial-gradient(circle at center,#1c1d12,#0b0b0c);align-items:center;justify-content:center;padding:24px}
+#lock-screen,#clock-lock{display:none;position:fixed;inset:0;z-index:7000;background:radial-gradient(circle at center,#1c1d12,#0b0b0c);align-items:center;justify-content:center;padding:24px}
+#clock-lock{z-index:7100}
 .lock-card{max-width:400px;width:100%;text-align:center;background:rgba(26,26,29,.85);border:1px solid rgba(255,255,255,.12);border-radius:28px;padding:36px 26px;color:#f8fafc;animation:popIn .5s both}
 .lock-card h2{font-size:24px;margin:10px 0}.lock-card p{color:#cbd5e1;line-height:1.7;margin-bottom:22px;font-size:15px}
 .lock-ico{font-size:64px;animation:logoFloat 3s ease-in-out infinite}
@@ -765,6 +766,16 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
     <p id="lock-text">Is dukaan ka plan expire ho gaya hai. Sale/purchase dobara shuru karne ke liye plan renew karwayein.</p>
     <button class="btn" id="lock-wa" onclick="contactAdmin()" style="display:none"><span id="lock-wa-t">💬 WhatsApp par rabta karein</span></button>
     <button class="btn" id="lock-plans" onclick="openPlans()" style="display:none;background:#7a8a1f;color:#fff">📋 Plans dekhein</button>
+    <button class="btn btn-secondary" onclick="askLogout()">Logout</button>
+  </div>
+</div>
+
+<div id="clock-lock">
+  <div class="lock-card">
+    <div class="lock-ico">⏰</div>
+    <h2>Phone ki date ya waqt galat hai</h2>
+    <p id="clock-text">Aap ke phone ki date asli date se alag hai.</p>
+    <button class="btn" onclick="clockRetry()">🔄 Dobara check karein</button>
     <button class="btn btn-secondary" onclick="askLogout()">Logout</button>
   </div>
 </div>
@@ -1511,7 +1522,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2026-12-25';
+const APP_VER='2026-12-26';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -3182,7 +3193,7 @@ async function _registerNewOwner(){
     const uid=cred.user.uid;
     await fb.F.setDoc(fb.F.doc(fb.db,'users',uid),Object.assign({name:rname,email,role:'Owner',ownerUid:uid,createdAt:Date.now()},mail2?{contactEmail:mail2,emailVerified:true}:{}));
     await fb.F.setDoc(fb.F.doc(fb.db,'stores',uid,'meta','store'),{storeName:rstore,bizType:regType});
-    try{await fb.F.setDoc(fb.F.doc(fb.db,'licenses',uid),{email:showId(email),store:rstore,plan:'trial',createdAt:Date.now(),expiresAt:Date.now()+14*86400000})}catch(le){console.warn('license',le)}
+    try{await fb.F.setDoc(fb.F.doc(fb.db,'licenses',uid),{email:showId(email),store:rstore,plan:'trial',createdAt:nowS(),expiresAt:nowS()+14*86400000})}catch(le){console.warn('license',le)}
   }catch(e){
     registering=false;
     if(cred&&cred.user){try{await fb.Au.deleteUser(cred.user)}catch(x){try{await fb.Au.signOut(fb.auth)}catch(y){}}}
@@ -3815,13 +3826,51 @@ function showTab(name){
 /* ================= SUBSCRIPTION / ADMIN ================= */
 const DAY=86400000;
 let license=null,isAdmin=false,contactPhone='',_licMade=false,adminLic={};
-const daysLeft=()=>license?Math.ceil((license.expiresAt-Date.now())/DAY):null;
+/* ===== Server ka waqt + phone ki date ki jaanch =====
+   Plan ke din ab server ke waqt se ginay jate hain (phone ki date piche karne se kuch nahi badalta).
+   Phone ki date 10 minute se zyada alag ho to app band ho jati hai jab tak date theek na ho. */
+let srvBase=0,perfBase=0,srvSync=false,srvOff=0,clockBad=false,_clkTried=false,_clkLast=0;
+try{const v=localStorage.getItem('ms_srvoff');if(v!==null)srvOff=+v||0}catch(e){}
+const nowS=()=>srvSync?srvBase+(performance.now()-perfBase):Date.now()+srvOff;
+const CLK_TOL=10*60000;
+async function syncClock(){
+  if(window._demo||!fb||!fb.auth||!fb.auth.currentUser||!fb.F.serverTimestamp||!fb.F.getDocFromServer)return;
+  _clkLast=performance.now();
+  try{
+    const ref=fb.F.doc(fb.db,'clock',fb.auth.currentUser.uid),p0=performance.now();
+    await Promise.race([fb.F.setDoc(ref,{t:fb.F.serverTimestamp()}),new Promise((_,r)=>setTimeout(()=>r(new Error('slow')),9000))]);
+    const s=await fb.F.getDocFromServer(ref),p1=performance.now(),t=s.data()&&s.data().t;
+    if(!t||!t.toMillis)return;
+    srvBase=t.toMillis()+(p1-p0)/2;perfBase=p1;srvSync=true;
+    try{localStorage.setItem('ms_srvoff',String(Math.round(srvBase-Date.now())))}catch(e){}
+  }catch(e){console.warn('clock sync',e&&e.code||e)}
+  checkClock();try{applyLicense()}catch(e){}
+}
+function clockRetry(){syncClock().then(()=>{if(clockBad)toast('Abhi bhi date galat hai')})}
+function checkClock(){
+  let bad=false,d=0;const real=Date.now();
+  if(!window._demo&&!isAdmin&&activeOwnerUid){
+    if(srvSync){d=real-nowS();bad=Math.abs(d)>CLK_TOL}
+    else{let mx=0;try{mx=+localStorage.getItem('ms_maxt')||0}catch(e){}if(mx&&real<mx-5*60000){bad=true;d=real-mx}}
+    if(!_clkTried&&fb&&fb.auth&&fb.auth.currentUser){_clkTried=true;syncClock()}
+    else if(srvSync&&performance.now()-_clkLast>30*60000)syncClock();
+  }
+  if(!bad){try{const mx=+localStorage.getItem('ms_maxt')||0,n=nowS();if(srvSync?n>mx:(n>mx&&n-mx<2*DAY))localStorage.setItem('ms_maxt',String(Math.round(n)))}catch(e){}}
+  clockBad=bad;
+  const el=document.getElementById('clock-lock');
+  if(el){el.style.display=bad?'flex':'none';
+    if(bad){const a=Math.abs(d),u=a>=DAY?Math.round(a/DAY)+' din':(a>=3600000?Math.round(a/3600000)+' ghante':Math.max(1,Math.round(a/60000))+' minute');
+      document.getElementById('clock-text').innerText='Aap ke phone ki date/waqt asli se '+u+(d<0?' piche':' aage')+' hai. Phone ki Settings me jayein → Date & time → "Automatic date & time" on karein, phir neeche "Dobara check karein" dabayein.'}}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{checkClock()}catch(e){}}});
+const daysLeft=()=>license?Math.ceil((license.expiresAt-nowS())/DAY):null;
 function applyLicense(){
+  try{checkClock()}catch(e){}
   const pill=document.getElementById('plan-pill'),lock=document.getElementById('lock-screen');
   const card=document.getElementById('plan-card'),txt=document.getElementById('plan-text');
   const dl=daysLeft();
   const pending=!!license&&license.plan==='pending';
-  const expired=!!license&&!isAdmin&&(pending||license.expiresAt<=Date.now());
+  const expired=!!license&&!isAdmin&&(pending||license.expiresAt<=nowS());
   lock.style.display=expired?'flex':'none';
   if(expired){
     const tt=document.getElementById('lock-title'),tx=document.getElementById('lock-text'),wt=document.getElementById('lock-wa-t');
@@ -3947,7 +3996,7 @@ async function sendPaid(){
 }
 async function ensureLicense(){
   if(_licMade||currentUid!==homeStore||activeOwnerUid!==homeStore)return;_licMade=true;
-  try{await fb.F.setDoc(fb.F.doc(fb.db,'licenses',currentUid),{email:showId(currentEmail),store:storeName,plan:'trial',createdAt:Date.now(),expiresAt:Date.now()+14*86400000})}
+  try{await fb.F.setDoc(fb.F.doc(fb.db,'licenses',currentUid),{email:showId(currentEmail),store:storeName,plan:'trial',createdAt:nowS(),expiresAt:nowS()+14*86400000})}
   catch(e){console.warn('license',e);_licMade=false}
 }
 async function checkAdmin(){
