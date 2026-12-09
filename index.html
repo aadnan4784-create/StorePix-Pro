@@ -1117,6 +1117,7 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
         <div class="row"><input type="number" id="g-age" class="input-box" placeholder="Umar"><input type="number" id="g-wt" class="input-box" placeholder="Wazan (kg)"></div>
         <select id="g-plan" class="light-input" style="font-size:16px;margin-bottom:10px" onchange="gPlanChange()"><option value="1">1 mahina</option><option value="3">3 mahine</option><option value="6">6 mahine</option><option value="12">1 saal</option></select>
         <div class="row"><input type="number" id="g-fee" class="input-box" placeholder="Monthly fee (Rs)" oninput="gPlanChange()"><input type="number" id="g-paid" class="input-box" placeholder="Abhi kitne diye (Rs)"></div>
+        <input type="text" id="g-disc" class="input-box" placeholder="🎁 Concession / chhoot (Rs ya %, jaise 500 ya 10%) — optional" oninput="gPlanChange()" autocomplete="off">
         <div id="g-total" style="font-size:13px;color:var(--sub-text);margin:-4px 0 8px 4px"></div>
         <input type="text" id="g-med" class="input-box" placeholder="⚕️ Medical notes (bimari, chot, allergy — agar ho)">
         <input type="text" id="g-em" class="input-box" placeholder="📞 Emergency contact (naam aur number)">
@@ -1134,6 +1135,7 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
       </div>
       <div class="card">
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px" id="g-tabs"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn btn-sm" style="width:auto;margin:0" onclick="gAttOpen()">📋 Aaj ki hazri</button><button class="btn btn-sm" style="width:auto;margin:0;background:#2b2b2f;color:#fff" onclick="gAttRep()">📅 Hazri report</button></div>
         <input type="search" id="g-search" class="input-box" placeholder="🔍 Naam, phone ya member #" oninput="renderGym()" autocomplete="off">
         <div id="g-list"></div>
       </div>
@@ -1509,7 +1511,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2026-12-24';
+const APP_VER='2026-12-25';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -3579,6 +3581,7 @@ function startSession(user,p){
 }
 
 function applyBizNav(){
+  {const hb=document.querySelector('button[onclick="holdBill()"]');if(hb)hb.innerText=bizType==='restaurant'?'⏸ Table ke naam par hold (aur items add hote rahenge)':'⏸ Bill hold karein (baad me poora karunga)'}
   const al=ROLE_TABS[currentUserRole]||ROLE_TABS.Worker,fee=isFee();
   ['dashboard','sell','udhaar','inventory'].forEach(t=>{const e=document.getElementById('tab-'+t);if(e)e.style.display=al.includes(t)&&tabOk(t)?'flex':'none'});
   const fb2=document.getElementById('tab-fee');
@@ -4933,6 +4936,7 @@ function renderFeeDash(){
     <div class="fee-c" onclick="showTab('expense')"><span>💸 Aaj ka kharcha</span><b style="color:#ef4444">Rs ${fmt(t.expenses||0)}</b><small>dukaan ka</small></div>
   </div>
   ${names.length?`<div class="card"><h3>✅ Aaj fee dene wale</h3><p style="font-size:14px;line-height:1.7">${names.slice(0,12).map(n=>esc(n)).join(' · ')}${names.length>12?' …+'+(names.length-12):''}</p></div>`:''}
+  <div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm" style="width:auto;margin:0" onclick="gAttOpen()">📋 Aaj ki hazri</button><button class="btn btn-sm" style="width:auto;margin:0;background:#2b2b2f;color:#fff" onclick="gAttRep()">📅 Hazri report</button></div></div>
   <div class="card"><h3>Pichle 7 din ki fee jama</h3><div class="chart">${chart}</div></div>`);
 }
 function renderChart(){
@@ -6296,8 +6300,11 @@ function holdBill(quiet){
   if(!Object.keys(cartItems).length)return toast('Cart khali hai');
   const buyer=(document.getElementById('buyer-name')||{}).value||'';
   const h=getHolds();
-  h.push({id:Date.now(),buyer:buyer.trim(),cart:JSON.parse(JSON.stringify(cartItems)),disc:num((document.getElementById('discount-input')||{}).value),pm:priceMode});
-  setHolds(h);
+  const tbl=bizType==='restaurant'?((document.getElementById('rest-table')||{}).value||'').trim().slice(0,10):'',otype=(document.getElementById('rest-type')||{}).value||'';
+  const same=tbl?h.find(v=>v.tbl&&v.tbl.toLowerCase()===tbl.toLowerCase()):null;
+  if(same){for(const n in cartItems){if(same.cart[n])same.cart[n].qty+=cartItems[n].qty;else same.cart[n]=JSON.parse(JSON.stringify(cartItems[n]))}same.id=Date.now();same.disc=num((document.getElementById('discount-input')||{}).value)||same.disc||0}
+  else h.push({id:Date.now(),buyer:buyer.trim(),tbl,otype,cart:JSON.parse(JSON.stringify(cartItems)),disc:num((document.getElementById('discount-input')||{}).value),pm:priceMode});
+  setHolds(h);{const e=document.getElementById('rest-table');if(e)e.value=''}
   cartItems={};priceMode='retail';
   {const e=document.getElementById('buyer-name');if(e)e.value=''}
   {const e=document.getElementById('discount-input');if(e)e.value=0}
@@ -6309,7 +6316,7 @@ function openHolds(){
   if(!h.length){closeInfo();return toast('Koi hold bill nahi')}
   openInfo('⏸ Hold kiye hue bills',h.map(x=>{
     const n=Object.keys(x.cart).length,tot=Object.keys(x.cart).reduce((a,k)=>a+x.cart[k].price*x.cart[k].qty,0);
-    return `<div class="list-item" style="display:block;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><div><b>${esc(x.buyer||'Naam nahi')}</b><br><small>${n} items · ${new Date(x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</small></div><b>Rs ${fmt(tot)}</b></div>
+    return `<div class="list-item" style="display:block;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><div><b>${x.tbl?'🍽️ Table '+esc(x.tbl):esc(x.buyer||'Naam nahi')}</b><br><small>${n} items · ${new Date(x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</small></div><b>Rs ${fmt(tot)}</b></div>
     <div style="display:flex;gap:6px;margin-top:8px"><button class="ok-btn" onclick="resumeHold(${x.id})">▶ Wapas kholein</button><button class="del-btn" onclick="dropHold(${x.id})">Hatayein</button></div></div>`}).join(''));
 }
 function resumeHold(id){
@@ -6321,6 +6328,7 @@ function resumeHold(id){
   priceMode=x.pm||'retail';
   closeInfo();showTab('sell');updateFloatingCart();openCartModal();
   {const e=document.getElementById('buyer-name');if(e)e.value=x.buyer||''}
+  {const e=document.getElementById('rest-table');if(e)e.value=x.tbl||''}{const e=document.getElementById('rest-type');if(e&&x.otype)e.value=x.otype}
   {const e=document.getElementById('discount-input');if(e)e.value=x.disc||0;recalcCart()}
   if(miss)alert(miss+' item ab stock me nahi ya hat gaya, wo cart se nikal diya.');
 }
@@ -6914,6 +6922,23 @@ function renderTailor(){
      ${x.status!=='done'&&bal>0?`<button class="edit-btn" data-id="${esc(x.id)}" onclick="tPay(this.dataset.id)">💵 Advance / payment</button>`:''}
      ${x.status!=='done'?`<button class="edit-btn" data-id="${esc(x.id)}" onclick="tDue(this.dataset.id)">📅 Tareekh</button>`:''}
      ${can('Owner')?`<button class="del-btn" data-id="${esc(x.id)}" onclick="tDel(this.dataset.id)">Del</button>`:''}</div></div>`}).join('')||'<p style="color:var(--sub-text)">Is list me koi order nahi.</p>';
+  if(!q){const bx=dueBox(tailorList.filter(x=>x.status==='sil'),'tailor','Silai ki delivery');if(bx)el.insertAdjacentHTML('afterbegin',bx)}
+}
+var _dueRem={};
+function dueBox(items,key,what){
+  const t=dayKey(),tm=dayKey(new Date(Date.now()+864e5)),late=[],td=[],tw=[];
+  items.forEach(x=>{if(!x.due)return;if(x.due<t)late.push(x);else if(x.due===t)td.push(x);else if(x.due===tm)tw.push(x)});
+  if(!late.length&&!td.length&&!tw.length)return '';
+  const nm=a=>a.slice(0,6).map(x=>esc(x.name)).join(', ')+(a.length>6?' …':'');
+  const sig=key+t+late.length+'-'+td.length+'-'+tw.length;
+  if(!_dueRem[sig]){_dueRem[sig]=1;
+    const m=[tw.length?'kal '+tw.length:'',td.length?'aaj '+td.length:'',late.length?'late '+late.length:''].filter(Boolean).join(' · ');
+    try{ncPush('⏰',what+': '+m)}catch(e){}
+    if(tw.length||td.length)try{pushLocal('⏰ '+what,m,'due-'+key)}catch(e){}}
+  return `<div class="card" style="border:1px solid #f59e0b;margin-bottom:10px"><b>⏰ ${what}</b>`+
+   (tw.length?`<div style="font-size:14px;margin-top:6px">📆 <b>Kal (${tw.length}):</b> ${nm(tw)}</div>`:'')+
+   (td.length?`<div style="font-size:14px;margin-top:4px;color:#f59e0b">📌 <b>Aaj (${td.length}):</b> ${nm(td)}</div>`:'')+
+   (late.length?`<div style="font-size:14px;margin-top:4px;color:#ef4444">⚠️ <b>Late (${late.length}):</b> ${nm(late)}</div>`:'')+`</div>`;
 }
 function tGet(id){return tailorList.find(a=>a.id===id)}
 function tWA(id){
@@ -7007,7 +7032,7 @@ function svcBuild(){
     <input type="text" id="sv-sn" class="input-box" placeholder="Nayi service (jaise Haircut)"><input type="number" id="sv-sp" class="input-box" inputmode="decimal" placeholder="Price (Rs)">
     <button class="btn btn-sm" onclick="svcAddSrv()">Service add karein</button><div id="sv-srvlist" style="margin-top:8px"></div>
     <div style="border-top:1px solid var(--border-color);margin:12px 0"></div>
-    <input type="text" id="sv-tn" class="input-box" placeholder="Staff ka naam"><button class="btn btn-sm" onclick="svcAddStf()">Staff add karein</button><div id="sv-stflist" style="margin-top:8px"></div></div></details></div>
+    <input type="text" id="sv-tn" class="input-box" placeholder="Staff ka naam"><input type="number" id="sv-tp" class="input-box" inputmode="decimal" placeholder="Commission % (service ki raqam par)"><button class="btn btn-sm" onclick="svcAddStf()">Staff add karein</button><div id="sv-stflist" style="margin-top:8px"></div></div></details></div>
     <div class="card"><h3>📊 Staff ki service (is mahine)</h3><div id="sv-rep"></div></div>`:'';
   const e=document.getElementById('sv-service');if(e)e.addEventListener('input',svcPick);
 }
@@ -7076,6 +7101,7 @@ function renderSvc(){
     return `<div class="list-item" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>#${svcNo(x.no)}</b> <strong>${esc(x.name)}</strong><br><small>${esc(x.phone||'')}</small></div><span class="tag" style="background:${st[1]};align-self:flex-start">${st[0]}</span></div>
       <div style="font-size:13px;margin-top:6px">${l1}</div>${l2?`<div style="font-size:12px;color:var(--sub-text);margin-top:3px">${l2}</div>`:''}${money}${dueL}${nxt}
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${btn}</div></div>`}).join('')||'<p style="color:var(--sub-text)">Is list me abhi kuch nahi.</p>';
+  if(!q){const open2=jobs.filter(x=>sal?x.status==='book':(x.status==='recv'||x.status==='work')),bx=dueBox(open2,'svc',sal?'Appointments':'Delivery');if(bx)el.insertAdjacentHTML('afterbegin',bx)}
   if(sal)svcRenderExtra(today,jobs);
 }
 function svcRenderExtra(today,jobs){
@@ -7084,10 +7110,11 @@ function svcRenderExtra(today,jobs){
   if(d1)d1.innerHTML=srv.map(x=>`<option value="${esc(x.name)}">`).join('');if(d2)d2.innerHTML=stf.map(x=>`<option value="${esc(x.name)}">`).join('');
   const a=document.getElementById('sv-srvlist'),b=document.getElementById('sv-stflist'),r=document.getElementById('sv-rep');
   if(a)a.innerHTML=srv.map(x=>`<div class="list-item"><div><strong>${esc(x.name)}</strong> · Rs ${fmt(x.price)}</div><button class="del-btn" data-id="${esc(x.id)}" onclick="svcDelKind(this.dataset.id)">Del</button></div>`).join('')||'<small style="color:var(--sub-text)">Abhi koi service nahi.</small>';
-  if(b)b.innerHTML=stf.map(x=>`<div class="list-item"><div><strong>${esc(x.name)}</strong></div><button class="del-btn" data-id="${esc(x.id)}" onclick="svcDelKind(this.dataset.id)">Del</button></div>`).join('')||'<small style="color:var(--sub-text)">Abhi koi staff nahi.</small>';
+  if(b)b.innerHTML=stf.map(x=>`<div class="list-item"><div><strong>${esc(x.name)}</strong><br><small>Commission ${x.pct||0}%</small></div><div style="display:flex;gap:6px"><button class="edit-btn" data-id="${esc(x.id)}" onclick="svcStfPct(this.dataset.id)">% badlein</button><button class="del-btn" data-id="${esc(x.id)}" onclick="svcDelKind(this.dataset.id)">Del</button></div></div>`).join('')||'<small style="color:var(--sub-text)">Abhi koi staff nahi.</small>';
   const mk=today.slice(0,7),rep={};
+  const cm=(nm,a)=>{const s=stf.find(z=>z.name.toLowerCase()===String(nm).toLowerCase());return s&&s.pct>0?'<br><small style="color:#4ade80">Commission Rs '+fmt(a*s.pct/100)+'</small>':''};
   jobs.filter(x=>x.status==='fin'&&String(x.doneDay||x.day).slice(0,7)===mk).forEach(x=>{const nm=(((x.f||{}).staff)||'Koi nahi').trim()||'Koi nahi',o=rep[nm]=rep[nm]||{n:0,a:0,tn:0,ta:0};o.n++;o.a+=x.total||0;if((x.doneDay||x.day)===today){o.tn++;o.ta+=x.total||0}});
-  if(r)r.innerHTML=Object.keys(rep).sort((p,q)=>rep[q].a-rep[p].a).map(nm=>`<div class="list-item"><div><strong>${esc(nm)}</strong><br><small>Aaj: ${rep[nm].tn} service · Rs ${fmt(rep[nm].ta)}</small></div><div style="text-align:right"><b>${rep[nm].n} service</b><br>Rs ${fmt(rep[nm].a)}</div></div>`).join('')||'<small style="color:var(--sub-text)">Is mahine abhi koi service poori nahi hui.</small>';
+  if(r)r.innerHTML=Object.keys(rep).sort((p,q)=>rep[q].a-rep[p].a).map(nm=>`<div class="list-item"><div><strong>${esc(nm)}</strong><br><small>Aaj: ${rep[nm].tn} service · Rs ${fmt(rep[nm].ta)}</small></div><div style="text-align:right"><b>${rep[nm].n} service</b><br>Rs ${fmt(rep[nm].a)}${cm(nm,rep[nm].a)}</div></div>`).join('')||'<small style="color:var(--sub-text)">Is mahine abhi koi service poori nahi hui.</small>';
 }
 function svcAddSrv(){
   if(!can('Owner','Manager'))return;const n=document.getElementById('sv-sn').value.trim().slice(0,40),p=fmt(num(document.getElementById('sv-sp').value));
@@ -7096,7 +7123,14 @@ function svcAddSrv(){
 }
 function svcAddStf(){
   if(!can('Owner','Manager'))return;const n=document.getElementById('sv-tn').value.trim().slice(0,40);if(!n)return alert('Staff ka naam likhein!');
-  wr(fb.F.setDoc(dref('svc',newId('svc')),{kind:'stf',name:n,ts:9999999999999}));document.getElementById('sv-tn').value='';toast('Staff add ho gaya ✓');
+  const pct=num((document.getElementById('sv-tp')||{}).value);if(!(pct>=0&&pct<=100))return alert('Commission 0 se 100 ke beech likhein.');
+  wr(fb.F.setDoc(dref('svc',newId('svc')),{kind:'stf',name:n,pct,ts:9999999999999}));document.getElementById('sv-tn').value='';{const e=document.getElementById('sv-tp');if(e)e.value=''}toast('Staff add ho gaya ✓');
+}
+function svcStfPct(id){
+  if(!can('Owner','Manager'))return;const x=svcGet(id);if(!x)return;
+  const a=prompt(x.name+' ka commission % (0 se 100):',x.pct||0);if(a===null)return;const p=num(a);
+  if(!(p>=0&&p<=100))return alert('Commission 0 se 100 ke beech likhein.');
+  wr(fb.F.setDoc(dref('svc',id),{pct:p},{merge:true}));toast('Commission update ✓');
 }
 function svcDelKind(id){if(!can('Owner','Manager'))return;const x=svcGet(id);if(!x||!confirm('"'+x.name+'" hatana hai?'))return;wr(fb.F.deleteDoc(dref('svc',id)))}
 function svcWork(id){wr(fb.F.setDoc(dref('svc',id),{status:'work'},{merge:true}));toast('Kaam shuru ✓')}
@@ -7379,24 +7413,74 @@ async function loadStaffPerf(){
 
 /* ================= GYM ================= */
 const g2=n=>String(n).padStart(3,'0');
+
+/* ===== Hazri (attendance): ek tap + mahine ki report ===== */
+function gAttOpen(){
+  const day=dayKey(),list=gymList.filter(x=>!x.trainer&&gState(x)!=='exp').sort((a,b)=>(a.no||0)-(b.no||0));
+  const here=list.filter(x=>(x.visits||[]).includes(day)).length;
+  openInfo(GV('📋 Aaj ki hazri'),GV(`<div style="text-align:left"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><b>${here} / ${list.length} aaye</b><button class="btn btn-sm" style="width:auto;margin:0;background:#10b981;color:#fff" onclick="gAttAll()">✅ Sab ko hazir</button></div>`+
+   (list.map(x=>{const h=(x.visits||[]).includes(day);return `<div class="list-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>#${g2(x.no)}</b> ${esc(x.name)}${x.cls?' <small>· '+esc(x.cls)+'</small>':''}</div><button class="${h?'ok-btn':'edit-btn'}" style="min-width:92px" data-id="${esc(x.id)}" onclick="gAttTog(this.dataset.id)">${h?'✓ Aaya':'Nahi aaya'}</button></div>`}).join('')||'<p style="color:var(--sub-text)">Koi chalu member nahi.</p>')+'</div>'));
+}
+function gAttTog(id){
+  const x=gGet(id);if(!x)return;const day=dayKey(),v=(x.visits||[]).slice();
+  const i=v.indexOf(day);if(i>=0)v.splice(i,1);else v.push(day);
+  x.visits=v;x.lastVisit=v.length?v.slice().sort().pop():'';
+  wr(fb.F.setDoc(dref('gym',id),{visits:v,lastVisit:x.lastVisit},{merge:true}));
+  gAttOpen();try{renderGym()}catch(e){}
+}
+function gAttAll(){
+  const day=dayKey(),list=gymList.filter(x=>!x.trainer&&gState(x)!=='exp'&&!(x.visits||[]).includes(day));
+  if(!list.length)return toast('Sab ki hazri pehle se lagi hai');
+  if(!confirm(list.length+' logon ki hazri laga dein? (jo pehle se aaye hain unko chor kar)'))return;
+  const b=newBatch();list.forEach(x=>{x.visits=(x.visits||[]).concat(day);x.lastVisit=day;b.update(dref('gym',x.id),{visits:fb.F.arrayUnion(day),lastVisit:day})});
+  commit(b);toast(list.length+' ki hazri lag gayi ✓');gAttOpen();try{renderGym()}catch(e){}
+}
+function gMkShift(mk,n){const d=new Date(mk+'-15T12:00:00');d.setMonth(d.getMonth()+n);return ymd(d).slice(0,7)}
+function gAttData(mk){
+  const days=new Set();
+  gymList.forEach(x=>{if(!x.trainer)(x.visits||[]).forEach(d=>{if(String(d).slice(0,7)===mk)days.add(d)})});
+  const n=days.size,rows=gymList.filter(x=>!x.trainer).sort((a,b)=>(a.no||0)-(b.no||0)).map(x=>{
+    const p=new Set((x.visits||[]).filter(d=>String(d).slice(0,7)===mk)).size;
+    return {x,p,a:Math.max(0,n-p),pc:n?Math.round(p/n*100):0}});
+  return {n,rows};
+}
+function gAttRep(mk){
+  mk=mk||dayKey().slice(0,7);const D=gAttData(mk),cur=dayKey().slice(0,7);
+  const lbl=new Date(mk+'-15T12:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  openInfo(GV('📅 Hazri report'),GV(`<div style="text-align:left"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><button class="edit-btn" onclick="gAttRep('${gMkShift(mk,-1)}')">◀</button><b>${lbl}</b><button class="edit-btn" ${mk>=cur?'disabled style="opacity:.4"':''} onclick="gAttRep('${gMkShift(mk,1)}')">▶</button></div>
+   <div style="font-size:13px;color:var(--sub-text);margin-bottom:8px">Is mahine hazri ke din: <b>${D.n}</b> (jis din kam az kam ek bande ki hazri lagi)</div>`+
+   (D.rows.map(r=>`<div class="list-item" style="display:flex;justify-content:space-between;gap:8px"><div><b>#${g2(r.x.no)}</b> ${esc(r.x.name)}${r.x.cls?' <small>· '+esc(r.x.cls)+'</small>':''}</div><div style="text-align:right"><b>${r.p}</b> aaya · <span style="color:${r.a>0?'#ef4444':'#10b981'}">${r.a}</span> nahi<br><small style="color:${r.pc<75&&D.n?'#ef4444':'var(--sub-text)'}">${r.pc}%</small></div></div>`).join('')||'<p style="color:var(--sub-text)">Abhi koi member nahi.</p>')+
+   `<button class="btn" style="margin-top:10px" onclick="gAttWA('${mk}')">📤 WhatsApp par bhejein</button></div>`));
+}
+function gAttWA(mk){
+  const D=gAttData(mk),lbl=new Date(mk+'-15T12:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  const t=GV(storeName+' — Hazri report ('+lbl+')\nHazri ke din: '+D.n+'\n\n'+D.rows.map(r=>'#'+g2(r.x.no)+' '+r.x.name+': '+r.p+' aaya, '+r.a+' nahi ('+r.pc+'%)').join('\n'));
+  window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+}
 function gAddMonths(ymdStr,m){const d=new Date(ymdStr+'T12:00:00');const day=d.getDate();d.setMonth(d.getMonth()+m);if(d.getDate()!==day)d.setDate(0);return ymd(d)}
 function gDays(x){return Math.round((new Date(x.expiry+'T12:00:00')-new Date(dayKey()+'T12:00:00'))/864e5)}
 function gState(x){const d=gDays(x);return d<0?'exp':(d<=3?'soon':'act')}
+function gDisc(str,full){
+  const t=String(str||'').trim().replace(/rs\.?/i,'').trim();let d=0;
+  if(/%$/.test(t))d=full*Math.min(100,Math.max(0,parseFloat(t)||0))/100;else d=parseFloat(t)||0;
+  return fmt(Math.min(Math.max(0,d),full));
+}
 function gPlanChange(){
   const m=parseInt(document.getElementById('g-plan').value),f=num(document.getElementById('g-fee').value),t=document.getElementById('g-total');
-  t.innerText=f>0?'Kul fee: Rs '+fmt(f*m)+' ('+m+' mahina)':'';
+  const d=gDisc((document.getElementById('g-disc')||{}).value,f);
+  t.innerText=f>0?(d>0?'Fee Rs '+fmt(f)+' − chhoot Rs '+fmt(d)+' = Rs '+fmt(f-d)+'/mahina · ':'')+'Kul fee: Rs '+fmt((f-d)*m)+' ('+m+' mahina)':'';
 }
 function addGym(){
   const name=document.getElementById('g-name').value.trim().slice(0,40),phone=document.getElementById('g-phone').value.trim().slice(0,20);
   const m=parseInt(document.getElementById('g-plan').value),fee=fmt(num(document.getElementById('g-fee').value)),paid=fmt(num(document.getElementById('g-paid').value));
   if(!name)return alert('Member ka naam likhein!');
   if(!(fee>0))return alert('Monthly fee likhein!');
-  const total=fmt(fee*m);if(paid<0||paid>total)return alert('Jama raqam kul fee se zyada nahi ho sakti.');
+  const dsc=gDisc((document.getElementById('g-disc')||{}).value,fee),eff=fmt(fee-dsc),total=fmt(eff*m);if(paid<0||paid>total)return alert('Jama raqam kul fee se zyada nahi ho sakti.');
   const seq=(gymList.reduce((a,x)=>Math.max(a,x.no||0),0))+1,day=dayKey(),id=newId('gym'),b=newBatch();
-  b.set(dref('gym',id),{no:seq,name,phone,cls:((document.getElementById('g-class')||{}).value||'').trim().slice(0,20),age:parseInt(document.getElementById('g-age').value)||0,wt:num(document.getElementById('g-wt').value)||0,note:document.getElementById('g-note').value.trim().slice(0,150),med:document.getElementById('g-med').value.trim().slice(0,200),em:document.getElementById('g-em').value.trim().slice(0,80),trainerId:document.getElementById('g-trainer').value||'',fee,joined:day,expiry:gAddMonths(day,m),due:fmt(total-paid),visits:[],lastVisit:'',pays:paid>0?[{day,amt:paid,m}]:[],ts:Date.now(),by:currentUid});
+  b.set(dref('gym',id),{no:seq,name,phone,cls:((document.getElementById('g-class')||{}).value||'').trim().slice(0,20),age:parseInt(document.getElementById('g-age').value)||0,wt:num(document.getElementById('g-wt').value)||0,note:document.getElementById('g-note').value.trim().slice(0,150),med:document.getElementById('g-med').value.trim().slice(0,200),em:document.getElementById('g-em').value.trim().slice(0,80),trainerId:document.getElementById('g-trainer').value||'',fee:eff,full:fee,disc:dsc,joined:day,expiry:gAddMonths(day,m),due:fmt(total-paid),visits:[],lastVisit:'',pays:paid>0?[{day,amt:paid,m}]:[],ts:Date.now(),by:currentUid});
   if(paid>0)tailorIncome(b,day,paid,0);
   commit(b);audit('Gym member','#'+seq+' '+name+' Rs '+total);
-  ['g-name','g-phone','g-class','g-age','g-wt','g-fee','g-paid','g-note','g-med','g-em'].forEach(i=>document.getElementById(i).value='');document.getElementById('g-total').innerText='';
+  ['g-name','g-phone','g-class','g-age','g-wt','g-fee','g-paid','g-note','g-med','g-em','g-disc'].forEach(i=>document.getElementById(i).value='');document.getElementById('g-total').innerText='';
   toast('Member #'+g2(seq)+' add ho gaya ✓');
   if(paid>0)gReceipt({no:seq,name,expiry:gAddMonths(day,m),due:fmt(total-paid)},{day,amt:paid,m});
 }
@@ -7430,7 +7514,7 @@ function renderGym(){
   el.innerHTML=list.slice(0,80).map(x=>{
     const st=gState(x),d=gDays(x),col={act:'#10b981',soon:'#f59e0b',exp:'#ef4444'}[st],here=(x.visits||[]).includes(today);
     return `<div class="list-item" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>#${g2(x.no)}</b> <strong>${esc(x.name)}</strong><br><small>${esc(x.phone||'Phone nahi')}${x.cls?' · Class '+esc(x.cls):''}${x.age?' · '+x.age+' saal':''}${x.wt?' · '+x.wt+' kg':''}</small></div><span class="tag" style="background:${col};align-self:flex-start">${st==='exp'?'Khatam ('+(-d)+' din pehle)':(d===0?'Aaj khatam':d+' din baqi')}</span></div>
-    <div style="font-size:13px;margin-top:6px">Fee Rs ${fmt(x.fee)}/mahina · Khatam: ${esc(x.expiry)}${x.due>0?' · <b style="color:#f59e0b">Baqi Rs '+fmt(x.due)+'</b>':''}</div>
+    <div style="font-size:13px;margin-top:6px">Fee Rs ${fmt(x.fee)}/mahina${x.disc>0?' <small style="color:#10b981">(🎁 chhoot Rs '+fmt(x.disc)+')</small>':''} · Khatam: ${esc(x.expiry)}${x.due>0?' · <b style="color:#f59e0b">Baqi Rs '+fmt(x.due)+'</b>':''}</div>
     <div style="font-size:12px;color:var(--sub-text)">Join: ${esc(x.joined||'')} · Aakhri visit: ${esc(x.lastVisit||'-')} · Kul visits: ${(x.visits||[]).length}${x.note?' · '+esc(x.note):''}</div>
     ${x.med?`<div style="font-size:12px;color:#f87171;margin-top:3px">⚕️ ${esc(x.med)}</div>`:''}${x.em?`<div style="font-size:12px;margin-top:3px">📞 Emergency: ${esc(x.em)}</div>`:''}${x.trainerId?`<div style="font-size:12px;margin-top:3px">🧑‍🏫 Trainer: ${esc((trainerList.find(t=>t.id===x.trainerId)||{}).name||'-')}</div>`:''}
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
@@ -7479,7 +7563,8 @@ function trOptions(sel){return '<option value="">🧑‍🏫 Trainer: koi nahi</
 function gEdit(id){
   const x=gGet(id);if(!x)return;
   openInfo('✏️ '+x.name,`<div style="text-align:left">
-   <label style="font-size:12px;color:var(--sub-text)">Monthly fee (Rs)</label><input type="number" id="ge-fee" class="input-box" value="${esc(x.fee)}">
+   <label style="font-size:12px;color:var(--sub-text)">Monthly fee (Rs, chhoot se pehle)</label><input type="number" id="ge-fee" class="input-box" value="${esc(x.full||x.fee)}">
+   <label style="font-size:12px;color:var(--sub-text)">🎁 Concession / chhoot (Rs ya %, jaise 500 ya 10%)</label><input type="text" id="ge-disc" class="input-box" value="${esc(x.disc||'')}" autocomplete="off">
    <label style="font-size:12px;color:var(--sub-text)">Phone</label><input type="tel" id="ge-phone" class="input-box" value="${esc(x.phone||'')}">
    <label style="font-size:12px;color:var(--sub-text)">⚕️ Medical notes</label><input type="text" id="ge-med" class="input-box" value="${esc(x.med||'')}" maxlength="200">
    <label style="font-size:12px;color:var(--sub-text)">📞 Emergency contact</label><input type="text" id="ge-em" class="input-box" value="${esc(x.em||'')}" maxlength="80">
@@ -7487,8 +7572,8 @@ function gEdit(id){
    <button class="btn" style="background:#10b981;color:#fff" data-id="${esc(id)}" onclick="gSaveEdit(this.dataset.id)">Save</button></div>`);
 }
 function gSaveEdit(id){
-  const fee=fmt(num(document.getElementById('ge-fee').value));if(!(fee>0))return alert('Fee sahi likhein.');
-  wr(fb.F.setDoc(dref('gym',id),{fee,phone:document.getElementById('ge-phone').value.trim().slice(0,20),med:document.getElementById('ge-med').value.trim().slice(0,200),em:document.getElementById('ge-em').value.trim().slice(0,80),trainerId:document.getElementById('ge-tr').value||''},{merge:true}));
+  const full=fmt(num(document.getElementById('ge-fee').value));if(!(full>0))return alert('Fee sahi likhein.');const dsc=gDisc((document.getElementById('ge-disc')||{}).value,full),fee=fmt(full-dsc);
+  wr(fb.F.setDoc(dref('gym',id),{fee,full,disc:dsc,phone:document.getElementById('ge-phone').value.trim().slice(0,20),med:document.getElementById('ge-med').value.trim().slice(0,200),em:document.getElementById('ge-em').value.trim().slice(0,80),trainerId:document.getElementById('ge-tr').value||''},{merge:true}));
   closeInfo();toast('Update ho gaya ✓');
 }
 /* receipt */
