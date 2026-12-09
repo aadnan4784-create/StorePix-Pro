@@ -1378,7 +1378,7 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
     <div class="settings-card-sub">Har table ka alag QR. Customer scan kare to menu khul jata hai, aur order table number ke saath seedha aap ke Sale page par aata hai.</div>
     <input type="number" id="tbl-n" class="input-box" placeholder="Kitne tables hain?" value="10" min="1" max="60" inputmode="numeric">
     <button class="btn btn-sm" style="background:#10b981;color:#fff" onclick="tblQrOpen()">🔳 Table QR banayein</button>
-    <div class="settings-card-sub" style="margin-top:6px">Pehle neeche "Online dukaan link" se menu publish karein. Menu ya qeemat badlein to dobara publish karein.</div></div>
+    <div class="settings-card-sub" style="margin-top:6px">Pehle neeche "Online dukaan link" se ek baar menu publish karein. Uske baad aap jo item add, edit ya delete karenge, 20 second mein online menu mein khud aa jayega. Sirf owner ke account se hi menu badal sakta hai.</div></div>
   <div class="settings-card owner-only feehide"><div class="settings-card-title">🌐 Online dukaan link</div>
     <button class="btn btn-sm" style="background:#10b981;color:#fff;margin-bottom:8px" onclick="openOrders()">🛍️ Online orders dekhein <span id="ord-n-set"></span></button>
     <div class="settings-card-sub">Customer link kholkar aap ke products dekhega aur WhatsApp par order bhejega.</div>
@@ -2789,7 +2789,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2026-12-27';
+const APP_VER='2026-12-28';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -5032,7 +5032,7 @@ function attachListeners(){
   unsubs.push(f.onSnapshot(ccol('products'),s=>{
     const inv=Object.create(null),byId={};
     s.forEach(d=>{const v=d.data();const o=Object.assign({id:d.id},v);inv[v.name]=o;byId[d.id]=o});
-    inventoryStock=inv;productsById=byId;_prodLoaded=true;
+    inventoryStock=inv;productsById=byId;_prodLoaded=true;try{catAuto()}catch(e){}
     later('inv',renderInventoryList);later('pos',filterPosItems);later('dash',updateDashboard);
   },err('products')));
 
@@ -6878,6 +6878,37 @@ function catInit(){
   const e=document.getElementById('cat-phone');if(e&&!e.value){let p='';try{p=localStorage.getItem('ms_cat_ph_'+activeOwnerUid)||''}catch(x){}e.value=p||shopPhone||''}
   catShow();
 }
+/* Owner product add/edit/delete kare to online menu 20 second baad khud update ho jata hai (agar pehle ek baar Publish kiya ho) */
+var _catSig=null,_catTmr=null;
+function catItemsLite(){
+  const hide0=!!(document.getElementById('cat-hide0')||{checked:true}).checked,items=[];
+  Object.values(inventoryStock).forEach(it=>{
+    const av=stockOfIt(it);if(hide0&&av<=0)return;if(!(it.sellPrice>0))return;
+    const o={n:String(it.name).slice(0,60),p:fmt(it.sellPrice),c:String(it.category||'').slice(0,24),a:av>0?1:0};
+    if(imgOk(it.img))o.k=String(it.id).slice(0,24);items.push(o);
+  });
+  items.sort((a,b)=>a.n.localeCompare(b.n));if(items.length>500)items.length=500;return items;
+}
+function catSigKey(){return 'ms_cat_sig_'+activeOwnerUid}
+function catAuto(){
+  if(currentUserRole!=='Owner'||!activeOwnerUid||window._demo||!_prodLoaded)return;
+  let on='',ph='';try{on=localStorage.getItem('ms_cat_on_'+activeOwnerUid)||'';ph=localStorage.getItem('ms_cat_ph_'+activeOwnerUid)||''}catch(e){}
+  if(!on||!ph)return;
+  const sig=JSON.stringify(catItemsLite());
+  if(_catSig===null){try{_catSig=localStorage.getItem(catSigKey())}catch(e){}if(_catSig===null){_catSig=sig;try{localStorage.setItem(catSigKey(),sig)}catch(e){}return}}
+  if(sig===_catSig)return;
+  clearTimeout(_catTmr);_catTmr=setTimeout(catAutoPush,20000);
+}
+async function catAutoPush(){
+  try{
+    const items=catItemsLite();if(!items.length)return;const sig=JSON.stringify(items);if(sig===_catSig)return;
+    const ph=localStorage.getItem('ms_cat_ph_'+activeOwnerUid)||'';if(!ph)return;
+    let pc=0;try{const od=await fb.F.getDoc(fb.F.doc(fb.db,'catalog',activeOwnerUid));if(od.exists())pc=+(od.data().pc||0)}catch(e){}
+    await fb.F.setDoc(fb.F.doc(fb.db,'catalog',activeOwnerUid),{name:String(storeName||'Dukaan').slice(0,100),phone:ph,addr:String(shopAddr||'').slice(0,120),items,pc,upd:Date.now()});
+    _catSig=sig;try{localStorage.setItem(catSigKey(),sig);localStorage.setItem('ms_cat_on_'+activeOwnerUid,new Date().toLocaleString())}catch(e){}
+    toast('🔄 Online menu update ho gaya');
+  }catch(e){console.warn('catAuto',e&&e.code||e)}
+}
 async function publishCatalog(){
   if(!can('Owner'))return;
   const ph=document.getElementById('cat-phone').value.replace(/[^\d+]/g,'').slice(0,20);
@@ -6903,7 +6934,7 @@ async function publishCatalog(){
     for(let i=0;i<chunks.length;i++)await fb.F.setDoc(fb.F.doc(fb.db,'catalog',activeOwnerUid,'pics',String(i)),{m:chunks[i]});
     await fb.F.setDoc(fb.F.doc(fb.db,'catalog',activeOwnerUid),{name:String(storeName||'Dukaan').slice(0,100),phone:ph,addr:String(shopAddr||'').slice(0,120),items,pc:chunks.length,upd:Date.now()});
     for(let i=chunks.length;i<oldPc;i++){try{await fb.F.deleteDoc(fb.F.doc(fb.db,'catalog',activeOwnerUid,'pics',String(i)))}catch(e){}}
-    try{localStorage.setItem('ms_cat_on_'+activeOwnerUid,new Date().toLocaleString());localStorage.setItem('ms_cat_ph_'+activeOwnerUid,ph)}catch(e){}
+    try{localStorage.setItem('ms_cat_on_'+activeOwnerUid,new Date().toLocaleString());localStorage.setItem('ms_cat_ph_'+activeOwnerUid,ph);_catSig=JSON.stringify(items);localStorage.setItem(catSigKey(),_catSig)}catch(e){}
     catShow();toast('Catalog publish ho gaya ✓ ('+items.length+' products)');
     if(cut)alert('Sirf pehle 500 products dikhaye gaye. '+cut+' aur products chhoot gaye.');
   }catch(e){showErr(e)}
