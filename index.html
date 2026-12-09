@@ -128,6 +128,14 @@ body.dark-theme{--bg-color:#0b0b0c;--card-bg:rgba(26,26,29,.92);--text-color:#ff
 .ord-card .oc-bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .ord-card .oc-bt button{border:0;border-radius:10px;padding:10px 12px;font-weight:800;font-size:13px;cursor:pointer;background:#2b2b2f;color:#fff}
 .ord-card .oc-bt button.g{background:#10b981}.ord-card .oc-bt button.r{background:#7f1d1d}.ord-card .oc-bt button.y{background:#f59e0b;color:#111}
+#fee-dash{display:none}
+body.feemode #fee-dash{display:block}
+body.feemode .feehide{display:none!important}
+.fee-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.fee-c{background:var(--card-bg,#1a1d20);border:1px solid var(--border-color,#333);border-radius:14px;padding:12px;cursor:pointer;text-align:left}
+.fee-c span{display:block;font-size:12px;color:var(--sub-text);font-weight:700}
+.fee-c b{display:block;font-size:22px;margin-top:4px}
+.fee-c small{color:var(--sub-text);font-size:12px}
 .pthumb{width:46px;height:46px;border-radius:10px;object-fit:cover;float:left;margin-right:10px;background:#2b2b2f}
 .search-row{display:flex;gap:8px}.search-row .input-box{flex:1}
 .scan-btn{background:var(--brand-accent,#c6f432);color:#0b0b0c;border:none;border-radius:14px;width:54px;height:54px;font-size:22px;cursor:pointer;margin-bottom:12px}
@@ -855,6 +863,7 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
 
   <div class="bottom-nav"><span id="nav-pill" class="nav-pill"></span>
     <button id="tab-dashboard" onclick="showTab('dashboard')"><span class="ni">🏠</span><span>Dashboard</span></button>
+    <button id="tab-fee" style="display:none" onclick="showTab('gym')"><span class="ni" id="tab-fee-i">🏋️</span><span id="tab-fee-t">Members</span></button>
     <button id="tab-sell" onclick="showTab('sell')"><span class="ni">🛒</span><span>Sale</span></button>
     <button id="tab-udhaar" onclick="showTab('udhaar')"><span class="ni">👥</span><span>Parties</span></button>
     <button id="tab-inventory" onclick="showTab('inventory')"><span class="ni">📦</span><span>Stock</span></button>
@@ -879,8 +888,9 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
     </div>
 
     <div id="section-dashboard">
-      <div class="card" id="start-card" style="display:none"></div>
-      <div class="hero">
+      <div class="card feehide" id="start-card" style="display:none"></div>
+      <div id="fee-dash"></div>
+      <div class="hero feehide">
         <div class="hero-top"><b>Aaj ki sales</b><span id="hero-time"></span></div>
         <div class="hero-main"><div class="hero-amt">Rs <span id="hero-sales">0</span></div><div class="hero-dash" id="hero-dash"></div></div>
         <div class="hero-sub"><span id="hero-orders">0</span> orders · <span id="hero-date"></span></div>
@@ -892,7 +902,7 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
         </div>
       </div>
       <div class="quick" id="quick-grid"></div>
-      <div class="dr-card">
+      <div class="dr-card feehide">
         <div class="dr-row"><b style="font-size:18px">💵 Aaj ka hisab</b><span id="dr-badge" class="tag" style="background:#64748b">Abhi koi sale nahi</span></div>
         <div class="dr-grid">
           <div><span>Cash sale</span><b id="dr-cash">Rs 0</b></div>
@@ -906,7 +916,7 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
         <h3>Dashboard Overview</h3>
         <p id="welcome-msg" style="color:var(--brand-accent);font-weight:600"></p>
         <span id="plan-pill" class="plan-pill" style="display:none"></span>
-        <div id="start-card" style="display:none;margin:12px 0;padding:14px;border-radius:14px;background:rgba(16,185,129,.12);border:1px solid #10b981">
+        <div class="feehide" id="start-card" style="display:none;margin:12px 0;padding:14px;border-radius:14px;background:rgba(16,185,129,.12);border:1px solid #10b981">
           <div id="start-title" style="font-weight:800;margin-bottom:6px"></div>
           <div id="start-sub" style="font-size:13px;color:var(--sub-text);margin-bottom:10px"></div>
           <button id="start-demo" class="btn btn-sm" style="background:#10b981;color:#fff" onclick="loadDemo()">✨ Demo data daalein</button>
@@ -918,7 +928,7 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
           <div id="exp-text" style="font-weight:800;margin-bottom:8px"></div>
           <button class="btn btn-sm" style="background:#10b981;color:#fff" onclick="openPlans()">📋 Plans dekhein / Renew</button>
         </div>
-        <details style="margin-top:6px"><summary style="font-weight:700;cursor:pointer;padding:8px 0">📋 Poori tafseel dekhein</summary>
+        <details class="feehide" style="margin-top:6px"><summary style="font-weight:700;cursor:pointer;padding:8px 0">📋 Poori tafseel dekhein</summary>
         <div class="stats-grid">
           <div class="stat-box" style="border-left:4px solid #c6f432"><span class="label">AAJ KI SALES</span><h2 class="amount" style="color:#c6f432">Rs <span id="dash-sales">0</span></h2></div>
           <div class="stat-box" style="border-left:4px solid #ef4444"><span class="label">AAJ KI PURCHASE</span><h2 class="amount" style="color:#ef4444">Rs <span id="dash-purchases">0</span></h2></div>
@@ -929,17 +939,17 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
           <div class="stat-box" style="border-left:4px solid #f97316"><span class="label">LOW STOCK ITEMS</span><h2 class="amount" style="color:#f97316"><span id="dash-low">0</span></h2></div>
           <div class="stat-box owner-only" style="border-left:4px solid #f59e0b"><span class="label">TEAM MEMBERS</span><h2 class="amount" style="color:#f59e0b"><span id="dash-staff">0</span></h2></div>
         </div></details>
-        <div class="row" style="margin-top:15px">
+        <div class="row feehide" style="margin-top:15px">
           <button class="btn btn-sm" style="background:#2b2b2f;color:#fff" onclick="exportSalesCSV()">📥 Export CSV</button>
           <button class="btn btn-sm" style="background:#22c55e;color:#fff" onclick="shareDailySummary()">📲 Aaj ka summary WhatsApp</button>
           <button class="btn btn-sm" style="background:#10b981;color:#fff" onclick="showZReport()">📊 Closing Report</button>
         </div>
       </div>
-      <div class="card">
+      <div class="card feehide">
         <h3>Pichle 7 din ki Sales</h3>
         <div class="chart" id="sales-chart"></div>
       </div>
-      <div class="card" id="hist-card">
+      <div class="card feehide" id="hist-card">
         <h3>Transactions History</h3>
         <input type="search" id="hist-search" class="input-box" placeholder="🔍 Bill #, naam ya cheez" oninput="histLimit=80;renderAllLists()" autocomplete="off">
         <div id="global-history-list" style="max-height:340px;overflow-y:auto"></div>
@@ -1334,7 +1344,7 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
     <div class="settings-menu-item" onclick="backupData()"><span>💾 Backup download karein</span><span>›</span></div>
     <div class="settings-menu-item" onclick="document.getElementById('restore-file').click()"><span>📤 Backup se restore karein</span><span>›</span></div>
     <input type="file" id="restore-file" accept=".json,application/json" style="display:none" onchange="restoreBackup(event)">
-    <div class="settings-menu-item" onclick="openGrowth()"><span>🎁 Loyalty, coupon aur udhaar limit</span><span>›</span></div>
+    <div class="settings-menu-item feehide" onclick="openGrowth()"><span>🎁 Loyalty, coupon aur udhaar limit</span><span>›</span></div>
     <div class="settings-menu-item" onclick="document.getElementById('import-file').click()"><span>📥 Purani (v2) backup cloud me import</span><span>›</span></div>
     <input type="file" id="import-file" accept=".json" style="display:none" onchange="importOldBackup(event)">
   </div>
@@ -1347,7 +1357,7 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
     <div class="settings-menu-item" onclick="addBranch()"><span>➕ Nayi branch banayein</span><span>›</span></div>
     <div class="settings-menu-item" onclick="showAllBranches()"><span>📊 Sab branches ka aaj ka hisab</span><span>›</span></div>
     <p style="font-size:12px;color:var(--sub-text);margin-top:8px">Har branch ka stock, sale, udhaar aur staff alag hota hai. Subscription sab branches ke liye ek hi hai.</p></div>
-  <div class="settings-card owner-only"><div class="settings-card-title">🌐 Online dukaan link</div>
+  <div class="settings-card owner-only feehide"><div class="settings-card-title">🌐 Online dukaan link</div>
     <button class="btn btn-sm" style="background:#10b981;color:#fff;margin-bottom:8px" onclick="openOrders()">🛍️ Online orders dekhein <span id="ord-n-set"></span></button>
     <div class="settings-card-sub">Customer link kholkar aap ke products dekhega aur WhatsApp par order bhejega.</div>
     <span class="payment-label" style="margin-top:8px;display:block">Order kis WhatsApp number par aaye</span>
@@ -1499,7 +1509,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2026-12-23';
+const APP_VER='2026-12-24';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -1539,9 +1549,13 @@ const TAB_ORDER=['dashboard','sell','udhaar','inventory','accounts','purchase','
 const HUB=['sales','purchase','qist','expense','tailor','gym','svc','staff','hisab','report','mail'];
 const HUB_L={sales:['🧾','Sales'],purchase:['🛍️','Maal khareedein'],expense:['💸','Kharcha'],qist:['🗓️','Qist'],hisab:['💼','Hisab'],staff:['👥','Staff'],report:['📈','Report'],mail:['✉️','Mail'],tailor:['🧵','Darzi'],gym:['🏋️','Gym'],svc:['🔧','Jobs']};
 const HUB_C={sales:'rgba(198,242,74,.28)',purchase:'rgba(245,158,11,.22)',expense:'rgba(239,68,68,.2)',qist:'rgba(14,165,233,.2)',hisab:'rgba(168,85,247,.22)',staff:'rgba(59,130,246,.2)',report:'rgba(16,185,129,.22)',mail:'rgba(148,163,184,.25)',tailor:'rgba(236,72,153,.2)',gym:'rgba(20,184,166,.22)',svc:'rgba(96,165,250,.22)'};
-const navGroup=t=>['dashboard','sell','udhaar','inventory','accounts'].includes(t)?t:'accounts';
-function hubItems(){const al=ROLE_TABS[currentUserRole]||ROLE_TABS.Worker;return HUB.filter(t=>al.includes(t)&&tabOk(t))}
-const tabOk=t=>t==='tailor'?(bizType==='tailor'||bizType==='boutique'):t==='gym'?(bizType==='gym'||bizType==='school'):t==='svc'?!!SVC[bizType]:true;
+const navGroup=t=>['dashboard','sell','udhaar','inventory','accounts'].includes(t)?t:(t==='gym'&&isFee()?'fee':'accounts');
+function hubItems(){const al=ROLE_TABS[currentUserRole]||ROLE_TABS.Worker;return HUB.filter(t=>al.includes(t)&&tabOk(t)&&!(isFee()&&t==='gym'))}
+/* Sirf fee wali dukaanein (Gym, School/Tuition): Sale, Stock, Udhaar, Purchase, Qist, Sales register nahi hote */
+const FEEBIZ=['gym','school'];
+const isFee=()=>FEEBIZ.includes(bizType);
+const FEE_OFF=['sell','udhaar','inventory','purchase','qist','sales'];
+const tabOk=t=>(isFee()&&FEE_OFF.includes(t))?false:t==='tailor'?(bizType==='tailor'||bizType==='boutique'):t==='gym'?(bizType==='gym'||bizType==='school'):t==='svc'?!!SVC[bizType]:true;
 const isSch=()=>bizType==='school';
 function bizVocab(){
   const c=SVC[bizType],sc=isSch();HUB_L.gym=sc?['🎓','Students']:['🏋️','Gym'];if(c)HUB_L.svc=[c.ic,c.tab];
@@ -3364,7 +3378,7 @@ function ordAgo(ts){const m=Math.max(0,Math.round((Date.now()-ts)/60000));return
 function ordLeft(o){if(o.status!=='cooking'||!(o.eta>0))return '';const d=o.eta-Date.now();return d>0?'⏱ Baqi: '+fmtDur(d)+(d>=86400000?' · '+fmtDay(o.eta)+' tak':''):'⏰ Time poora! ('+fmtDur(-d)+' late)'}
 function ordBeep(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.2,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.6);o.start();o.stop(c.currentTime+.65)}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
 function ordWatch(){
-  if(_ordInit||!activeOwnerUid||!fb||!can('Owner','Manager'))return;_ordInit=true;_ordPrev=null;
+  if(_ordInit||!activeOwnerUid||!fb||!can('Owner','Manager')||isFee())return;_ordInit=true;_ordPrev=null;
   const f=fb.F;
   unsubs.push(f.onSnapshot(f.query(ocol(),f.where('status','in',['new','cooking','ready']),f.limit(60)),s=>{
     const list=s.docs.map(d=>Object.assign({id:d.id},d.data()));
@@ -3564,14 +3578,24 @@ function startSession(user,p){
   try{updateHoldBtn()}catch(e){}
 }
 
+function applyBizNav(){
+  const al=ROLE_TABS[currentUserRole]||ROLE_TABS.Worker,fee=isFee();
+  ['dashboard','sell','udhaar','inventory'].forEach(t=>{const e=document.getElementById('tab-'+t);if(e)e.style.display=al.includes(t)&&tabOk(t)?'flex':'none'});
+  const fb2=document.getElementById('tab-fee');
+  if(fb2){fb2.style.display=fee&&al.includes('gym')?'flex':'none';document.getElementById('tab-fee-i').textContent=isSch()?'🎓':'🏋️';document.getElementById('tab-fee-t').textContent=isSch()?'Students':'Members'}
+  document.getElementById('tab-accounts').style.display=hubItems().length?'flex':'none';
+  document.body.classList.toggle('feemode',fee);
+  try{renderQuick()}catch(e){}
+  try{renderFeeDash()}catch(e){console.warn('feeDash',e)}
+  try{movePill()}catch(e){}
+}
 function setupRoleUI(){
   const allowed=ROLE_TABS[currentUserRole]||ROLE_TABS.Worker;
-  ['dashboard','sell','udhaar','inventory'].forEach(t=>{document.getElementById('tab-'+t).style.display=allowed.includes(t)?'flex':'none'});
-  document.getElementById('tab-accounts').style.display=hubItems().length?'flex':'none';
+  applyBizNav();
   document.querySelectorAll('.owner-only').forEach(el=>el.style.display=currentUserRole==='Owner'?'':'none');
   try{updateBell()}catch(e){}
   renderQuick();
-  showTab(allowed.includes('dashboard')?'dashboard':'sell');
+  showTab(allowed.includes('dashboard')?'dashboard':allowed.find(t=>tabOk(t)));
 }
 
 /* Logout se pehle poochna: Cancel dabate hi band, Logout dabate hi logout */
@@ -3614,7 +3638,7 @@ function attachListeners(){
   unsubs.push(f.onSnapshot(dref('meta','store'),s=>{
     if(s.exists()){storeName=s.data().storeName||storeName;const bt=s.data().bizType;bizType=BT[bt]?bt:'other';shopLogo=s.data().logo||'';shopPhone=s.data().shopPhone||'';shopAddr=s.data().shopAddr||'';const d0=s.data();payInfo={label:d0.payLabel||'',num:d0.payNum||'',name:d0.payName||'',qr:d0.payQR||'',thanks:d0.thanks||''};growth={loyPct:num(d0.loyPct),loyVal:num(d0.loyVal)||1,credLimit:num(d0.credLimit),coupons:Array.isArray(d0.coupons)?d0.coupons:[]}}
     const bs=document.getElementById('bt-select');if(bs)bs.value=bizType;renderQuick();saveBoot();
-    {const al=ROLE_TABS[currentUserRole]||[];document.getElementById('tab-accounts').style.display=hubItems().length?'flex':'none';if(['tailor','gym','svc'].some(t=>!tabOk(t)&&document.getElementById('section-'+t).style.display==='block'))showTab(al[0]||'sell');renderAccounts();movePill()}
+    {const al=ROLE_TABS[currentUserRole]||[];applyBizNav();if(TAB_ORDER.some(t=>{const e=document.getElementById('section-'+t);return !tabOk(t)&&e&&e.style.display==='block'}))showTab(al.find(t=>tabOk(t))||'dashboard');renderAccounts();movePill()}
     if(!editingProduct)renderExtra();
     document.getElementById('navbar-store-name').innerText=storeName;
   },err('store')));
@@ -3758,7 +3782,7 @@ function restoreTab(){
 }
 function showTab(name){
   const allowed=ROLE_TABS[currentUserRole]||ROLE_TABS.Worker;
-  if(!allowed.includes(name))name=allowed[0];
+  if(!allowed.includes(name)||!tabOk(name))name=allowed.find(t=>tabOk(t))||allowed[0];
   try{sessionStorage.setItem('ms_tab',name)}catch(e){}
   const dir=(_prevTab&&TAB_ORDER.indexOf(name)<TAB_ORDER.indexOf(_prevTab))?'dirL':'dirR';
   TAB_ORDER.forEach(t=>{
@@ -3769,8 +3793,8 @@ function showTab(name){
       if(t===name&&_prevTab&&_prevTab!==name){void el.offsetWidth;el.classList.add(dir)}
     }
   });
-  ['dashboard','sell','udhaar','inventory','accounts'].forEach(g=>{const bt=document.getElementById('tab-'+g);if(bt)bt.classList.toggle('active',g===navGroup(name))});
-  {const sb=document.getElementById('sub-back'),isSub=HUB.includes(name);sb.style.display=isSub?'flex':'none';if(isSub)document.getElementById('sub-back-t').innerText=HUB_L[name][0]+' '+HUB_L[name][1]}
+  ['dashboard','sell','udhaar','inventory','accounts','fee'].forEach(g=>{const bt=document.getElementById('tab-'+g);if(bt)bt.classList.toggle('active',g===navGroup(name))});
+  {const sb=document.getElementById('sub-back'),isSub=HUB.includes(name)&&!(isFee()&&name==='gym');sb.style.display=isSub?'flex':'none';if(isSub)document.getElementById('sub-back-t').innerText=HUB_L[name][0]+' '+HUB_L[name][1]}
   _prevTab=name;
   updateFloatingCart();
   movePill();
@@ -4868,7 +4892,48 @@ function updateDashboard(){
   animateNumber('dash-udhaar',fmt(outstandingUdhaar()));
   animateNumber('dash-low',Object.values(inventoryStock).filter(isLow).length);
   renderChart();
+  try{renderFeeDash()}catch(e){console.warn('feeDash',e)}
   refreshStartCard();
+}
+function renderFeeDash(){
+  const el=document.getElementById('fee-dash');if(!el)return;
+  if(!isFee()){el.innerHTML='';return}
+  const today=dayKey(),mk=today.slice(0,7),t=getToday();
+  let act=0,soon=0,exp=0,dueN=0,dueAmt=0,vt=0,todayAmt=0,month=0;const payers=new Set(),names=[];
+  const byDay={};for(let i=6;i>=0;i--)byDay[dayKey(new Date(Date.now()-i*864e5))]=0;
+  gymList.forEach(x=>{
+    const st=gState(x);if(st==='act')act++;else if(st==='soon')soon++;else exp++;
+    if(x.due>0){dueN++;dueAmt+=x.due}
+    if((x.visits||[]).includes(today))vt++;
+    (x.pays||[]).forEach(p=>{const a=+p.amt||0,d=String(p.day);
+      if(d===today){todayAmt+=a;if(!payers.has(x.id)){payers.add(x.id);names.push(x.name)}}
+      if(d.slice(0,7)===mk)month+=a;
+      if(d in byDay)byDay[d]+=a;});
+  });
+  const tot=gymList.length,run=act+soon,sch=isSch();
+  const go=(f)=>"gFilter='"+f+"';showTab('gym')";
+  const max=Math.max(1,...Object.values(byDay));
+  const chart=Object.keys(byDay).map((k,i)=>`<div class="chart-col"><div class="chart-val">${Math.round(byDay[k])}</div><div class="chart-bar" style="height:${Math.round(byDay[k]/max*80)}%"></div><div class="chart-lbl">${esc(new Date(k+'T12:00:00').toLocaleDateString('en',{weekday:'short'}))}</div></div>`).join('');
+  el.innerHTML=GV(`<div class="hero">
+    <div class="hero-top"><b>Aaj ki fee jama</b><span>${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span></div>
+    <div class="hero-main"><div class="hero-amt">Rs ${fmt(todayAmt)}</div></div>
+    <div class="hero-sub">${payers.size} members ne aaj fee di</div>
+    <div class="hero-grid">
+      <div><span>Kul members</span><b>${tot}</b></div>
+      <div><span>Chalu members</span><b>${run}</b></div>
+      <div><span>${sch?'Aaj hazir':'Aaj aaye'}</span><b>${vt}</b></div>
+      <div><span>Is mahine ki fee</span><b>Rs ${fmt(month)}</b></div>
+    </div></div>
+  <div class="fee-grid">
+    <div class="fee-c" onclick="${go('soon')}"><span>⏰ 3 din me fee khatam</span><b style="color:#f59e0b">${soon}</b><small>members</small></div>
+    <div class="fee-c" onclick="${go('exp')}"><span>❌ Fee khatam</span><b style="color:#ef4444">${exp}</b><small>members</small></div>
+    <div class="fee-c" onclick="${go('due')}"><span>💵 Baqi fee</span><b style="color:#f59e0b">${dueN}</b><small>bande · Rs ${fmt(dueAmt)}</small></div>
+    <div class="fee-c" onclick="${go('act')}"><span>✅ Fee chalu</span><b style="color:#10b981">${run}</b><small>members</small></div>
+    <div class="fee-c" onclick="${go('all')}"><span>${sch?'🚫 Aaj ghair hazir':'😴 Aaj nahi aaye'}</span><b>${Math.max(0,run-vt)}</b><small>chalu members me se</small></div>
+    <div class="fee-c" onclick="showTab('expense')"><span>💸 Aaj ka kharcha</span><b style="color:#ef4444">Rs ${fmt(t.expenses||0)}</b><small>dukaan ka</small></div>
+  </div>
+  ${names.length?`<div class="card"><h3>✅ Aaj fee dene wale</h3><p style="font-size:14px;line-height:1.7">${names.slice(0,12).map(n=>esc(n)).join(' · ')}${names.length>12?' …+'+(names.length-12):''}</p></div>`:''}
+  <div class="card"><h3>Pichle 7 din ki fee jama</h3><div class="chart">${chart}</div></div>`);
 }
 function renderChart(){
   const days=[];
@@ -4911,7 +4976,7 @@ function renderQuick(){
   const g=document.getElementById('quick-grid');if(!g)return;
   const al=ROLE_TABS[currentUserRole]||ROLE_TABS.Worker;
   bizVocab();
-  g.innerHTML=QUICK.filter(q=>al.includes(q[0])&&tabOk(q[0])).map(q=>`<button class="q-btn" onclick="${q[4]}"><span class="q-ic" style="background:${q[3]}">${q[1]}</span><span>${q[2]}</span></button>`).join('');
+  g.innerHTML=QUICK.filter(q=>al.includes(q[0])&&tabOk(q[0])).map(q=>q[0]==='gym'?[q[0],isSch()?'🎓':'🏋️',isSch()?'Students (fee)':'Members (fee)',q[3],q[4]]:q).map(q=>`<button class="q-btn" onclick="${q[4]}"><span class="q-ic" style="background:${q[3]}">${q[1]}</span><span>${q[2]}</span></button>`).join('');
 }
 function renderHero(t){
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.innerText=v};
@@ -7378,6 +7443,7 @@ function renderGym(){
      ${can('Owner','Manager')?`<button class="edit-btn" data-id="${esc(x.id)}" onclick="gEdit(this.dataset.id)">✏️</button>`:''}
      ${can('Owner')?`<button class="del-btn" data-id="${esc(x.id)}" onclick="gDel(this.dataset.id)">Del</button>`:''}</div></div>`}).join('')||'<p style="color:var(--sub-text)">Is list me koi member nahi.</p>';
   ['g-stats','g-tabs','g-list'].forEach(i=>{const e=document.getElementById(i);if(e)e.innerHTML=GV(e.innerHTML)});
+  try{renderFeeDash()}catch(e){console.warn('feeDash',e)}
 }
 function gGet(id){return gymList.find(a=>a.id===id)}
 function gCheckin(id){
