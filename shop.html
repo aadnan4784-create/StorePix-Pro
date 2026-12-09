@@ -64,7 +64,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const fmt=n=>(Math.round(n*100)/100).toLocaleString('en-US');
 let C=null,items=[],cart={},cat='',term='',IM={},DB=null;
 const imgOk=v=>typeof v==='string'&&v.length<=20000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v);
-const qs=new URLSearchParams(location.search),sid=qs.get('s')||'',oid=qs.get('o')||'';
+const qs=new URLSearchParams(location.search),sid=qs.get('s')||'',oid=qs.get('o')||'',tb=(qs.get('t')||'').replace(/[^\w\- ]/g,'').slice(0,10);
 async function load(){
   if(!sid){$('list').innerHTML='<div class="msg">Ye link theek nahi hai.</div>';return}
   if(oid){track();return}
@@ -74,9 +74,9 @@ async function load(){
     if(!snap.exists()){$('list').innerHTML='<div class="msg">Ye dukaan abhi online nahi hai.</div>';return}
     C=snap.data();items=Array.isArray(C.items)?C.items:[];
     $('sn').textContent=C.name||'Dukaan';document.title=(C.name||'Dukaan')+' — Online Dukaan';
-    $('up').textContent='Aakhri update: '+new Date(C.upd||Date.now()).toLocaleDateString('en-GB');
+    $('up').textContent=tb?'🍽️ Table '+tb+' — apna order chunein, hum table par la denge':'Aakhri update: '+new Date(C.upd||Date.now()).toLocaleDateString('en-GB');
     draw();loadPics();
-    if(!oid){try{const lo=JSON.parse(localStorage.getItem('ms_lo_'+sid)||'null');if(lo&&lo.id&&Date.now()-lo.ts<43200000){const a=document.createElement('a');a.className='lastban';a.href='?s='+encodeURIComponent(sid)+'&o='+encodeURIComponent(lo.id);a.textContent='🔔 Aap ka pichla order #'+lo.c+' dekhein ›';$('trk').appendChild(a)}}catch(e){}}
+    if(!oid){try{const lo=JSON.parse(localStorage.getItem('ms_lo_'+sid)||'null');if(lo&&lo.id&&Date.now()-lo.ts<43200000){const a=document.createElement('a');a.className='lastban';a.href='?s='+encodeURIComponent(sid)+'&o='+encodeURIComponent(lo.id)+(tb?'&t='+encodeURIComponent(tb):'');a.textContent='🔔 Aap ka pichla order #'+lo.c+' dekhein ›';$('trk').appendChild(a)}}catch(e){}}
   }catch(e){$('list').innerHTML='<div class="msg">Load nahi ho saka. Internet check karke dobara koshish karein.</div>'}
 }
 async function loadPics(){
@@ -125,9 +125,9 @@ async function track(){
     const o=_tv,st=ST[o.status]||ST.new;
     let left='';
     if(o.status==='cooking'&&_te>0){const d=_te-Date.now();left=d>0?'⏱ Taqreeban '+fmtDur(d)+' baqi'+(d>=86400000?'<br><small style="font-weight:600;color:var(--sub)">'+fmtDay(_te)+' tak</small>':''):'⏰ Bas tayar hone wala hai…'}
-    t.innerHTML='<div class="trk"><div class="big">'+st[0]+'</div><h2>'+esc(st[1])+'</h2><div style="color:var(--sub)">Order #'+esc(String(o.code||''))+' · Rs '+fmt(o.total||0)+'</div>'
+    t.innerHTML='<div class="trk"><div class="big">'+st[0]+'</div><h2>'+esc(st[1])+'</h2><div style="color:var(--sub)">'+(o.tbl?'🍽️ Table '+esc(o.tbl)+' · ':'')+'Order #'+esc(String(o.code||''))+' · Rs '+fmt(o.total||0)+'</div>'
       +(left?'<div class="eta">'+left+'</div>':'')+(st[2]?'<p style="margin-top:8px">'+esc(st[2])+'</p>':'')
-      +'<p class="note">Ye page khud update hota rehta hai.</p><a class="btnx" href="?s='+encodeURIComponent(sid)+'">← Dukaan par wapas</a></div>';
+      +'<p class="note">Ye page khud update hota rehta hai.</p><a class="btnx" href="?s='+encodeURIComponent(sid)+((o.tbl||tb)?'&t='+encodeURIComponent(o.tbl||tb):'')+'">'+((o.tbl||tb)?'➕ Aur kuch order karein':'← Dukaan par wapas')+'</a></div>';
   }
   await pull();setInterval(pull,20000);setInterval(()=>{if(_tv)paint()},30000);
 }
@@ -135,10 +135,12 @@ window.openOrder=()=>{
   const{t}=tot();
   const ln=Object.keys(cart).map(k=>'<div class="ln"><span>'+esc(items[k].n)+' × '+cart[k]+'</span><b>Rs '+fmt(items[k].p*cart[k])+'</b></div>').join('');
   $('sheet').innerHTML='<h2>🛒 Aap ka order</h2>'+ln+'<div class="ln"><b>Kul</b><b>Rs '+fmt(t)+'</b></div><input class="f" id="nm" placeholder="Aap ka naam" maxlength="40"><input class="f" id="ph" type="tel" placeholder="Aap ka phone number (optional)" maxlength="20"><textarea class="f" id="ad" rows="2" placeholder="Pata / delivery ki jagah" maxlength="120"></textarea><button class="send" onclick="sendOrder()">💬 WhatsApp par order bhejein</button><button class="x" onclick="closeOrder()">Wapas</button><p class="note">Order seedha dukaan ke WhatsApp par jata hai. Qeemat aur stock dukaan dobara confirm karegi. Yahan koi payment nahi hoti.</p>';
+  if(tb)$('sheet').innerHTML='<h2>🍽️ Table '+esc(tb)+' — aap ka order</h2>'+ln+'<div class="ln"><b>Kul</b><b>Rs '+fmt(t)+'</b></div><input class="f" id="nm" placeholder="Aap ka naam (optional)" maxlength="40"><textarea class="f" id="ad" rows="2" placeholder="Koi hidayat (jaise kam mirch, bina pyaz)" maxlength="120"></textarea><button class="send" onclick="sendOrder()">✅ Order bhejein</button><button class="x" onclick="closeOrder()">Wapas</button><p class="note">Order seedha restaurant ke counter par jata hai. Qabool hote hi yahan time dikhega. Payment table par hogi.</p>';
   $('ov').style.display='flex';
 };
 window.closeOrder=()=>{$('ov').style.display='none'};
 window.sendOrder=async()=>{
+  if(tb)return sendTable();
   const nm=$('nm').value.trim();if(!nm){$('nm').focus();return alert('Apna naam likhein.')}
   const{t}=tot();
   let m='Assalam o Alaikum! *'+(C.name||'Dukaan')+'* se order:\n\n';
@@ -162,5 +164,20 @@ window.sendOrder=async()=>{
   }catch(e){}
   location.href='https://wa.me/'+n+'?text='+encodeURIComponent(m);
 };
+async function sendTable(){
+  const{t}=tot();if(!t)return;
+  try{const lt=+localStorage.getItem('ms_lt_'+sid+'_'+tb)||0;if(Date.now()-lt<20000)return alert('Aap ka order abhi gaya hai. Thora intezar karein.')}catch(e){}
+  const bt=document.querySelector('#sheet .send');if(bt){bt.disabled=true;bt.textContent='Bhej rahe hain…'}
+  try{
+    const a=new Uint8Array(20);crypto.getRandomValues(a);
+    const id=Array.from(a,x=>'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[x%62]).join('');
+    const ks=Object.keys(cart),nm=($('nm').value.trim()||('Table '+tb)).slice(0,40);
+    const order={code:id.slice(0,4).toUpperCase(),name:nm,phone:'',addr:'',note:$('ad').value.trim().slice(0,120),tbl:tb,items:ks.map(k=>({n:String(items[k].n).slice(0,60),q:cart[k],p:+items[k].p||0})),total:Math.round(t*100)/100,status:'new',eta:0,ts:Date.now()};
+    if(!DB)DB=getFirestore(initializeApp(cfg));
+    await Promise.race([setDoc(doc(DB,'catalog',sid,'orders',id),order),new Promise((_,rj)=>setTimeout(()=>rj(new Error('t')),9000))]);
+    try{localStorage.setItem('ms_lo_'+sid,JSON.stringify({id,c:order.code,ts:Date.now()}));localStorage.setItem('ms_lt_'+sid+'_'+tb,String(Date.now()))}catch(e){}
+    location.href='?s='+encodeURIComponent(sid)+'&o='+id+'&t='+encodeURIComponent(tb);
+  }catch(e){if(bt){bt.disabled=false;bt.textContent='✅ Order bhejein'}alert('Order nahi ja saka. Internet check karke dobara dabayein.')}
+}
 load();
 </script></body></html>
