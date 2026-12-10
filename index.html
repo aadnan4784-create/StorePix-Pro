@@ -440,6 +440,10 @@ body.lang-ur .list-item,body.lang-ur .btn,body.lang-ur .stat-box .label{line-hei
 #lock-screen,#clock-lock{display:none;position:fixed;inset:0;z-index:7000;background:radial-gradient(circle at center,#1c1d12,#0b0b0c);align-items:center;justify-content:center;padding:24px}
 #clock-lock{z-index:7100}
 #qr-print{display:none}
+#kitchen{display:none;position:fixed;inset:0;z-index:5500;background:#0b0b0c;color:#fff;overflow:auto;padding:12px}
+#kitchen .kc{background:#1a1d20;border-radius:14px;padding:12px;margin-bottom:10px;border-left:10px solid #10b981}
+#kitchen .kl{font-size:20px;font-weight:800;padding:3px 0}
+#kitchen button{border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:800;width:100%;margin-top:8px;cursor:pointer}
 @media print{body>*:not(#qr-print){display:none!important}#qr-print{display:grid!important;grid-template-columns:1fr 1fr;gap:14px;background:#fff;color:#000;padding:8px}#qr-print .qp{border:2px solid #000;border-radius:12px;padding:12px;text-align:center;page-break-inside:avoid}#qr-print .qp b{display:block;font-size:26px;margin:4px 0}#qr-print svg{width:100%;max-width:240px}}
 .lock-card{max-width:400px;width:100%;text-align:center;background:rgba(26,26,29,.85);border:1px solid rgba(255,255,255,.12);border-radius:28px;padding:36px 26px;color:#f8fafc;animation:popIn .5s both}
 .lock-card h2{font-size:24px;margin:10px 0}.lock-card p{color:#cbd5e1;line-height:1.7;margin-bottom:22px;font-size:15px}
@@ -772,6 +776,7 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
   </div>
 </div>
 
+<div id="kitchen"></div>
 <div id="clock-lock">
   <div class="lock-card">
     <div class="lock-ico">⏰</div>
@@ -794,7 +799,7 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
     <div class="summary-block">
       <div class="sum-row"><span>Subtotal</span><span id="summary-sub">Rs 0</span></div>
       <div class="sum-row"><span>Discount (Rs)</span>
-        <input type="number" id="discount-input" min="0" value="0" oninput="recalcCart()" style="width:110px;border:1px solid #cbd5e1;border-radius:10px;padding:8px;text-align:right;font-weight:700"></div>
+        <input type="number" id="discount-input" min="0" value="0" oninput="recalcCart()" onchange="discGuard()" style="width:110px;border:1px solid #cbd5e1;border-radius:10px;padding:8px;text-align:right;font-weight:700"></div>
       <div class="sum-row" style="margin-top:8px"><b style="font-size:16px;color:#0b0b0c">TOTAL</b><span class="sum-total" id="summary-total">Rs 0</span></div>
     </div>
 
@@ -989,6 +994,7 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
         <input type="text" id="inv-name" class="input-box" placeholder="Product name...">
         <div style="display:flex;gap:8px;align-items:stretch"><input type="text" id="inv-code" class="input-box" style="flex:1;min-width:0" placeholder="Barcode / SKU code (optional)..."><button type="button" class="btn btn-sm" style="width:auto;margin:0 0 10px;padding:0 16px;background:#14171a;color:#c6f24a;white-space:nowrap" onclick="openScanner(c=>{const e=document.getElementById('inv-code');e.value=c;toast('Barcode mil gaya ✓')})" aria-label="Camera se barcode scan karein">📷 Scan</button></div>
         <div id="inv-extra"></div>
+        <input type="text" id="inv-opts" class="input-box" placeholder="Options (optional, online menu ke liye): Size: Chhota, Bara+200; Extra: Cheese+50, Bina pyaz" maxlength="300">
         <div id="inv-pack-box" style="display:none;padding:10px;border-radius:12px;background:rgba(198,244,50,.1);margin-bottom:10px">
           <small style="color:var(--sub-text)">💊 Ek patta/dabbe me kitni goliyan (ya dane) hain? Neeche cost aur price <b>ek patte/dabbe</b> ki likhein.</small>
           <input type="number" id="inv-pack" class="input-box" placeholder="Ek patta/dabba = kitni goliyan (jaise 10)" style="margin-top:6px" oninput="packFormHint()">
@@ -1374,10 +1380,16 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
     <div class="settings-menu-item" onclick="addBranch()"><span>➕ Nayi branch banayein</span><span>›</span></div>
     <div class="settings-menu-item" onclick="showAllBranches()"><span>📊 Sab branches ka aaj ka hisab</span><span>›</span></div>
     <p style="font-size:12px;color:var(--sub-text);margin-top:8px">Har branch ka stock, sale, udhaar aur staff alag hota hai. Subscription sab branches ke liye ek hi hai.</p></div>
+  <div class="settings-card owner-only" id="pin-card"><div class="settings-card-title">🔒 Discount PIN</div>
+    <div class="settings-card-sub">PIN lagayein to Worker/Manager bina PIN ke discount nahi de sakte. Sirf Owner bina PIN ke de sakta hai.</div>
+    <input type="password" id="pin-in" class="input-box" inputmode="numeric" maxlength="6" placeholder="4 se 6 ginti ka PIN" autocomplete="new-password">
+    <div style="display:flex;gap:8px"><button class="btn btn-sm" onclick="pinSave()">PIN lagayein</button><button class="btn btn-sm" style="background:#2b2b2f;color:#fff" onclick="pinOff()">PIN hatayein</button></div>
+    <div id="pin-st" class="settings-card-sub"></div></div>
   <div class="settings-card owner-only" id="tbl-card" style="display:none"><div class="settings-card-title">🍽️ Table QR (customer khud order de)</div>
     <div class="settings-card-sub">Har table ka alag QR. Customer scan kare to menu khul jata hai, aur order table number ke saath seedha aap ke Sale page par aata hai.</div>
     <input type="number" id="tbl-n" class="input-box" placeholder="Kitne tables hain?" value="10" min="1" max="60" inputmode="numeric">
     <button class="btn btn-sm" style="background:#10b981;color:#fff" onclick="tblQrOpen()">🔳 Table QR banayein</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn btn-sm" style="width:auto;margin:0;background:#2b2b2f;color:#fff" onclick="kitchenOpen()">👨‍🍳 Kitchen screen</button><button class="btn btn-sm" style="width:auto;margin:0;background:#2b2b2f;color:#fff" onclick="itemsOpen()">🚫 Item khatam / chalu</button><button class="btn btn-sm" style="width:auto;margin:0;background:#2b2b2f;color:#fff" onclick="dealAdd()">🎁 Deal banayein</button></div>
     <div class="settings-card-sub" style="margin-top:6px">Pehle neeche "Online dukaan link" se ek baar menu publish karein. Uske baad aap jo item add, edit ya delete karenge, 20 second mein online menu mein khud aa jayega. Sirf owner ke account se hi menu badal sakta hai.</div></div>
   <div class="settings-card owner-only feehide"><div class="settings-card-title">🌐 Online dukaan link</div>
     <button class="btn btn-sm" style="background:#10b981;color:#fff;margin-bottom:8px" onclick="openOrders()">🛍️ Online orders dekhein <span id="ord-n-set"></span></button>
@@ -2789,7 +2801,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2026-12-28';
+const APP_VER='2026-12-29';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -4665,9 +4677,7 @@ function ordWatch(){
     const ids=new Set(list.map(o=>o.id));
     if(_ordPrev){
       list.forEach(o=>{if(!_ordPrev.has(o.id)&&o.status==='new'&&(o.ts||0)>Date.now()-600000){
-        ncPush(o.tbl?'🍽️':'🛍️',(o.tbl?'Table '+o.tbl+': '+ordSum(o)+' — ':'Naya online order #'+ordCode(o)+' — '+(o.name||'')+' — ')+'Rs '+fmt(o.total||0));
-        toast(o.tbl?'🍽️ Table '+o.tbl+' se naya order!':'🛍️ Naya online order! '+(o.name||''));ordBeep();
-        try{pushLocal(o.tbl?'🍽️ Table '+o.tbl+' — naya order':'🛍️ Naya online order',o.tbl?ordSum(o)+' · Rs '+fmt(o.total||0):'#'+ordCode(o)+' · '+(o.name||'')+' · Rs '+fmt(o.total||0),'ord-'+o.id)}catch(e){}
+        ordNotify(o);
       }});
     }
     _ordPrev=ids;onlineOrders=list;ordUi();
@@ -4695,12 +4705,28 @@ function ordTick(){
       }
     });
     if(document.getElementById('ord-body'))ordRender();
-    tblStrip();tblDash();ordTodayLoad();
+    tblStrip();tblDash();kitchenRender();ordTodayLoad();
   }catch(e){console.warn('ordTick',e)}
 }
 
 /* ================= RESTAURANT: har table ka QR + table orders ================= */
 var _ordToday={},_ordTLast=0;
+var discPinH='',_pinOk=false;
+async function pinHash(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(activeOwnerUid+':'+p));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')}
+async function pinSave(){
+  if(!can('Owner'))return;const p=(document.getElementById('pin-in').value||'').trim();
+  if(!/^\d{4,6}$/.test(p))return alert('PIN 4 se 6 ginti ka likhein.');
+  const h=await pinHash(p);wr(fb.F.setDoc(dref('meta','store'),{dpin:h},{merge:true}));discPinH=h;document.getElementById('pin-in').value='';pinUi();toast('Discount PIN lag gaya ✓');
+}
+function pinOff(){if(!can('Owner'))return;if(!confirm('Discount PIN hata dein?'))return;wr(fb.F.setDoc(dref('meta','store'),{dpin:''},{merge:true}));discPinH='';pinUi();toast('PIN hat gaya')}
+function pinUi(){const e=document.getElementById('pin-st');if(e)e.innerHTML=discPinH?'🔒 <b style="color:#10b981">PIN laga hua hai</b>':'PIN abhi nahi lagaya.'}
+async function discGuard(){
+  const i=document.getElementById('discount-input'),v=num(i.value);
+  if(v<=0||!discPinH||can('Owner')||_pinOk)return;
+  const p=prompt('Discount dene ke liye Owner ka PIN likhein:');
+  if(p&&(await pinHash(p.trim()))===discPinH){_pinOk=true;setTimeout(()=>{_pinOk=false},10*60000);recalcCart();return}
+  i.value=0;recalcCart();toast('PIN galat — discount nahi lag sakta');
+}
 const tblLink=n=>catLink()+'&t='+encodeURIComponent(n);
 function qrSvg(t){
   const q=new QRX.QR(-1,QRX.EC.M);q.addData(t);q.make();const n=q.getModuleCount();let d='';
@@ -4708,6 +4734,7 @@ function qrSvg(t){
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(n+8)+' '+(n+8)+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';
 }
 function tblUi(){
+  try{pinUi()}catch(e){}
   const c=document.getElementById('tbl-card');
   if(c){c.style.display=(bizType==='restaurant'&&currentUserRole==='Owner')?'block':'none';
     const e=document.getElementById('tbl-n');if(e&&!e.dataset.init){e.dataset.init=1;try{const v=localStorage.getItem('ms_tbl_n_'+activeOwnerUid);if(v)e.value=v}catch(x){}}}
@@ -4751,8 +4778,8 @@ function tblStrip(){
   const rest=bizType==='restaurant',l=onlineOrders.filter(o=>rest||o.tbl);
   if(!l.length||!can('Owner','Manager')){el.innerHTML='';return}
   const rank={new:0,cooking:1,ready:2},s=l.slice().sort((a,b)=>(rank[a.status]-rank[b.status])||((a.ts||0)-(b.ts||0)));
-  const nw=l.filter(o=>o.status==='new').length,ck=l.filter(o=>o.status==='cooking').length;
-  el.innerHTML='<div style="border:1px solid #10b981;border-radius:14px;padding:10px;margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><b>🍽️ Table orders</b><small style="color:var(--sub-text)">'+(nw?'🆕 '+nw+' naye · ':'')+'⏳ '+ck+' ban rahe</small></div>'+s.slice(0,3).map(o=>ordCard(o)).join('')+(s.length>3?'<button class="btn btn-sm" style="background:#10b981;color:#fff" onclick="openOrders()">Sab '+s.length+' orders dekhein</button>':'')+'</div>';
+  const nw=l.filter(o=>o.status==='new'&&!o.kind).length,ck=l.filter(o=>o.status==='cooking').length;
+  el.innerHTML='<div style="border:1px solid #10b981;border-radius:14px;padding:10px;margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><b>🍽️ Table orders</b><button class="edit-btn" onclick="kitchenOpen()">👨‍🍳 Kitchen</button><small style="color:var(--sub-text)">'+(nw?'🆕 '+nw+' naye · ':'')+'⏳ '+ck+' ban rahe</small></div>'+s.slice(0,3).map(o=>ordCard(o)).join('')+(s.length>3?'<button class="btn btn-sm" style="background:#10b981;color:#fff" onclick="openOrders()">Sab '+s.length+' orders dekhein</button>':'')+'</div>';
 }
 async function ordTodayLoad(force){
   if(!fb||!activeOwnerUid||bizType!=='restaurant')return;
@@ -4765,13 +4792,101 @@ function tblDash(){
   if(bizType!=='restaurant'||!can('Owner','Manager')){el.style.display='none';return}
   el.style.display='block';
   const ds=new Date(dayKey()+'T00:00:00').getTime(),m=Object.assign({},_ordToday);onlineOrders.forEach(o=>{m[o.id]=o});
-  const all=Object.values(m).filter(o=>(o.ts||0)>=ds),c=s=>all.filter(o=>o.status===s).length;
-  const act=onlineOrders.slice().sort((a,b)=>(a.ts||0)-(b.ts||0));
+  const all=Object.values(m).filter(o=>(o.ts||0)>=ds&&!o.kind),c=s=>all.filter(o=>o.status===s).length;
+  const act=onlineOrders.filter(o=>!o.kind).sort((a,b)=>(a.ts||0)-(b.ts||0));
   const box=(t,v,col)=>'<div class="stat-box"><span class="label">'+t+'</span><span class="amount" style="color:'+col+'">'+v+'</span></div>';
   el.innerHTML='<h3>🍽️ Table / Online orders (aaj)</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">'+box('KUL ORDERS',all.length,'inherit')+box('PENDING (naye)',c('new'),'#3b82f6')+box('BAN RAHE',c('cooking'),'#f59e0b')+box('TAYAR',c('ready'),'#10b981')+'</div>'
    +'<div style="font-size:13px;color:var(--sub-text);margin:8px 0">Mukammal: '+c('done')+' · Cancel: '+c('cancel')+'</div>'
    +(act.length?act.slice(0,8).map(o=>{const st=ORD_ST[o.status]||ORD_ST.new,left=ordLeft(o);return '<div class="list-item" style="display:block;cursor:pointer" onclick="openOrders()"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+(o.tbl?'🍽️ Table '+esc(o.tbl):'🛍️ #'+esc(ordCode(o)))+'</b><span style="font-size:12px;font-weight:800;color:'+st[2]+'">'+st[0]+' '+st[1]+'</span></div><div style="font-size:13px;color:var(--sub-text)">'+esc(ordSum(o))+'</div>'+(left?'<div style="font-size:13px;font-weight:800;color:'+(o.eta<=Date.now()?'#ef4444':'#f59e0b')+'">'+left+'</div>':'')+'</div>'}).join(''):'<p style="color:var(--sub-text);font-size:14px">Abhi koi order pending nahi.</p>')
    +'<button class="btn btn-sm" style="background:#2b2b2f;color:#fff;margin-top:6px" onclick="ordTodayLoad(true)">🔄 Ginti dobara lein</button>';
+}
+
+function ordImg(src){openInfo('📷 Customer ki photo','<img src="'+src+'" style="width:100%;border-radius:12px">')}
+function waOpen(ph,t){const n=normPhone(ph);if(!n)return toast('Phone number theek nahi');window.open('https://wa.me/'+n+'?text='+encodeURIComponent(t),'_blank')}
+function ordNotify(o){
+  let ic='🛍️',msg,tt,body;
+  if(o.kind==='call'||o.kind==='bill'){const l=((o.items||[])[0]||{}).n||'Bula raha hai';ic=o.kind==='bill'?'🧾':'🔔';msg='Table '+(o.tbl||'?')+': '+l;tt=ic+' '+msg;body=msg}
+  else if(o.kind==='book'){const b=o.bk||{};ic='📅';msg='Nayi booking: '+(o.name||'')+' — '+(((o.items||[])[0]||{}).n||'')+' · '+(b.d||'')+' '+(b.t||'');tt='📅 Nayi booking';body=msg}
+  else if(o.tbl){ic='🍽️';msg='Table '+o.tbl+': '+ordSum(o)+' — Rs '+fmt(o.total||0);tt='🍽️ Table '+o.tbl+' se naya order!';body=ordSum(o)+' · Rs '+fmt(o.total||0)}
+  else{msg='Naya online order #'+ordCode(o)+' — '+(o.name||'')+' — Rs '+fmt(o.total||0);tt='🛍️ Naya online order! '+(o.name||'');body='#'+ordCode(o)+' · '+(o.name||'')+' · Rs '+fmt(o.total||0)}
+  ncPush(ic,msg);toast(tt);ordBeep();try{pushLocal(tt,body,'ord-'+o.id)}catch(e){}
+}
+function callCard(o,ro){
+  const l=((o.items||[])[0]||{}).n||'Bula raha hai',bill=o.kind==='bill';
+  return '<div class="ord-card" style="border-left:6px solid '+(bill?'#3b82f6':'#f59e0b')+'"><div class="oc-h"><div><b style="font-size:16px">🍽️ Table '+esc(o.tbl||'?')+' — '+esc(l)+'</b><div style="font-size:12px;color:var(--sub-text)">'+ordAgo(o.ts||Date.now())+'</div></div></div>'
+   +(ro?'':'<div class="oc-bt">'+(bill?'<button class="g" onclick="tblBillOpen(\''+esc(o.tbl||'')+'\')">🧾 Table ka bill kholein</button>':'')+'<button class="g" onclick="ordSet(\''+esc(o.id)+'\',\'done\')">✔ Ho gaya</button></div>')+'</div>';
+}
+function bookCard(o,ro){
+  const b=o.bk||{},sv=((o.items||[])[0]||{}).n||'',ph=String(o.phone||'').replace(/[^\d+]/g,'').slice(0,20),id=esc(o.id);
+  const tag=o.status==='new'?'🆕 Nayi booking':o.status==='ready'?'✅ Confirm':o.status==='cancel'?'✖ Cancel':'📦 Mukammal';
+  return '<div class="ord-card" style="border-left:6px solid #a855f7"><div class="oc-h"><div><b style="font-size:16px">📅 '+esc(o.name||'')+'</b><div style="font-size:12px;color:var(--sub-text)">'+ordAgo(o.ts||Date.now())+(ph?' · '+esc(ph):'')+'</div></div><span class="oc-st" style="background:#a855f722;color:#a855f7">'+tag+'</span></div>'
+   +'<div style="margin-top:6px">💇 <b>'+esc(sv)+'</b> · Rs '+fmt(o.total||0)+'</div><div style="font-weight:800;margin-top:4px">🗓️ '+esc(b.d||'')+' · '+esc(b.t||'')+'</div>'+(o.note?'<div style="font-size:13px;margin-top:4px">📝 '+esc(o.note)+'</div>':'')
+   +(ro?'':'<div class="oc-bt">'+(o.status==='new'?'<button class="g" onclick="bookConfirm(\''+id+'\')">✅ Confirm (appointment mein daalein)</button><button onclick="ordSet(\''+id+'\',\'cancel\')">✖ Waqt mumkin nahi</button>':'<button class="g" onclick="ordSet(\''+id+'\',\'done\')">✔ Hata dein</button>')+(ph.replace(/\D/g,'').length>=10?'<button onclick="location.href=\'tel:'+ph+'\'">📞</button>':'')+'</div>')+'</div>';
+}
+async function bookConfirm(id){
+  if(!can('Owner','Manager'))return;const o=onlineOrders.find(x=>x.id===id);if(!o)return;
+  const b=o.bk||{},sv=((o.items||[])[0]||{}).n||'Service';
+  const seq=billSeq+1,day=dayKey(),jid=newId('svc'),bt=newBatch();
+  bt.set(dref('counters','bill'),{n:inc(1)},{merge:true});billSeq=seq;
+  bt.set(dref('svc',jid),{kind:'job',no:seq,name:String(o.name||'').slice(0,40),phone:String(o.phone||'').slice(0,24),f:{name:String(o.name||'').slice(0,40),phone:String(o.phone||'').slice(0,24),service:sv,staff:String(b.s||'').slice(0,40),adate:b.d||'',atime:b.t||''},total:fmt(o.total||0),paid:0,due:b.d||day,status:'book',day,ts:Date.now(),by:currentUid,byName:currentName,online:1});
+  commit(bt);await ordSet(id,'ready');
+  if(confirm('Booking appointment list mein aa gayi ✓\nCustomer ko WhatsApp par confirm karein?'))waOpen(o.phone,'Assalam o Alaikum '+o.name+'! '+(storeName||'Salon')+' mein aap ki booking confirm hai: '+sv+', '+b.d+' '+b.t+'. Shukriya.');
+}
+function ordAdv(id){
+  if(!can('Owner','Manager'))return;const o=onlineOrders.find(x=>x.id===id);if(!o)return;
+  const a=prompt('Customer ne kitna advance diya? (Rs) — Kul Rs '+fmt(o.total||0),o.adv||'');if(a===null)return;
+  const v=fmt(num(a));if(!(v>=0)||v>(o.total||0))return alert('Advance kul raqam se zyada nahi ho sakta.');
+  fb.F.updateDoc(odoc(id),{adv:v,upd:Date.now()}).then(()=>toast('Advance likh liya ✓')).catch(showErr);
+}
+function ordToHold(id){
+  const o=onlineOrders.find(x=>x.id===id);if(!o||!o.tbl)return;
+  const h=getHolds();let hd=h.find(v=>v.tbl&&v.tbl.toLowerCase()===String(o.tbl).toLowerCase()),n=0;
+  if(!hd){hd={id:Date.now(),buyer:'',tbl:String(o.tbl),otype:o.take?'Takeaway':'Dine-in',cart:{},disc:0,pm:priceMode};h.push(hd)}
+  (o.items||[]).forEach(x=>{const nm=x.b||x.n,it=inventoryStock[nm];if(!it)return;const q=+x.q||0;if(hd.cart[nm])hd.cart[nm].qty=qr3(hd.cart[nm].qty+q);else hd.cart[nm]={price:priceFor(it),cost:costFor(it),qty:q};n++});
+  setHolds(h);toast(n?'✓ Table '+o.tbl+' ke bill mein '+n+' item jur gaye':'Koi item nahi mila');
+}
+function tblBillOpen(tbl){
+  const h=getHolds().find(v=>v.tbl&&v.tbl.toLowerCase()===String(tbl).toLowerCase());
+  if(!h)return toast('Is table ka hold bill nahi. Pehle order par "➕ Table bill mein jodein" dabayein.');
+  closeInfo();showTab('sell');resumeHold(h.id);
+}
+function mergeHold(id){
+  const h=getHolds(),x=h.find(v=>v.id===id);if(!x)return;
+  const t=prompt('Ye bill kis table ke bill mein jodna hai? Table number likhein:');if(!t)return;
+  const y=h.find(v=>v.id!==id&&v.tbl&&v.tbl.toLowerCase()===t.trim().toLowerCase());
+  if(!y)return alert('Table "'+t+'" ka hold bill nahi mila.');
+  for(const n in x.cart){if(y.cart[n])y.cart[n].qty=qr3(y.cart[n].qty+x.cart[n].qty);else y.cart[n]=x.cart[n]}
+  setHolds(h.filter(v=>v.id!==id));toast('Table '+(x.tbl||'')+' ka bill Table '+y.tbl+' mein jur gaya ✓');openHolds();
+}
+function kitchenOpen(){if(!can('Owner','Manager'))return;document.getElementById('kitchen').style.display='block';kitchenRender();try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}
+function kitchenClose(){document.getElementById('kitchen').style.display='none'}
+function kitchenRender(){
+  const k=document.getElementById('kitchen');if(!k||k.style.display!=='block')return;
+  const l=onlineOrders.filter(o=>!o.kind&&(o.status==='new'||o.status==='cooking')).sort((a,b)=>(a.ts||0)-(b.ts||0));
+  k.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px"><button style="width:auto;margin:0;background:#2b2b2f;color:#fff;padding:10px 14px" onclick="kitchenClose()">✕ Band</button><b style="font-size:20px">👨‍🍳 Kitchen ('+l.length+')</b><button style="width:auto;margin:0;background:#2b2b2f;color:#fff;padding:10px 14px" onclick="itemsOpen()">🚫 Khatam</button></div>'
+   +(l.map(o=>{const age=Math.max(0,Math.round((Date.now()-(o.ts||Date.now()))/60000)),col=age<10?'#10b981':age<20?'#f59e0b':'#ef4444',id=esc(o.id);
+     return '<div class="kc" style="border-left-color:'+col+'"><div style="display:flex;justify-content:space-between;font-size:18px;font-weight:800"><span>'+(o.take?'📦 PARCEL ':'')+(o.tbl?'🍽️ Table '+esc(o.tbl):'🛍️ #'+esc(ordCode(o)))+'</span><span style="color:'+col+'">'+age+' min</span></div>'
+      +(o.items||[]).map(x=>'<div class="kl">'+esc(String(x.n||'').slice(0,60))+' <span style="color:#c6f432">× '+esc(String(x.q))+'</span></div>').join('')
+      +(o.note?'<div style="margin-top:6px;font-size:16px;color:#f59e0b">📝 '+esc(o.note)+'</div>':'')
+      +(o.status==='new'?'<button style="background:#3b82f6;color:#fff" onclick="ordSet(\''+id+'\',\'cooking\',15)">🔥 Shuru karein (15 min)</button>':'<button style="background:#10b981;color:#fff" onclick="ordSet(\''+id+'\',\'ready\')">✅ Tayar hai</button>')+'</div>'}).join('')||'<div style="text-align:center;padding:60px 10px;color:#9ca3af;font-size:18px">Abhi koi order nahi 🎉</div>');
+}
+function itemsOpen(){
+  if(!can('Owner','Manager'))return;
+  const l=Object.values(inventoryStock).sort((a,b)=>a.name.localeCompare(b.name));
+  openInfo('🚫 Item khatam / chalu','<div style="text-align:left"><small style="color:var(--sub-text)">"Khatam" karne se online menu mein item "Stock khatam" dikhega (20 second mein).</small>'+(l.map(x=>'<div class="list-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>'+esc(x.name)+'</span><button class="'+(x.off?'del-btn':'ok-btn')+'" style="min-width:90px" data-id="'+esc(x.id)+'" onclick="itemToggle(this.dataset.id)">'+(x.off?'🚫 Khatam':'✅ Chalu')+'</button></div>').join('')||'<p>Koi item nahi.</p>')+'</div>');
+}
+function itemToggle(id){
+  const p=productsById[id];if(!p)return;p.off=!p.off;
+  wr(fb.F.setDoc(dref('products',id),{off:!!p.off},{merge:true}));itemsOpen();
+}
+function dealAdd(){
+  if(!can('Owner','Manager'))return;
+  const n=prompt('Deal ka naam aur is mein kya hai? (jaise: Family Deal — 2 Burger + Fries + 2 Pepsi)');if(!n||!n.trim())return;
+  const p=fmt(num(prompt('Deal ki qeemat (Rs):')));if(!(p>0))return alert('Qeemat sahi likhein.');
+  const name=('🎁 '+n.trim()).slice(0,80);if(inventoryStock[name])return alert('Ye deal pehle se hai.');
+  if(!checkProdLimit(1))return;
+  wr(fb.F.setDoc(dref('products',newId('products')),{name,code:'',costPrice:0,sellPrice:p,wholesalePrice:0,qty:9999,low:0,pack:1,category:'Deals',attrs:{}}));
+  audit('Naya deal',name+' (Rs '+p+')');toast('Deal ban gayi ✓ — online menu mein 20 second mein aa jayegi');
 }
 function ordUi(){
   const n=onlineOrders.length,nw=onlineOrders.filter(o=>o.status==='new').length;
@@ -4779,7 +4894,7 @@ function ordUi(){
   if(p){p.style.display=n?'block':'none';p.className='ord-pill'+(nw?' new':'');p.textContent='🛍️ Orders ('+n+')'+(nw?' · '+nw+' naya':'')}
   const b=document.getElementById('ord-btn');if(b){b.style.display=n?'inline-block':'none';b.textContent='🛍️ Orders ('+n+')'}
   const st=document.getElementById('ord-n-set');if(st)st.textContent=n?'('+n+')':'';
-  try{tblStrip();tblDash()}catch(e){console.warn(e)}
+  try{tblStrip();tblDash();kitchenRender();catAuto()}catch(e){console.warn(e)}
 }
 function openOrders(){
   if(!can('Owner','Manager'))return;
@@ -4788,6 +4903,7 @@ function openOrders(){
   ordRender();
 }
 function ordCard(o,ro){
+  if(o.kind==='call'||o.kind==='bill')return callCard(o,ro);if(o.kind==='book')return bookCard(o,ro);
   const st=ORD_ST[o.status]||ORD_ST.new;
   const it=(Array.isArray(o.items)?o.items:[]).slice(0,40).map(x=>'<div class="oc-it"><span>'+esc(String(x.n||'').slice(0,60))+' × '+esc(String(x.q))+'</span><b>Rs '+fmt((+x.p||0)*(+x.q||0))+'</b></div>').join('');
   const ph=String(o.phone||'').replace(/[^\d+]/g,'').slice(0,20);
@@ -4797,12 +4913,14 @@ function ordCard(o,ro){
     if(o.status==='new'){const U=ORD_UNITS[ordUnit()];bt+='<div style="width:100%;font-size:12px;color:var(--sub-text)">Qabool karein: kitne <b>'+U.l+'</b> mein tayar hoga?</div>'+U.v.map(v=>'<button class="g" onclick="ordSet(\''+esc(o.id)+'\',\'cooking\','+Math.round(v*U.ms/60000)+')">'+v+' '+U.l+'</button>').join('')+'<button class="y" onclick="ordCustom(\''+esc(o.id)+'\')">✏️ Apna time</button><button onclick="ordUnitNext()">🔁 Din/Ghanta/Min</button><button class="r" onclick="ordSet(\''+esc(o.id)+'\',\'cancel\')">✖ Cancel</button>'}
     if(o.status==='cooking'){const U=ORD_UNITS[ordUnit()];bt+='<button class="g" onclick="ordSet(\''+esc(o.id)+'\',\'ready\')">✅ Tayar hai</button>'+U.more.map(v=>'<button class="y" onclick="ordMore(\''+esc(o.id)+'\','+Math.round(v*U.ms/60000)+',\''+v+' '+U.l+'\')">+'+v+' '+U.l+'</button>').join('')+'<button class="y" onclick="ordCustom(\''+esc(o.id)+'\')">✏️ Naya time</button><button class="r" onclick="ordSet(\''+esc(o.id)+'\',\'cancel\')">✖ Cancel</button>'}
     if(o.status==='ready')bt+='<button class="g" onclick="ordSet(\''+esc(o.id)+'\',\'done\')">📦 Customer le gaya</button>';
+    if(o.tbl)bt+='<button onclick="ordToHold(\''+esc(o.id)+'\')">➕ Table bill mein jodein</button>';
+    bt+='<button onclick="ordAdv(\''+esc(o.id)+'\')">💰 Advance</button>';
     bt+='<button onclick="orderToCart(\''+esc(o.id)+'\')">🧾 Bill banayein</button>';
     if(ph.replace(/\D/g,'').length>=10)bt+='<button onclick="ordTell(\''+esc(o.id)+'\')">💬 Customer ko batayein</button><button onclick="location.href=\'tel:'+ph+'\'">📞</button>';
   }
-  return '<div class="ord-card"><div class="oc-h"><div><b style="font-size:16px">'+ordHead(o)+'</b><div style="font-size:12px;color:var(--sub-text)">'+ordAgo(o.ts||Date.now())+(ph?' · '+esc(ph):'')+'</div></div><span class="oc-st" style="background:'+st[2]+'22;color:'+st[2]+'">'+st[0]+' '+st[1]+'</span></div>'
-   +(o.addr?'<div style="font-size:13px;margin-top:6px">📍 '+esc(o.addr)+'</div>':'')+(o.note?'<div style="font-size:13px;margin-top:4px">📝 '+esc(o.note)+'</div>':'')
-   +'<div style="margin-top:8px;border-top:1px dashed var(--border-color,#333);padding-top:6px">'+it+'<div class="oc-it" style="font-size:16px"><b>Kul</b><b>Rs '+fmt(o.total||0)+'</b></div></div>'
+  return '<div class="ord-card"><div class="oc-h"><div><b style="font-size:16px">'+ordHead(o)+'</b><div style="font-size:12px;color:var(--sub-text)">'+(o.take?'📦 <b>PARCEL</b> · ':'')+ordAgo(o.ts||Date.now())+(ph?' · '+esc(ph):'')+'</div></div><span class="oc-st" style="background:'+st[2]+'22;color:'+st[2]+'">'+st[0]+' '+st[1]+'</span></div>'
+   +(o.addr?'<div style="font-size:13px;margin-top:6px">📍 '+esc(o.addr)+'</div>':'')+(o.note?'<div style="font-size:13px;margin-top:4px">📝 '+esc(o.note)+'</div>':'')+(imgOk(o.img)?'<img src="'+o.img+'" style="max-width:120px;border-radius:10px;margin-top:6px;display:block" onclick="ordImg(this.src)">':'')
+   +'<div style="margin-top:8px;border-top:1px dashed var(--border-color,#333);padding-top:6px">'+it+'<div class="oc-it" style="font-size:16px"><b>Kul</b><b>Rs '+fmt(o.total||0)+'</b></div>'+(o.adv>0?'<div class="oc-it" style="color:#10b981"><span>💰 Advance mila</span><b>Rs '+fmt(o.adv)+'</b></div><div class="oc-it" style="color:#f59e0b"><span>Baqi</span><b>Rs '+fmt(Math.max(0,(o.total||0)-o.adv))+'</b></div>':'')+'</div>'
    +(left?'<div style="margin-top:6px;font-weight:800;color:'+(o.eta<=Date.now()?'#ef4444':'#f59e0b')+'">'+left+'</div>':'')
    +(bt?'<div class="oc-bt">'+bt+'</div>':'')+'</div>';
 }
@@ -4853,13 +4971,17 @@ function ordTell(id,st,eta){
 function orderToCart(id){
   const o=onlineOrders.find(x=>x.id===id)||(_ordHist||[]).find(x=>x.id===id);if(!o)return;
   let n=0;const miss=[];
+  let extra=0;
   (o.items||[]).forEach(x=>{
-    const it=inventoryStock[x.n];if(!it){miss.push(x.n);return}
-    const av=stockOfIt(it),q=Math.min(av,qr3((cartItems[x.n]?cartItems[x.n].qty:0)+(+x.q||0)));
+    const nm=x.b||x.n,it=inventoryStock[nm];if(!it){miss.push(x.n);return}
+    const av=stockOfIt(it),q=Math.min(av,qr3((cartItems[nm]?cartItems[nm].qty:0)+(+x.q||0)));
     if(q<=0){miss.push(x.n+' (stock khatam)');return}
-    if(!cartItems[x.n])cartItems[x.n]={price:priceFor(it),cost:costFor(it),qty:q};else cartItems[x.n].qty=q;
+    if(!cartItems[nm])cartItems[nm]={price:priceFor(it),cost:costFor(it),qty:q};else cartItems[nm].qty=q;
+    if(x.b&&x.n!==x.b)extra+=Math.max(0,((+x.p||0)-priceFor(it))*(+x.q||0));
     n++;
   });
+  if(extra>0)setTimeout(()=>alert('Is order mein options ki extra raqam Rs '+fmt(extra)+' hai (Extra cheese wagera). Wo bill mein alag se jod lein.'),500);
+  if(o.adv>0)setTimeout(()=>alert('Customer ne Rs '+fmt(o.adv)+' advance diya tha. Baqi Rs '+fmt(Math.max(0,(o.total||0)-o.adv))+' lein.'),900);
   closeInfo();showTab('sell');try{updateFloatingCart();bumpCart()}catch(e){}
   if(o.tbl){const e=document.getElementById('rest-table');if(e)e.value=o.tbl;const t=document.getElementById('rest-type');if(t)t.value='Dine-in'}
   toast(n?'✓ '+n+' item cart mein ('+'#'+ordCode(o)+')':'Koi item cart mein nahi aaya');
@@ -4997,7 +5119,7 @@ function attachListeners(){
   },err('profile')));
 
   unsubs.push(f.onSnapshot(dref('meta','store'),s=>{
-    if(s.exists()){storeName=s.data().storeName||storeName;const bt=s.data().bizType;bizType=BT[bt]?bt:'other';shopLogo=s.data().logo||'';shopPhone=s.data().shopPhone||'';shopAddr=s.data().shopAddr||'';const d0=s.data();payInfo={label:d0.payLabel||'',num:d0.payNum||'',name:d0.payName||'',qr:d0.payQR||'',thanks:d0.thanks||''};growth={loyPct:num(d0.loyPct),loyVal:num(d0.loyVal)||1,credLimit:num(d0.credLimit),coupons:Array.isArray(d0.coupons)?d0.coupons:[]}}
+    if(s.exists()){storeName=s.data().storeName||storeName;const bt=s.data().bizType;bizType=BT[bt]?bt:'other';shopLogo=s.data().logo||'';discPinH=s.data().dpin||'';shopPhone=s.data().shopPhone||'';shopAddr=s.data().shopAddr||'';const d0=s.data();payInfo={label:d0.payLabel||'',num:d0.payNum||'',name:d0.payName||'',qr:d0.payQR||'',thanks:d0.thanks||''};growth={loyPct:num(d0.loyPct),loyVal:num(d0.loyVal)||1,credLimit:num(d0.credLimit),coupons:Array.isArray(d0.coupons)?d0.coupons:[]}}
     const bs=document.getElementById('bt-select');if(bs)bs.value=bizType;renderQuick();saveBoot();
     {const al=ROLE_TABS[currentUserRole]||[];applyBizNav();if(TAB_ORDER.some(t=>{const e=document.getElementById('section-'+t);return !tabOk(t)&&e&&e.style.display==='block'}))showTab(al.find(t=>tabOk(t))||'dashboard');renderAccounts();movePill()}
     if(!editingProduct)renderExtra();
@@ -5028,7 +5150,7 @@ function attachListeners(){
   unsubs.push(f.onSnapshot(f.doc(fb.db,'stores',activeOwnerUid,'counters','bill'),s=>{billSeq=s.exists()?(s.data().n||0):0},e=>console.warn('bill',e)));
   unsubs.push(f.onSnapshot(f.query(ccol('tailor'),f.orderBy('ts','desc'),f.limit(300)),s=>{tailorList=s.docs.map(d=>Object.assign({id:d.id},d.data()));later('tailor',renderTailor)},e=>console.warn('tailor',e)));
   unsubs.push(f.onSnapshot(f.query(ccol('gym'),f.limit(1000)),s=>{const all=s.docs.map(d=>Object.assign({id:d.id},d.data()));gymList=all.filter(x=>!x.trainer);trainerList=all.filter(x=>x.trainer);later('gym',renderGym)},e=>console.warn('gym',e)));
-  unsubs.push(f.onSnapshot(f.query(ccol('svc'),f.orderBy('ts','desc'),f.limit(500)),s=>{svcList=s.docs.map(d=>Object.assign({id:d.id},d.data()));later('svc',renderSvc)},e=>console.warn('svc',e)));
+  unsubs.push(f.onSnapshot(f.query(ccol('svc'),f.orderBy('ts','desc'),f.limit(500)),s=>{svcList=s.docs.map(d=>Object.assign({id:d.id},d.data()));later('svc',renderSvc);try{catAuto()}catch(e){}},e=>console.warn('svc',e)));
   unsubs.push(f.onSnapshot(ccol('products'),s=>{
     const inv=Object.create(null),byId={};
     s.forEach(d=>{const v=d.data();const o=Object.assign({id:d.id},v);inv[v.name]=o;byId[d.id]=o});
@@ -6508,8 +6630,8 @@ function addInventoryItem(){
   if(code){const dup=Object.keys(inventoryStock).find(n=>inventoryStock[n].code===code&&(!editing||inventoryStock[n].id!==editing.id));if(dup)return alert('Ye barcode "'+dup+'" ke liye pehle se hai!')}
   const id=editing?editing.id:newId('products');
   if(editing&&editingProduct!==name&&cartItems[editingProduct]){delete cartItems[editingProduct];updateFloatingCart()}
-  {const keepImg=invImg===null?(editing&&imgOk(editing.img)?editing.img:''):invImg;
-  wr(fb.F.setDoc(dref('products',id),Object.assign({name,code,costPrice:cost,sellPrice:price,wholesalePrice:Math.max(0,wpk),qty,low,pack:pk,category:document.getElementById('inv-cat').value.trim().slice(0,30),attrs:readExtra()},keepImg?{img:keepImg}:{})))}
+  {const optsV=((document.getElementById('inv-opts')||{}).value||'').trim().slice(0,300);const keepImg=invImg===null?(editing&&imgOk(editing.img)?editing.img:''):invImg;
+  wr(fb.F.setDoc(dref('products',id),Object.assign({name,code,costPrice:cost,sellPrice:price,wholesalePrice:Math.max(0,wpk),qty,low,pack:pk,category:document.getElementById('inv-cat').value.trim().slice(0,30),attrs:readExtra()},keepImg?{img:keepImg}:{},optsV?{opts:optsV}:{},(editing&&editing.off)?{off:true}:{})))}
   if(editing){
     if(editing.sellPrice!==price)audit('Bechne ki qeemat badli',name+': Rs '+editing.sellPrice+' → Rs '+price);
     if(editing.costPrice!==cost)audit('Cost qeemat badli',name+': Rs '+editing.costPrice+' → Rs '+cost);
@@ -6522,7 +6644,7 @@ function editInventoryItem(name){
   const it=inventoryStock[name];if(!it)return;
   editingProduct=name;invImg=null;photoShow(it.img);
   document.getElementById('inv-name').value=name;document.getElementById('inv-code').value=it.code||'';
-  document.getElementById('inv-cat').value=it.category||'';{const pk=(bizType==='pharmacy')?packOf(it):1;
+  document.getElementById('inv-cat').value=it.category||'';{const e=document.getElementById('inv-opts');if(e)e.value=it.opts||''}{const pk=(bizType==='pharmacy')?packOf(it):1;
   document.getElementById('inv-cost').value=fmt(it.costPrice*pk);document.getElementById('inv-price').value=fmt(it.sellPrice*pk);document.getElementById('inv-wprice').value=it.wholesalePrice?fmt(it.wholesalePrice*pk):'';
   document.getElementById('inv-qty').value=pk>1?Math.floor(it.qty/pk):it.qty;document.getElementById('inv-low').value=pk>1?Math.round(lowOf(it)/pk*100)/100:lowOf(it);
   renderExtra(it.attrs);
@@ -6533,7 +6655,7 @@ function editInventoryItem(name){
 }
 function resetInventoryForm(){
   editingProduct=null;invImg=null;photoShow('');
-  ['inv-name','inv-code','inv-cost','inv-price','inv-wprice','inv-qty','inv-low','inv-cat','inv-pack','inv-loose'].forEach(i=>document.getElementById(i).value='');
+  ['inv-name','inv-code','inv-cost','inv-price','inv-wprice','inv-qty','inv-low','inv-cat','inv-pack','inv-loose','inv-opts'].forEach(i=>document.getElementById(i).value='');
   renderExtra();document.getElementById('inv-pack-hint').innerText='';
   document.getElementById('inv-form-title').innerText='Inventory Stock';
   document.getElementById('inv-cancel-btn').style.display='none';
@@ -6760,7 +6882,7 @@ function openCartModal(){
 }
 function closeCartModal(){document.getElementById('cart-modal').style.display='none'}
 
-function getDiscount(){return Math.min(Math.max(0,num(document.getElementById('discount-input').value))+promoAmt(),currentSubtotal)}
+function getDiscount(){const man=(discPinH&&!can('Owner')&&!_pinOk)?0:Math.max(0,num(document.getElementById('discount-input').value));return Math.min(man+promoAmt(),currentSubtotal)}
 function recalcCart(resetReceived){
   currentCartTotal=fmt(currentSubtotal-getDiscount());
   document.getElementById('summary-sub').innerText='Rs '+fmt(currentSubtotal);
@@ -6884,27 +7006,41 @@ function catItemsLite(){
   const hide0=!!(document.getElementById('cat-hide0')||{checked:true}).checked,items=[];
   Object.values(inventoryStock).forEach(it=>{
     const av=stockOfIt(it);if(hide0&&av<=0)return;if(!(it.sellPrice>0))return;
-    const o={n:String(it.name).slice(0,60),p:fmt(it.sellPrice),c:String(it.category||'').slice(0,24),a:av>0?1:0};
+    const o={n:String(it.name).slice(0,60),p:fmt(it.sellPrice),c:String(it.category||'').slice(0,24),a:(av>0&&!it.off)?1:0};
+    if(it.opts)o.o=String(it.opts).slice(0,300);
     if(imgOk(it.img))o.k=String(it.id).slice(0,24);items.push(o);
   });
   items.sort((a,b)=>a.n.localeCompare(b.n));if(items.length>500)items.length=500;return items;
 }
+function catExtra(){
+  if(bizType!=='salon')return {};
+  const srv=svcList.filter(x=>x.kind==='srv').sort((a,b)=>a.name.localeCompare(b.name)).slice(0,60).map(x=>({n:String(x.name).slice(0,40),p:fmt(x.price),m:+x.min||30}));
+  if(!srv.length)return {};
+  const cfg=svcList.find(x=>x.kind==='cfg')||{},bh={o:cfg.o||'10:00',c:cfg.c||'20:00',s:+cfg.s||30};
+  const cap=Math.max(1,svcList.filter(x=>x.kind==='stf').length),t0=dayKey(),lim=dayKey(new Date(Date.now()+14*864e5)),bs={};
+  const add=(d,t)=>{if(!d||!t||d<t0||d>lim)return;(bs[d]=bs[d]||[]).push(String(t).slice(0,5))};
+  svcList.forEach(x=>{if(x.kind==='job'&&x.status==='book')add(x.due,(x.f||{}).atime)});
+  onlineOrders.forEach(o=>{if(o.kind==='book'&&o.status==='new'&&o.bk)add(o.bk.d,o.bk.t)});
+  Object.keys(bs).forEach(d=>bs[d].sort());
+  return {sv:srv,bh,bs,cap};
+}
+const catSigNow=()=>JSON.stringify([catItemsLite(),catExtra()]);
 function catSigKey(){return 'ms_cat_sig_'+activeOwnerUid}
 function catAuto(){
   if(currentUserRole!=='Owner'||!activeOwnerUid||window._demo||!_prodLoaded)return;
   let on='',ph='';try{on=localStorage.getItem('ms_cat_on_'+activeOwnerUid)||'';ph=localStorage.getItem('ms_cat_ph_'+activeOwnerUid)||''}catch(e){}
   if(!on||!ph)return;
-  const sig=JSON.stringify(catItemsLite());
+  const sig=catSigNow();
   if(_catSig===null){try{_catSig=localStorage.getItem(catSigKey())}catch(e){}if(_catSig===null){_catSig=sig;try{localStorage.setItem(catSigKey(),sig)}catch(e){}return}}
   if(sig===_catSig)return;
   clearTimeout(_catTmr);_catTmr=setTimeout(catAutoPush,20000);
 }
 async function catAutoPush(){
   try{
-    const items=catItemsLite();if(!items.length)return;const sig=JSON.stringify(items);if(sig===_catSig)return;
+    const items=catItemsLite(),extra=catExtra();if(!items.length&&!extra.sv)return;const sig=JSON.stringify([items,extra]);if(sig===_catSig)return;
     const ph=localStorage.getItem('ms_cat_ph_'+activeOwnerUid)||'';if(!ph)return;
     let pc=0;try{const od=await fb.F.getDoc(fb.F.doc(fb.db,'catalog',activeOwnerUid));if(od.exists())pc=+(od.data().pc||0)}catch(e){}
-    await fb.F.setDoc(fb.F.doc(fb.db,'catalog',activeOwnerUid),{name:String(storeName||'Dukaan').slice(0,100),phone:ph,addr:String(shopAddr||'').slice(0,120),items,pc,upd:Date.now()});
+    await fb.F.setDoc(fb.F.doc(fb.db,'catalog',activeOwnerUid),Object.assign({name:String(storeName||'Dukaan').slice(0,100),phone:ph,addr:String(shopAddr||'').slice(0,120),items,pc,upd:Date.now()},extra));
     _catSig=sig;try{localStorage.setItem(catSigKey(),sig);localStorage.setItem('ms_cat_on_'+activeOwnerUid,new Date().toLocaleString())}catch(e){}
     toast('🔄 Online menu update ho gaya');
   }catch(e){console.warn('catAuto',e&&e.code||e)}
@@ -6918,11 +7054,13 @@ async function publishCatalog(){
     const av=stockOfIt(it);
     if(hide0&&av<=0)return;
     if(!(it.sellPrice>0))return;
-    const o={n:String(it.name).slice(0,60),p:fmt(it.sellPrice),c:String(it.category||'').slice(0,24),a:av>0?1:0};
+    const o={n:String(it.name).slice(0,60),p:fmt(it.sellPrice),c:String(it.category||'').slice(0,24),a:(av>0&&!it.off)?1:0};
+    if(it.opts)o.o=String(it.opts).slice(0,300);
     if(imgOk(it.img)){o.k=String(it.id).slice(0,24);o._img=it.img}
     items.push(o);
   });
-  if(!items.length)return alert('Koi product nahi mila. Pehle products jodein (qeemat ke saath).');
+  const extra=catExtra();
+  if(!items.length&&!extra.sv)return alert(bizType==='salon'?'Pehle Salon page par kam az kam ek service jodein.':'Koi product nahi mila. Pehle products jodein (qeemat ke saath).');
   items.sort((a,b)=>a.n.localeCompare(b.n));
   let cut=0;if(items.length>500){cut=items.length-500;items.length=500}
   try{
@@ -6932,9 +7070,9 @@ async function publishCatalog(){
     if(sz>0)chunks.push(cur);
     let oldPc=0;try{const od=await fb.F.getDoc(fb.F.doc(fb.db,'catalog',activeOwnerUid));if(od.exists())oldPc=+(od.data().pc||0)}catch(e){}
     for(let i=0;i<chunks.length;i++)await fb.F.setDoc(fb.F.doc(fb.db,'catalog',activeOwnerUid,'pics',String(i)),{m:chunks[i]});
-    await fb.F.setDoc(fb.F.doc(fb.db,'catalog',activeOwnerUid),{name:String(storeName||'Dukaan').slice(0,100),phone:ph,addr:String(shopAddr||'').slice(0,120),items,pc:chunks.length,upd:Date.now()});
+    await fb.F.setDoc(fb.F.doc(fb.db,'catalog',activeOwnerUid),Object.assign({name:String(storeName||'Dukaan').slice(0,100),phone:ph,addr:String(shopAddr||'').slice(0,120),items,pc:chunks.length,upd:Date.now()},extra));
     for(let i=chunks.length;i<oldPc;i++){try{await fb.F.deleteDoc(fb.F.doc(fb.db,'catalog',activeOwnerUid,'pics',String(i)))}catch(e){}}
-    try{localStorage.setItem('ms_cat_on_'+activeOwnerUid,new Date().toLocaleString());localStorage.setItem('ms_cat_ph_'+activeOwnerUid,ph);_catSig=JSON.stringify(items);localStorage.setItem(catSigKey(),_catSig)}catch(e){}
+    try{localStorage.setItem('ms_cat_on_'+activeOwnerUid,new Date().toLocaleString());localStorage.setItem('ms_cat_ph_'+activeOwnerUid,ph);_catSig=catSigNow();localStorage.setItem(catSigKey(),_catSig)}catch(e){}
     catShow();toast('Catalog publish ho gaya ✓ ('+items.length+' products)');
     if(cut)alert('Sirf pehle 500 products dikhaye gaye. '+cut+' aur products chhoot gaye.');
   }catch(e){showErr(e)}
@@ -7744,7 +7882,7 @@ function openHolds(){
   openInfo('⏸ Hold kiye hue bills',h.map(x=>{
     const n=Object.keys(x.cart).length,tot=Object.keys(x.cart).reduce((a,k)=>a+x.cart[k].price*x.cart[k].qty,0);
     return `<div class="list-item" style="display:block;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><div><b>${x.tbl?'🍽️ Table '+esc(x.tbl):esc(x.buyer||'Naam nahi')}</b><br><small>${n} items · ${new Date(x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</small></div><b>Rs ${fmt(tot)}</b></div>
-    <div style="display:flex;gap:6px;margin-top:8px"><button class="ok-btn" onclick="resumeHold(${x.id})">▶ Wapas kholein</button><button class="del-btn" onclick="dropHold(${x.id})">Hatayein</button></div></div>`}).join(''));
+    <div style="display:flex;gap:6px;margin-top:8px"><button class="ok-btn" onclick="resumeHold(${x.id})">▶ Wapas kholein</button>${x.tbl?`<button class="edit-btn" onclick="mergeHold(${x.id})">🔗 Jodein</button>`:''}<button class="del-btn" onclick="dropHold(${x.id})">Hatayein</button></div></div>`}).join(''));
 }
 function resumeHold(id){
   const h=getHolds(),x=h.find(v=>v.id===id);if(!x)return;
@@ -8456,11 +8594,19 @@ function svcBuild(){
   root.innerHTML=h;
   const ex=document.getElementById('sv-extra');
   ex.innerHTML=bizType==='salon'?`<div class="card"><details><summary style="font-weight:800;font-size:17px;cursor:pointer">💇 Service list aur staff</summary><div style="margin-top:10px">
-    <input type="text" id="sv-sn" class="input-box" placeholder="Nayi service (jaise Haircut)"><input type="number" id="sv-sp" class="input-box" inputmode="decimal" placeholder="Price (Rs)">
+    <input type="text" id="sv-sn" class="input-box" placeholder="Nayi service (jaise Haircut)"><div class="row"><input type="number" id="sv-sp" class="input-box" inputmode="decimal" placeholder="Price (Rs)"><input type="number" id="sv-sm" class="input-box" inputmode="numeric" placeholder="Kitne minute (jaise 30)"></div>
     <button class="btn btn-sm" onclick="svcAddSrv()">Service add karein</button><div id="sv-srvlist" style="margin-top:8px"></div>
     <div style="border-top:1px solid var(--border-color);margin:12px 0"></div>
     <input type="text" id="sv-tn" class="input-box" placeholder="Staff ka naam"><input type="number" id="sv-tp" class="input-box" inputmode="decimal" placeholder="Commission % (service ki raqam par)"><button class="btn btn-sm" onclick="svcAddStf()">Staff add karein</button><div id="sv-stflist" style="margin-top:8px"></div></div></details></div>
-    <div class="card"><h3>📊 Staff ki service (is mahine)</h3><div id="sv-rep"></div></div>`:'';
+    <div class="card"><h3>📊 Staff ki service (is mahine)</h3><div id="sv-rep"></div></div>
+    <div class="card"><details><summary style="font-weight:800;font-size:17px;cursor:pointer">📅 Online booking (customer khud waqt chune)</summary><div style="margin-top:10px">
+      <div class="row"><div><label style="font-size:12px;color:var(--sub-text)">Salon khulne ka waqt</label><input type="time" id="sv-bo" class="input-box" value="10:00"></div><div><label style="font-size:12px;color:var(--sub-text)">Band hone ka waqt</label><input type="time" id="sv-bc" class="input-box" value="20:00"></div></div>
+      <label style="font-size:12px;color:var(--sub-text)">Har slot kitne minute ka</label><select id="sv-bsl" class="input-box"><option>15</option><option selected>30</option><option>45</option><option>60</option></select>
+      <button class="btn btn-sm" onclick="svcSaveCfg()">Waqt save karein</button><div id="sv-bklink" style="margin-top:10px"></div></div></details></div>
+    <div class="card"><details><summary style="font-weight:800;font-size:17px;cursor:pointer">🎟️ Package cards</summary><div style="margin-top:10px">
+      <input type="text" id="pk-name" class="input-box" placeholder="Customer ka naam"><input type="tel" id="pk-phone" class="input-box" placeholder="Phone (optional)"><input type="text" id="pk-title" class="input-box" placeholder="Package (jaise 10 Haircut)">
+      <div class="row"><input type="number" id="pk-n" class="input-box" inputmode="numeric" placeholder="Kitni visits"><input type="number" id="pk-price" class="input-box" inputmode="decimal" placeholder="Price (Rs)"></div>
+      <button class="btn btn-sm" onclick="svcAddPkg()">Package bechein</button><div id="pk-list" style="margin-top:10px"></div></div></details></div>`:'';
   const e=document.getElementById('sv-service');if(e)e.addEventListener('input',svcPick);
 }
 function svcPick(){
@@ -8528,7 +8674,8 @@ function renderSvc(){
     return `<div class="list-item" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>#${svcNo(x.no)}</b> <strong>${esc(x.name)}</strong><br><small>${esc(x.phone||'')}</small></div><span class="tag" style="background:${st[1]};align-self:flex-start">${st[0]}</span></div>
       <div style="font-size:13px;margin-top:6px">${l1}</div>${l2?`<div style="font-size:12px;color:var(--sub-text);margin-top:3px">${l2}</div>`:''}${money}${dueL}${nxt}
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${btn}</div></div>`}).join('')||'<p style="color:var(--sub-text)">Is list me abhi kuch nahi.</p>';
-  if(!q){const open2=jobs.filter(x=>sal?x.status==='book':(x.status==='recv'||x.status==='work')),bx=dueBox(open2,'svc',sal?'Appointments':'Delivery');if(bx)el.insertAdjacentHTML('afterbegin',bx)}
+  if(!q){const open2=jobs.filter(x=>sal?x.status==='book':(x.status==='recv'||x.status==='work')),bx=dueBox(open2,'svc',sal?'Appointments':'Delivery');if(bx)el.insertAdjacentHTML('afterbegin',bx);
+    if(sal){const tm=dayKey(new Date(Date.now()+864e5)),nr=jobs.filter(x=>x.status==='book'&&x.due===tm&&normPhone(x.phone)).length;if(nr)el.insertAdjacentHTML('afterbegin','<button class="btn btn-sm" style="background:#25d366;color:#fff;margin-bottom:10px" onclick="apptRemind()">📲 Kal ke '+nr+' customers ko yaad dilayein</button>')}}
   if(sal)svcRenderExtra(today,jobs);
 }
 function svcRenderExtra(today,jobs){
@@ -8536,17 +8683,56 @@ function svcRenderExtra(today,jobs){
   const d1=document.getElementById('sv-services'),d2=document.getElementById('sv-staffs');
   if(d1)d1.innerHTML=srv.map(x=>`<option value="${esc(x.name)}">`).join('');if(d2)d2.innerHTML=stf.map(x=>`<option value="${esc(x.name)}">`).join('');
   const a=document.getElementById('sv-srvlist'),b=document.getElementById('sv-stflist'),r=document.getElementById('sv-rep');
-  if(a)a.innerHTML=srv.map(x=>`<div class="list-item"><div><strong>${esc(x.name)}</strong> · Rs ${fmt(x.price)}</div><button class="del-btn" data-id="${esc(x.id)}" onclick="svcDelKind(this.dataset.id)">Del</button></div>`).join('')||'<small style="color:var(--sub-text)">Abhi koi service nahi.</small>';
+  if(a)a.innerHTML=srv.map(x=>`<div class="list-item"><div><strong>${esc(x.name)}</strong> · Rs ${fmt(x.price)}${x.min?' · ⏱ '+x.min+' min':''}</div><button class="del-btn" data-id="${esc(x.id)}" onclick="svcDelKind(this.dataset.id)">Del</button></div>`).join('')||'<small style="color:var(--sub-text)">Abhi koi service nahi.</small>';
   if(b)b.innerHTML=stf.map(x=>`<div class="list-item"><div><strong>${esc(x.name)}</strong><br><small>Commission ${x.pct||0}%</small></div><div style="display:flex;gap:6px"><button class="edit-btn" data-id="${esc(x.id)}" onclick="svcStfPct(this.dataset.id)">% badlein</button><button class="del-btn" data-id="${esc(x.id)}" onclick="svcDelKind(this.dataset.id)">Del</button></div></div>`).join('')||'<small style="color:var(--sub-text)">Abhi koi staff nahi.</small>';
   const mk=today.slice(0,7),rep={};
   const cm=(nm,a)=>{const s=stf.find(z=>z.name.toLowerCase()===String(nm).toLowerCase());return s&&s.pct>0?'<br><small style="color:#4ade80">Commission Rs '+fmt(a*s.pct/100)+'</small>':''};
   jobs.filter(x=>x.status==='fin'&&String(x.doneDay||x.day).slice(0,7)===mk).forEach(x=>{const nm=(((x.f||{}).staff)||'Koi nahi').trim()||'Koi nahi',o=rep[nm]=rep[nm]||{n:0,a:0,tn:0,ta:0};o.n++;o.a+=x.total||0;if((x.doneDay||x.day)===today){o.tn++;o.ta+=x.total||0}});
   if(r)r.innerHTML=Object.keys(rep).sort((p,q)=>rep[q].a-rep[p].a).map(nm=>`<div class="list-item"><div><strong>${esc(nm)}</strong><br><small>Aaj: ${rep[nm].tn} service · Rs ${fmt(rep[nm].ta)}</small></div><div style="text-align:right"><b>${rep[nm].n} service</b><br>Rs ${fmt(rep[nm].a)}${cm(nm,rep[nm].a)}</div></div>`).join('')||'<small style="color:var(--sub-text)">Is mahine abhi koi service poori nahi hui.</small>';
+  try{svcRenderMore()}catch(e){console.warn(e)}
 }
+
+function svcRenderMore(){
+  const cfg=svcList.find(x=>x.kind==='cfg');
+  const o=document.getElementById('sv-bo'),c=document.getElementById('sv-bc'),sl=document.getElementById('sv-bsl');
+  if(cfg&&o&&!o.dataset.init){o.dataset.init=1;o.value=cfg.o||'10:00';c.value=cfg.c||'20:00';sl.value=String(cfg.s||30)}
+  const bl=document.getElementById('sv-bklink');
+  if(bl){let on='';try{on=localStorage.getItem('ms_cat_on_'+activeOwnerUid)||''}catch(e){}
+    bl.innerHTML=on?'<b style="color:#16a34a">✓ Booking link</b><input class="input-box" readonly id="bk-url" value="'+esc(catLink()+'&book=1')+'" onclick="this.select()" style="font-size:12px"><div style="display:flex;gap:8px"><button class="btn btn-sm" onclick="svcCopyBk()">📋 Copy</button><button class="btn btn-sm" style="background:#25d366;color:#fff" onclick="svcShareBk()">💬 WhatsApp</button></div><small style="color:var(--sub-text)">Service, waqt ya staff badlein to 20 second mein online khud update ho jata hai.</small>':'<small style="color:#f59e0b">Pehle Settings → "Online dukaan link" mein WhatsApp number likh kar Publish karein. Phir yahan booking link aa jayega.</small>'}
+  const pl=document.getElementById('pk-list');
+  if(pl){const k=svcList.filter(x=>x.kind==='pkg').sort((a,b)=>(b.created||0)-(a.created||0));
+    pl.innerHTML=k.map(x=>'<div class="list-item" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><div><strong>'+esc(x.name)+'</strong><br><small>'+esc(x.title||'')+(x.phone?' · '+esc(x.phone):'')+'</small></div><div style="text-align:right"><b style="color:'+(x.left>0?'#10b981':'#ef4444')+'">'+x.left+' / '+x.n+' baqi</b><br><small>Rs '+fmt(x.price)+'</small></div></div><div style="display:flex;gap:6px;margin-top:8px"><button class="ok-btn" '+(x.left>0?'':'disabled style="opacity:.4"')+' data-id="'+esc(x.id)+'" onclick="svcPkgUse(this.dataset.id)">✂️ 1 visit use</button>'+(can('Owner')?'<button class="del-btn" data-id="'+esc(x.id)+'" onclick="svcDelKind(this.dataset.id)">Del</button>':'')+'</div></div>').join('')||'<small style="color:var(--sub-text)">Abhi koi package nahi.</small>'}
+}
+function svcSaveCfg(){
+  if(!can('Owner','Manager'))return;const o=document.getElementById('sv-bo').value,c=document.getElementById('sv-bc').value,s=parseInt(document.getElementById('sv-bsl').value)||30;
+  if(!o||!c||c<=o)return alert('Band hone ka waqt khulne ke waqt se baad ka likhein.');
+  wr(fb.F.setDoc(dref('svc','cfg'),{kind:'cfg',o,c,s,ts:9999999999997},{merge:true}));toast('Waqt save ho gaya ✓');
+}
+function svcCopyBk(){const e=document.getElementById('bk-url');if(!e)return;try{navigator.clipboard.writeText(e.value);toast('Link copy ho gaya ✓')}catch(x){e.select();document.execCommand('copy');toast('Link copy ho gaya ✓')}}
+function svcShareBk(){window.open('https://wa.me/?text='+encodeURIComponent((storeName||'Salon')+' mein online appointment book karein:\n'+catLink()+'&book=1'),'_blank')}
+function svcAddPkg(){
+  if(!can('Owner','Manager'))return;
+  const name=document.getElementById('pk-name').value.trim().slice(0,40),title=document.getElementById('pk-title').value.trim().slice(0,40),phone=document.getElementById('pk-phone').value.trim().slice(0,24);
+  const n=Math.round(num(document.getElementById('pk-n').value)),price=fmt(num(document.getElementById('pk-price').value));
+  if(!name)return alert('Customer ka naam likhein!');if(!title)return alert('Package ka naam likhein!');if(!(n>=1&&n<=100))return alert('Visits 1 se 100 ke beech likhein.');if(!(price>0))return alert('Price likhein!');
+  const day=dayKey(),b=newBatch();
+  b.set(dref('svc',newId('svc')),{kind:'pkg',name,phone,title,n,left:n,price,day,created:Date.now(),ts:9999999999998});
+  tailorIncome(b,day,price,0);commit(b);audit('Package becha',name+' — '+title+' Rs '+price);
+  ['pk-name','pk-phone','pk-title','pk-n','pk-price'].forEach(i=>document.getElementById(i).value='');toast('Package ban gaya ✓ (Rs '+price+' jama)');
+}
+function svcPkgUse(id){
+  const x=svcGet(id);if(!x||!(x.left>0))return;if(!confirm(x.name+' ki 1 visit use karein? ('+(x.left-1)+' baqi rahengi)'))return;
+  wr(fb.F.setDoc(dref('svc',id),{left:inc(-1)},{merge:true}));audit('Package visit',x.name+' — '+x.title);toast('✓ '+(x.left-1)+' visits baqi');
+}
+function apptRemind(){
+  const tm=dayKey(new Date(Date.now()+864e5)),l=svcJobs().filter(x=>x.status==='book'&&x.due===tm&&normPhone(x.phone));
+  openInfo('📲 Kal ki appointments ('+l.length+')','<div style="text-align:left">'+(l.map(x=>{const f=x.f||{};return '<div class="list-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>'+esc(x.name)+'</b><br><small>'+esc(f.service||'')+' · '+esc(f.atime||'')+'</small></div><button class="ok-btn" data-id="'+esc(x.id)+'" onclick="apptWA(this.dataset.id)">💬 Yaad dilayein</button></div>'}).join('')||'<p>Kal ki koi appointment nahi.</p>')+'</div>');
+}
+function apptWA(id){const x=svcGet(id);if(!x)return;const f=x.f||{};waOpen(x.phone,'Assalam o Alaikum '+x.name+'! '+(storeName||'Salon')+' ki taraf se yaad dahani: kal '+(f.atime||'')+' par aap ki '+(f.service||'service')+' ki appointment hai. Shukriya!')}
 function svcAddSrv(){
   if(!can('Owner','Manager'))return;const n=document.getElementById('sv-sn').value.trim().slice(0,40),p=fmt(num(document.getElementById('sv-sp').value));
   if(!n)return alert('Service ka naam likhein!');if(!(p>0))return alert('Price likhein!');
-  wr(fb.F.setDoc(dref('svc',newId('svc')),{kind:'srv',name:n,price:p,ts:9999999999999}));document.getElementById('sv-sn').value='';document.getElementById('sv-sp').value='';toast('Service add ho gayi ✓');
+  wr(fb.F.setDoc(dref('svc',newId('svc')),{kind:'srv',name:n,price:p,min:Math.max(5,Math.min(480,Math.round(num((document.getElementById('sv-sm')||{}).value)||30))),ts:9999999999999}));document.getElementById('sv-sn').value='';document.getElementById('sv-sp').value='';{const e=document.getElementById('sv-sm');if(e)e.value=''}toast('Service add ho gayi ✓');
 }
 function svcAddStf(){
   if(!can('Owner','Manager'))return;const n=document.getElementById('sv-tn').value.trim().slice(0,40);if(!n)return alert('Staff ka naam likhein!');

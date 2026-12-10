@@ -44,17 +44,28 @@ input.f,textarea.f{width:100%;padding:12px;border-radius:10px;border:1px solid v
 .trk .btnx{display:inline-block;margin-top:14px;padding:12px 18px;border-radius:12px;background:var(--ac);color:var(--lime);text-decoration:none;font-weight:800}
 .lastban{display:block;background:#10b981;color:#fff;text-decoration:none;border-radius:12px;padding:12px 14px;font-weight:800;margin:10px 0;text-align:center}
 .msg{text-align:center;color:var(--sub);padding:40px 10px;line-height:1.7}
+
 .note{font-size:12px;color:var(--sub);margin-top:10px;line-height:1.5}
+#tact{display:none;gap:8px;overflow-x:auto;padding:10px 0 2px}
+#tact button{white-space:nowrap;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:10px 14px;font-weight:800;font-size:14px}
+.rd{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);font-size:14px;margin-top:8px;font-weight:600;flex:1}
+.og{margin-top:12px}.og b{display:block;margin-bottom:4px}
+.chip{display:inline-block;margin:4px 6px 0 0;padding:10px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-weight:700;font-size:14px;cursor:pointer}
+.chip.on{background:var(--ac);color:var(--lime);border-color:var(--ac)}.chip.dis{opacity:.35;text-decoration:line-through;pointer-events:none}
+#tt{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#0b0b0c;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;display:none;font-weight:700;max-width:90%}
 </style></head><body>
 <header><div class="wrap" style="padding:0"><h1 id="sn">Online Dukaan</h1><small id="up"></small></div></header>
 <div class="wrap">
   <div id="trk"></div>
+  <div id="tact"><button onclick="callStaff('call','🔔 Waiter bula rahe hain')">🔔 Waiter bulayein</button><button onclick="callStaff('call','💧 Paani chahiye')">💧 Paani chahiye</button><button onclick="callStaff('bill','🧾 Bill chahiye')">🧾 Bill chahiye</button></div>
+  <div id="bk"></div>
   <input id="q" type="search" placeholder="🔍 Product dhoondhein" autocomplete="off">
   <div id="cats"></div>
   <div id="list"><div class="msg">Load ho raha hai…</div></div>
 </div>
 <div id="bar"><span id="bt"></span><button onclick="openOrder()">Order bhejein ›</button></div>
 <div id="ov"><div id="sheet"></div></div>
+<div id="tt"></div>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getFirestore,doc,getDoc,setDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
@@ -62,11 +73,26 @@ const cfg={apiKey:"AIzaSyCgGzooDfSwb1sVLJrYG4UpYAArnzYa6eo",authDomain:"storepix
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>(Math.round(n*100)/100).toLocaleString('en-US');
-let C=null,items=[],cart={},cat='',term='',IM={},DB=null;
+let C=null,items=[],cart={},cat='',term='',IM={},DB=null,_pic='';
 const imgOk=v=>typeof v==='string'&&v.length<=20000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v);
-const qs=new URLSearchParams(location.search),sid=qs.get('s')||'',oid=qs.get('o')||'',tb=(qs.get('t')||'').replace(/[^\w\- ]/g,'').slice(0,10);
+const qs=new URLSearchParams(location.search),sid=qs.get('s')||'',oid=qs.get('o')||'',tb=(qs.get('t')||'').replace(/[^\w\- ]/g,'').slice(0,10),bkm=qs.get('book')==='1';
+const rid=()=>{const a=new Uint8Array(20);crypto.getRandomValues(a);return Array.from(a,x=>'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[x%62]).join('')};
+const say=m=>{const t=$('tt');t.textContent=m;t.style.display='block';clearTimeout(say._t);say._t=setTimeout(()=>t.style.display='none',2800)};
+const qsT=()=>(tb?'&t='+encodeURIComponent(tb):'');
+function parseOpts(s){
+  return String(s||'').split(';').map(g=>{const i=g.indexOf(':');const name=(i>=0?g.slice(0,i):'Option').trim();
+    const ops=(i>=0?g.slice(i+1):g).split(',').map(x=>{x=x.trim();const m=x.match(/^(.*?)\s*\+\s*(\d+(?:\.\d+)?)$/);return m?{l:m[1].trim(),p:+m[2]}:{l:x,p:0}}).filter(o=>o.l);
+    return {g:name,ops}}).filter(g=>g.ops.length).slice(0,6);
+}
+function lineOf(k){
+  const [ix,sig]=String(k).split('~'),it=items[ix];if(!it)return null;let n=it.n,p=+it.p||0;
+  if(sig){const gs=parseOpts(it.o),ch=sig.split('.').map(Number),lab=[];gs.forEach((g,gi)=>{const oi=ch[gi];if(oi>=0&&g.ops[oi]){lab.push(g.ops[oi].l);p+=g.ops[oi].p}});if(lab.length)n+=' ('+lab.join(', ')+')'}
+  return {ix,n,b:it.n,p};
+}
+const qtyOf=ix=>Object.keys(cart).filter(k=>k.split('~')[0]===String(ix)).reduce((a,k)=>a+cart[k],0);
 async function load(){
   if(!sid){$('list').innerHTML='<div class="msg">Ye link theek nahi hai.</div>';return}
+  if(tb&&!bkm)$('tact').style.display='flex';
   if(oid){track();return}
   try{
     DB=getFirestore(initializeApp(cfg));
@@ -74,9 +100,10 @@ async function load(){
     if(!snap.exists()){$('list').innerHTML='<div class="msg">Ye dukaan abhi online nahi hai.</div>';return}
     C=snap.data();items=Array.isArray(C.items)?C.items:[];
     $('sn').textContent=C.name||'Dukaan';document.title=(C.name||'Dukaan')+' — Online Dukaan';
+    if(bkm){$('up').textContent='📅 Appointment book karein';bookInit();return}
     $('up').textContent=tb?'🍽️ Table '+tb+' — apna order chunein, hum table par la denge':'Aakhri update: '+new Date(C.upd||Date.now()).toLocaleDateString('en-GB');
     draw();loadPics();
-    if(!oid){try{const lo=JSON.parse(localStorage.getItem('ms_lo_'+sid)||'null');if(lo&&lo.id&&Date.now()-lo.ts<43200000){const a=document.createElement('a');a.className='lastban';a.href='?s='+encodeURIComponent(sid)+'&o='+encodeURIComponent(lo.id)+(tb?'&t='+encodeURIComponent(tb):'');a.textContent='🔔 Aap ka pichla order #'+lo.c+' dekhein ›';$('trk').appendChild(a)}}catch(e){}}
+    if(!oid){try{const lo=JSON.parse(localStorage.getItem('ms_lo_'+sid)||'null');if(lo&&lo.id&&Date.now()-lo.ts<43200000){const a=document.createElement('a');a.className='lastban';a.href='?s='+encodeURIComponent(sid)+'&o='+encodeURIComponent(lo.id)+qsT();a.textContent='🔔 Aap ka pichla order #'+lo.c+' dekhein ›';$('trk').appendChild(a)}}catch(e){}}
   }catch(e){$('list').innerHTML='<div class="msg">Load nahi ho saka. Internet check karke dobara koshish karein.</div>'}
 }
 async function loadPics(){
@@ -86,23 +113,56 @@ async function loadPics(){
   }));
 }
 function draw(){
+  if(bkm)return;
   const cs=[...new Set(items.map(i=>i.c).filter(Boolean))].sort();
   $('cats').innerHTML=cs.length?['<button class="cat'+(cat?'':' on')+'" data-c="">Sab</button>'].concat(cs.map(c=>'<button class="cat'+(cat===c?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+'</button>')).join(''):'';
   const t=term.trim().toLowerCase();
   const v=items.map((i,ix)=>({i,ix})).filter(o=>(!cat||o.i.c===cat)&&(!t||o.i.n.toLowerCase().includes(t)));
-  $('list').innerHTML=v.length?v.map(o=>{const q=cart[o.ix]||0,i=o.i;const pic=i.k&&IM[i.k]?'<img class="ph" alt="" src="'+IM[i.k]+'">':'<div class="ph l">'+esc((i.n||'?').charAt(0).toUpperCase())+'</div>';return '<div class="item'+(i.a?'':' off')+'"><div class="lf">'+pic+'<div><b>'+esc(i.n)+'</b><div class="pr">Rs '+fmt(i.p)+'</div>'+(i.a?'':'<small>Stock khatam</small>')+'</div></div><div class="ctl">'+(!i.a?'':q?'<button data-m="'+o.ix+'">−</button><span>'+q+'</span><button data-p="'+o.ix+'">+</button>':'<button class="add" data-p="'+o.ix+'">Add</button>')+'</div></div>'}).join(''):'<div class="msg">Kuch nahi mila.</div>';
+  $('list').innerHTML=v.length?v.map(o=>{const q=qtyOf(o.ix),i=o.i,hasO=!!i.o&&parseOpts(i.o).length;
+    const pic=i.k&&IM[i.k]?'<img class="ph" alt="" src="'+IM[i.k]+'">':'<div class="ph l">'+esc((i.n||'?').charAt(0).toUpperCase())+'</div>';
+    const ctl=!i.a?'':hasO?(q?'<button data-mo="'+o.ix+'">−</button><span>'+q+'</span><button data-o="'+o.ix+'">+</button>':'<button class="add" data-o="'+o.ix+'">Add</button>'):(q?'<button data-m="'+o.ix+'">−</button><span>'+q+'</span><button data-p="'+o.ix+'">+</button>':'<button class="add" data-p="'+o.ix+'">Add</button>');
+    return '<div class="item'+(i.a?'':' off')+'"><div class="lf">'+pic+'<div><b>'+esc(i.n)+'</b><div class="pr">Rs '+fmt(i.p)+'</div>'+(i.a?(hasO?'<small>Options hain</small>':''):'<small>Stock khatam</small>')+'</div></div><div class="ctl">'+ctl+'</div></div>'}).join(''):'<div class="msg">Koi product nahi mila.</div>';
   bar();
 }
-function tot(){let n=0,t=0;for(const k in cart){n+=cart[k];t+=cart[k]*items[k].p}return{n,t}}
-function bar(){const{n,t}=tot();$('bar').style.display=n?'flex':'none';$('bt').textContent='🛒 '+n+' item · Rs '+fmt(t)}
+function tot(){let n=0,t=0;for(const k in cart){const L=lineOf(k);if(!L)continue;n+=cart[k];t+=cart[k]*L.p}return{n,t}}
+function bar(){const{n,t}=tot();$('bar').style.display=n&&!bkm?'flex':'none';$('bt').textContent='🛒 '+n+' item · Rs '+fmt(t)}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.c!==undefined&&b.classList.contains('cat')){cat=b.dataset.c;draw();return}
   if(b.dataset.p!==undefined){cart[b.dataset.p]=(cart[b.dataset.p]||0)+1;draw()}
   if(b.dataset.m!==undefined){const k=b.dataset.m;cart[k]=(cart[k]||0)-1;if(cart[k]<=0)delete cart[k];draw()}
+  if(b.dataset.o!==undefined)pickOpt(b.dataset.o);
+  if(b.dataset.mo!==undefined){const ks=Object.keys(cart).filter(k=>k.split('~')[0]===b.dataset.mo);const k=ks[ks.length-1];if(k){cart[k]--;if(cart[k]<=0)delete cart[k]}draw()}
 });
 $('q').addEventListener('input',e=>{term=e.target.value;draw()});
+/* ---- item ke options ---- */
+let _po=-1;
+function pickOpt(ix){
+  _po=+ix;const it=items[ix],gs=parseOpts(it.o);
+  $('sheet').innerHTML='<h2>'+esc(it.n)+'</h2><div style="color:var(--sub)">Rs '+fmt(it.p)+'</div>'+gs.map((g,gi)=>'<div class="og"><b>'+esc(g.g)+'</b>'+'<span class="chip on" data-g="'+gi+'" data-i="-1">Koi nahi</span>'+g.ops.map((o,oi)=>'<span class="chip" data-g="'+gi+'" data-i="'+oi+'">'+esc(o.l)+(o.p?' +Rs '+fmt(o.p):'')+'</span>').join('')+'</div>').join('')+'<button class="send" id="oadd" onclick="addOpt()"></button><button class="x" onclick="closeOrder()">Wapas</button>';
+  $('ov').style.display='flex';optTotal();
+}
+function optSel(){const gs=parseOpts(items[_po].o);return gs.map((g,gi)=>{const on=document.querySelector('#sheet .chip.on[data-g="'+gi+'"]');return on?+on.dataset.i:-1})}
+function optTotal(){const it=items[_po],gs=parseOpts(it.o),ch=optSel();let p=+it.p||0;gs.forEach((g,gi)=>{if(ch[gi]>=0)p+=g.ops[ch[gi]].p});$('oadd').textContent='✅ Add karein — Rs '+fmt(p)}
+document.addEventListener('click',e=>{const c=e.target.closest('#sheet .chip');if(!c||c.classList.contains('dis'))return;
+  if(c.dataset.g===undefined)return;
+  document.querySelectorAll('#sheet .chip[data-g="'+c.dataset.g+'"]').forEach(x=>x.classList.remove('on'));c.classList.add('on');if($('oadd'))optTotal()});
+window.addOpt=()=>{const ch=optSel(),k=_po+'~'+ch.join('.');cart[k]=(cart[k]||0)+1;closeOrder();draw()};
+/* ---- waiter / bill ---- */
+window.callStaff=async(kind,label)=>{
+  if(!tb)return;
+  try{const lt=+localStorage.getItem('ms_cl_'+sid+'_'+tb+'_'+label)||0;if(Date.now()-lt<60000)return say('Aap ka paigham pehle hi ja chuka hai. Thora intezar karein.')}catch(e){}
+  try{
+    if(!DB)DB=getFirestore(initializeApp(cfg));
+    const id=rid();
+    await Promise.race([setDoc(doc(DB,'catalog',sid,'orders',id),{code:'CALL',name:'Table '+tb,phone:'',addr:'',items:[{n:label,q:1,p:0}],total:0,status:'new',eta:0,ts:Date.now(),kind,tbl:tb}),new Promise((_,rj)=>setTimeout(()=>rj(new Error('t')),8000))]);
+    try{localStorage.setItem('ms_cl_'+sid+'_'+tb+'_'+label,String(Date.now()))}catch(e){}
+    say('✅ Aap ka paigham pahunch gaya — abhi aa rahe hain');
+  }catch(e){say('Paigham nahi ja saka. Dobara koshish karein.')}
+};
+/* ---- tracking ---- */
 const ST={new:['🆕','Order mil gaya','Dukaan jaldi confirm karegi.'],cooking:['⏳','Tayar ho raha hai',''],ready:['✅','Aap ka order tayar hai!','Aa kar le lein.'],done:['📦','Order mukammal','Shukriya!'],cancel:['✖','Order cancel ho gaya','Dukaan se rabta karein.']};
+const STB={new:['🆕','Booking request mil gayi','Salon jaldi confirm karega. Is page par status dekhte rahein.'],ready:['✅','Aap ki booking confirm hai!','Waqt par tashreef layein.'],done:['📦','Shukriya!',''],cooking:['✅','Aap ki booking confirm hai!','Waqt par tashreef layein.'],cancel:['✖','Is waqt booking mumkin nahi','Koi doosra waqt chun kar dobara booking karein.']};
 let _tv=null,_te=0;
 function fmtDur(ms){const m=Math.max(0,Math.round(ms/60000));
   if(m>=2880){const d=Math.floor(m/1440),h=Math.round((m%1440)/60);return d+' din'+(h?' '+h+' ghante':'')}
@@ -122,29 +182,52 @@ async function track(){
     }catch(e){if(!_tv)t.innerHTML='<div class="msg">Load nahi ho saka. Internet check karein.</div>'}
   }
   function paint(){
-    const o=_tv,st=ST[o.status]||ST.new;
+    const o=_tv,isB=o.kind==='book',st=(isB?STB:ST)[o.status]||ST.new;
     let left='';
-    if(o.status==='cooking'&&_te>0){const d=_te-Date.now();left=d>0?'⏱ Taqreeban '+fmtDur(d)+' baqi'+(d>=86400000?'<br><small style="font-weight:600;color:var(--sub)">'+fmtDay(_te)+' tak</small>':''):'⏰ Bas tayar hone wala hai…'}
-    t.innerHTML='<div class="trk"><div class="big">'+st[0]+'</div><h2>'+esc(st[1])+'</h2><div style="color:var(--sub)">'+(o.tbl?'🍽️ Table '+esc(o.tbl)+' · ':'')+'Order #'+esc(String(o.code||''))+' · Rs '+fmt(o.total||0)+'</div>'
+    if(!isB&&o.status==='cooking'&&_te>0){const d=_te-Date.now();left=d>0?'⏱ Taqreeban '+fmtDur(d)+' baqi'+(d>=86400000?'<br><small style="font-weight:600;color:var(--sub)">'+fmtDay(_te)+' tak</small>':''):'⏰ Bas tayar hone wala hai…'}
+    const bk=o.bk||{},sv=((o.items||[])[0]||{}).n||'';
+    const head=isB?'📅 '+esc(sv)+' · '+esc(bk.d||'')+' '+esc(bk.t||'')+' · Rs '+fmt(o.total||0):(o.tbl?'🍽️ Table '+esc(o.tbl)+(o.take?' · 📦 Parcel':'')+' · ':'')+'Order #'+esc(String(o.code||''))+' · Rs '+fmt(o.total||0);
+    const adv=o.adv>0?'<div style="margin-top:8px;font-weight:700">💰 Advance jama: Rs '+fmt(o.adv)+' · Baqi: Rs '+fmt(Math.max(0,(o.total||0)-o.adv))+'</div>':'';
+    const back=isB?'<a class="btnx" href="?s='+encodeURIComponent(sid)+'&book=1">'+(o.status==='cancel'?'📅 Doosra waqt chunein':'➕ Aur booking karein')+'</a>':'<a class="btnx" href="?s='+encodeURIComponent(sid)+((o.tbl||tb)?'&t='+encodeURIComponent(o.tbl||tb):'')+'">'+((o.tbl||tb)?'➕ Aur kuch order karein':'← Dukaan par wapas')+'</a>';
+    t.innerHTML='<div class="trk"><div class="big">'+st[0]+'</div><h2>'+esc(st[1])+'</h2><div style="color:var(--sub)">'+head+'</div>'+adv
       +(left?'<div class="eta">'+left+'</div>':'')+(st[2]?'<p style="margin-top:8px">'+esc(st[2])+'</p>':'')
-      +'<p class="note">Ye page khud update hota rehta hai.</p><a class="btnx" href="?s='+encodeURIComponent(sid)+((o.tbl||tb)?'&t='+encodeURIComponent(o.tbl||tb):'')+'">'+((o.tbl||tb)?'➕ Aur kuch order karein':'← Dukaan par wapas')+'</a></div>';
+      +'<p class="note">Ye page khud update hota rehta hai.</p>'+back+'</div>';
   }
   await pull();setInterval(pull,20000);setInterval(()=>{if(_tv)paint()},30000);
 }
+/* ---- photo ---- */
+window.pickPic=inp=>{
+  const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{let s=260,q=.55,d='';
+    for(let i=0;i<7;i++){const sc=Math.min(1,s/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));c.getContext('2d').drawImage(im,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',q);if(d.length<=28000)break;s=Math.round(s*.8);q=Math.max(.35,q-.05)}
+    if(d.length>30000){alert('Ye photo bahut bari hai. Koi chhoti photo lagayein.');return}
+    _pic=d;const pv=$('pv');if(pv){pv.src=d;pv.style.display='block'}};im.src=r.result};
+  r.readAsDataURL(f);
+};
+const PICBOX='<label class="rd" style="display:block;margin-top:10px">📷 Photo / design lagayein (optional)<input type="file" id="pf" accept="image/*" onchange="pickPic(this)" style="display:block;margin-top:6px;width:100%"></label><img id="pv" alt="" style="display:none;max-width:140px;border-radius:10px;margin-top:8px">';
+const mkLines=()=>Object.keys(cart).map(k=>lineOf(k)?{k,L:lineOf(k)}:null).filter(Boolean);
+const itemsOut=()=>mkLines().map(({k,L})=>({n:String(L.n).slice(0,60),b:String(L.b).slice(0,60),q:cart[k],p:L.p}));
 window.openOrder=()=>{
-  const{t}=tot();
-  const ln=Object.keys(cart).map(k=>'<div class="ln"><span>'+esc(items[k].n)+' × '+cart[k]+'</span><b>Rs '+fmt(items[k].p*cart[k])+'</b></div>').join('');
-  $('sheet').innerHTML='<h2>🛒 Aap ka order</h2>'+ln+'<div class="ln"><b>Kul</b><b>Rs '+fmt(t)+'</b></div><input class="f" id="nm" placeholder="Aap ka naam" maxlength="40"><input class="f" id="ph" type="tel" placeholder="Aap ka phone number (optional)" maxlength="20"><textarea class="f" id="ad" rows="2" placeholder="Pata / delivery ki jagah" maxlength="120"></textarea><button class="send" onclick="sendOrder()">💬 WhatsApp par order bhejein</button><button class="x" onclick="closeOrder()">Wapas</button><p class="note">Order seedha dukaan ke WhatsApp par jata hai. Qeemat aur stock dukaan dobara confirm karegi. Yahan koi payment nahi hoti.</p>';
-  if(tb)$('sheet').innerHTML='<h2>🍽️ Table '+esc(tb)+' — aap ka order</h2>'+ln+'<div class="ln"><b>Kul</b><b>Rs '+fmt(t)+'</b></div><input class="f" id="nm" placeholder="Aap ka naam (optional)" maxlength="40"><textarea class="f" id="ad" rows="2" placeholder="Koi hidayat (jaise kam mirch, bina pyaz)" maxlength="120"></textarea><button class="send" onclick="sendOrder()">✅ Order bhejein</button><button class="x" onclick="closeOrder()">Wapas</button><p class="note">Order seedha restaurant ke counter par jata hai. Qabool hote hi yahan time dikhega. Payment table par hogi.</p>';
+  _pic='';const{t}=tot();
+  const ln=mkLines().map(({k,L})=>'<div class="ln"><span>'+esc(L.n)+' × '+cart[k]+'</span><b>Rs '+fmt(L.p*cart[k])+'</b></div>').join('');
+  if(tb){
+    $('sheet').innerHTML='<h2>🍽️ Table '+esc(tb)+' — aap ka order</h2>'+ln+'<div class="ln"><b>Kul</b><b>Rs '+fmt(t)+'</b></div>'
+     +'<div style="display:flex;gap:8px"><label class="rd"><input type="radio" name="tk" value="0" checked onchange="tkChg()"> 🍽️ Yahin khayenge</label><label class="rd"><input type="radio" name="tk" value="1" onchange="tkChg()"> 📦 Parcel</label></div>'
+     +'<input class="f" id="nm" placeholder="Aap ka naam (optional)" maxlength="40"><input class="f" id="ph" type="tel" placeholder="Phone number (parcel ke liye zaroori)" maxlength="20" style="display:none"><textarea class="f" id="ad" rows="2" placeholder="Koi hidayat (jaise kam mirch, bina pyaz)" maxlength="120"></textarea>'+PICBOX
+     +'<button class="send" onclick="sendOrder()">✅ Order bhejein</button><button class="x" onclick="closeOrder()">Wapas</button><p class="note">Order seedha restaurant ke counter par jata hai. Qabool hote hi yahan time dikhega. Payment table par hogi.</p>';
+  }else{
+    $('sheet').innerHTML='<h2>🛒 Aap ka order</h2>'+ln+'<div class="ln"><b>Kul</b><b>Rs '+fmt(t)+'</b></div><input class="f" id="nm" placeholder="Aap ka naam" maxlength="40"><input class="f" id="ph" type="tel" placeholder="Aap ka phone number (optional)" maxlength="20"><textarea class="f" id="ad" rows="2" placeholder="Pata / delivery ki jagah" maxlength="120"></textarea>'+PICBOX+'<button class="send" onclick="sendOrder()">💬 WhatsApp par order bhejein</button><button class="x" onclick="closeOrder()">Wapas</button><p class="note">Order seedha dukaan ke WhatsApp par jata hai. Qeemat aur stock dukaan dobara confirm karegi. Yahan koi payment nahi hoti.</p>';
+  }
   $('ov').style.display='flex';
 };
+window.tkChg=()=>{const p=document.querySelector('input[name="tk"]:checked');$('ph').style.display=p&&p.value==='1'?'block':'none'};
 window.closeOrder=()=>{$('ov').style.display='none'};
 window.sendOrder=async()=>{
   if(tb)return sendTable();
   const nm=$('nm').value.trim();if(!nm){$('nm').focus();return alert('Apna naam likhein.')}
   const{t}=tot();
   let m='Assalam o Alaikum! *'+(C.name||'Dukaan')+'* se order:\n\n';
-  Object.keys(cart).forEach((k,i)=>{m+=(i+1)+'. '+items[k].n+' x'+cart[k]+' = Rs '+fmt(items[k].p*cart[k])+'\n'});
+  mkLines().forEach(({k,L},i)=>{m+=(i+1)+'. '+L.n+' x'+cart[k]+' = Rs '+fmt(L.p*cart[k])+'\n'});
   m+='\n*Kul: Rs '+fmt(t)+'*\n\nNaam: '+nm;
   const ph=$('ph').value.trim(),ad=$('ad').value.trim();
   if(ph)m+='\nPhone: '+ph;if(ad)m+='\nPata: '+ad;
@@ -152,32 +235,78 @@ window.sendOrder=async()=>{
   const bt=document.querySelector('#sheet .send');if(bt){bt.disabled=true;bt.textContent='Bhej rahe hain…'}
   let link='';
   try{
-    const a=new Uint8Array(20);crypto.getRandomValues(a);
-    const id=Array.from(a,x=>'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[x%62]).join('');
-    const ks=Object.keys(cart);
-    const order={code:id.slice(0,4).toUpperCase(),name:nm.slice(0,40),phone:ph.slice(0,24),addr:ad.slice(0,120),items:ks.map(k=>({n:String(items[k].n).slice(0,60),q:cart[k],p:+items[k].p||0})),total:Math.round(t*100)/100,status:'new',eta:0,ts:Date.now()};
+    const id=rid();
+    const order={code:id.slice(0,4).toUpperCase(),name:nm.slice(0,40),phone:ph.slice(0,24),addr:ad.slice(0,120),items:itemsOut(),total:Math.round(t*100)/100,status:'new',eta:0,ts:Date.now()};
+    if(_pic)order.img=_pic;
     if(!DB)DB=getFirestore(initializeApp(cfg));
     await Promise.race([setDoc(doc(DB,'catalog',sid,'orders',id),order),new Promise((_,rj)=>setTimeout(()=>rj(new Error('t')),7000))]);
     link=location.origin+location.pathname+'?s='+encodeURIComponent(sid)+'&o='+id;
     try{localStorage.setItem('ms_lo_'+sid,JSON.stringify({id,c:order.code,ts:Date.now()}))}catch(e){}
-    m+='\n\nOrder #'+order.code+'\nStatus dekhein: '+link;
+    m+='\n\nOrder #'+order.code+'\nStatus dekhein: '+link+(_pic?'\n(Photo order mein lagi hui hai)':'');
   }catch(e){}
   location.href='https://wa.me/'+n+'?text='+encodeURIComponent(m);
 };
 async function sendTable(){
   const{t}=tot();if(!t)return;
+  const take=(document.querySelector('input[name="tk"]:checked')||{}).value==='1',ph=($('ph').value||'').trim(),nm0=$('nm').value.trim();
+  if(take){if(!nm0){$('nm').focus();return alert('Parcel ke liye apna naam likhein.')}if(ph.replace(/\D/g,'').length<7){$('ph').focus();return alert('Parcel ke liye phone number likhein.')}}
   try{const lt=+localStorage.getItem('ms_lt_'+sid+'_'+tb)||0;if(Date.now()-lt<20000)return alert('Aap ka order abhi gaya hai. Thora intezar karein.')}catch(e){}
   const bt=document.querySelector('#sheet .send');if(bt){bt.disabled=true;bt.textContent='Bhej rahe hain…'}
   try{
-    const a=new Uint8Array(20);crypto.getRandomValues(a);
-    const id=Array.from(a,x=>'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[x%62]).join('');
-    const ks=Object.keys(cart),nm=($('nm').value.trim()||('Table '+tb)).slice(0,40);
-    const order={code:id.slice(0,4).toUpperCase(),name:nm,phone:'',addr:'',note:$('ad').value.trim().slice(0,120),tbl:tb,items:ks.map(k=>({n:String(items[k].n).slice(0,60),q:cart[k],p:+items[k].p||0})),total:Math.round(t*100)/100,status:'new',eta:0,ts:Date.now()};
+    const id=rid(),nm=(nm0||('Table '+tb)).slice(0,40);
+    const order={code:id.slice(0,4).toUpperCase(),name:nm,phone:take?ph.slice(0,24):'',addr:'',note:$('ad').value.trim().slice(0,120),tbl:tb,items:itemsOut(),total:Math.round(t*100)/100,status:'new',eta:0,ts:Date.now()};
+    if(take)order.take=true;if(_pic)order.img=_pic;
     if(!DB)DB=getFirestore(initializeApp(cfg));
     await Promise.race([setDoc(doc(DB,'catalog',sid,'orders',id),order),new Promise((_,rj)=>setTimeout(()=>rj(new Error('t')),9000))]);
     try{localStorage.setItem('ms_lo_'+sid,JSON.stringify({id,c:order.code,ts:Date.now()}));localStorage.setItem('ms_lt_'+sid+'_'+tb,String(Date.now()))}catch(e){}
     location.href='?s='+encodeURIComponent(sid)+'&o='+id+'&t='+encodeURIComponent(tb);
   }catch(e){if(bt){bt.disabled=false;bt.textContent='✅ Order bhejein'}alert('Order nahi ja saka. Internet check karke dobara dabayein.')}
 }
+/* ---- salon: online booking ---- */
+let B={s:-1,d:'',t:''};
+function hm(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function toMin(s){const a=String(s||'').split(':');return (+a[0]||0)*60+(+a[1]||0)}
+function dkey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function bookInit(){
+  document.querySelectorAll('#q,#cats,#list').forEach(e=>e.style.display='none');$('bar').style.display='none';
+  if(!Array.isArray(C.sv)||!C.sv.length){$('bk').innerHTML='<div class="msg">Is dukaan par abhi online booking shuru nahi hui.</div>';return}
+  bookDraw();
+}
+function slotsFor(d){
+  const bh=C.bh||{o:'10:00',c:'20:00',s:30},st=Math.max(10,+bh.s||30),taken=(C.bs&&C.bs[d])||[],cap=Math.max(1,+C.cap||1),out=[];
+  const now=new Date(),isToday=d===dkey(now),nm=now.getHours()*60+now.getMinutes()+30;
+  const cnt={};taken.forEach(x=>{cnt[x]=(cnt[x]||0)+1});
+  for(let m=toMin(bh.o);m+st<=toMin(bh.c);m+=st){const t=hm(m);out.push({t,full:(cnt[t]||0)>=cap||(isToday&&m<nm)})}
+  return out;
+}
+function bookDraw(){
+  const sv=C.sv,days=Array.from({length:14},(_,i)=>{const d=new Date(Date.now()+i*864e5);return {k:dkey(d),l:i===0?'Aaj':i===1?'Kal':d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}});
+  if(!B.d)B.d=days[0].k;
+  const sl=slotsFor(B.d);
+  $('bk').innerHTML='<div class="og"><b>1. Service chunein</b>'+sv.map((x,i)=>'<span class="chip'+(B.s===i?' on':'')+'" onclick="bkS('+i+')">'+esc(x.n)+' · Rs '+fmt(x.p)+(x.m?' · '+x.m+' min':'')+'</span>').join('')+'</div>'
+   +'<div class="og"><b>2. Din chunein</b>'+days.map(d=>'<span class="chip'+(B.d===d.k?' on':'')+'" onclick="bkD(\''+d.k+'\')">'+esc(d.l)+'</span>').join('')+'</div>'
+   +'<div class="og"><b>3. Waqt chunein</b>'+(sl.some(x=>!x.full)?sl.map(x=>'<span class="chip'+(B.t===x.t&&!x.full?' on':'')+(x.full?' dis':'')+'" onclick="bkT(\''+x.t+'\')">'+x.t+'</span>').join(''):'<div class="msg" style="padding:10px">Is din koi waqt khali nahi. Doosra din chunein.</div>')+'</div>'
+   +'<div class="og"><b>4. Aap ki maloomat</b><input class="f" id="bn" placeholder="Aap ka naam" maxlength="40"><input class="f" id="bp" type="tel" placeholder="Phone number" maxlength="20"><textarea class="f" id="bnote" rows="2" placeholder="Koi hidayat (optional)" maxlength="120"></textarea></div>'
+   +'<button class="send" id="bsend" onclick="bkSend()">✅ Booking bhejein</button><p class="note">Salon aap ki booking confirm karega. Confirm hone par is page par aur WhatsApp par pata chal jayega.</p>';
+}
+const keepF=()=>({n:($('bn')||{}).value||'',p:($('bp')||{}).value||'',x:($('bnote')||{}).value||''});
+const restF=f=>{if($('bn')){$('bn').value=f.n;$('bp').value=f.p;$('bnote').value=f.x}};
+window.bkS=i=>{const f=keepF();B.s=i;bookDraw();restF(f)};
+window.bkD=d=>{const f=keepF();B.d=d;B.t='';bookDraw();restF(f)};
+window.bkT=t=>{const f=keepF();B.t=t;bookDraw();restF(f)};
+window.bkSend=async()=>{
+  const nm=$('bn').value.trim(),ph=$('bp').value.trim();
+  if(B.s<0)return alert('Pehle service chunein.');if(!B.t)return alert('Waqt chunein.');if(!nm)return alert('Apna naam likhein.');if(ph.replace(/\D/g,'').length<10)return alert('Sahi phone number likhein (jaise 03001234567).');
+  try{const lt=+localStorage.getItem('ms_lb_'+sid)||0;if(Date.now()-lt<60000)return alert('Aap ki booking abhi gayi hai. Thora intezar karein.')}catch(e){}
+  const sv=C.sv[B.s],bt=$('bsend');bt.disabled=true;bt.textContent='Bhej rahe hain…';
+  try{
+    const id=rid();
+    const order={code:id.slice(0,4).toUpperCase(),name:nm.slice(0,40),phone:ph.slice(0,24),addr:'',note:$('bnote').value.trim().slice(0,120),items:[{n:String(sv.n).slice(0,60),q:1,p:+sv.p||0}],total:+sv.p||0,status:'new',eta:0,ts:Date.now(),kind:'book',bk:{d:B.d,t:B.t,s:''}};
+    if(!DB)DB=getFirestore(initializeApp(cfg));
+    await Promise.race([setDoc(doc(DB,'catalog',sid,'orders',id),order),new Promise((_,rj)=>setTimeout(()=>rj(new Error('t')),9000))]);
+    try{localStorage.setItem('ms_lb_'+sid,String(Date.now()))}catch(e){}
+    location.href='?s='+encodeURIComponent(sid)+'&o='+id+'&book=1';
+  }catch(e){bt.disabled=false;bt.textContent='✅ Booking bhejein';alert('Booking nahi ja saki. Internet check karke dobara dabayein.')}
+};
 load();
 </script></body></html>
