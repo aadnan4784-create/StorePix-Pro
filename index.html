@@ -437,8 +437,9 @@ body.lang-ur .list-item,body.lang-ur .btn,body.lang-ur .stat-box .label{line-hei
 .mode-tabs{display:none;gap:8px;margin:0 0 12px}.mode-tabs button{flex:1;padding:11px;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;font-weight:700;color:#2b2b2f}.mode-tabs button.active{background:#0b0b0c;border-color:#0b0b0c;color:#c6f432}
 #pin-screen{display:none;position:fixed;inset:0;z-index:9000;background:radial-gradient(circle at center,#1c1d12,#0b0b0c);flex-direction:column;align-items:center;justify-content:center;padding:24px;color:#fff}.pin-dots{display:flex;gap:16px;margin:22px 0}.pin-dots i{width:18px;height:18px;border-radius:50%;border:2px solid #94a3b8;transition:background .15s}.pin-dots i.on{background:#60a5fa;border-color:#60a5fa}.pin-pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px}.pin-pad button{height:76px;border-radius:50%;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:28px;font-weight:700}.pin-pad button:active{background:#2563eb}.pin-shake{animation:pshake .35s}@keyframes pshake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
 #rec-logo{display:none;max-width:90px;max-height:70px;margin:0 auto 6px;object-fit:contain}
-#lock-screen,#clock-lock{display:none;position:fixed;inset:0;z-index:7000;background:radial-gradient(circle at center,#1c1d12,#0b0b0c);align-items:center;justify-content:center;padding:24px}
+#lock-screen,#clock-lock,#dev-lock{display:none;position:fixed;inset:0;z-index:7000;background:radial-gradient(circle at center,#1c1d12,#0b0b0c);align-items:center;justify-content:center;padding:24px}
 #clock-lock{z-index:7100}
+#dev-lock{z-index:7200}
 #qr-print{display:none}
 #kitchen{display:none;position:fixed;inset:0;z-index:5500;background:#0b0b0c;color:#fff;overflow:auto;padding:12px}
 #kitchen .kc{background:#1a1d20;border-radius:14px;padding:12px;margin-bottom:10px;border-left:10px solid #10b981}
@@ -777,6 +778,16 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
 </div>
 
 <div id="kitchen"></div>
+<div id="dev-lock">
+  <div class="lock-card">
+    <div class="lock-ico">🔐</div>
+    <h2>Naya device — approval chahiye</h2>
+    <p id="dev-lock-text">Ye account pehle se kisi aur phone par khula hai. Pehle wale phone par app kholein, wahan "Approve" dabayein. Phir ye phone khud khul jayega.</p>
+    <button class="btn" onclick="devRecheck()">🔄 Dobara check karein</button>
+    <button class="btn btn-secondary" onclick="devAdminHelp()">💬 Purana phone kho gaya? Admin se rabta</button>
+    <button class="btn btn-secondary" onclick="askLogout()">Logout</button>
+  </div>
+</div>
 <div id="clock-lock">
   <div class="lock-card">
     <div class="lock-ico">⏰</div>
@@ -2801,7 +2812,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2026-12-29';
+const APP_VER='2027-01-01';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -5097,6 +5108,7 @@ function askLogout(){
 async function logoutUser(skipAsk){
   if(!skipAsk&&(pendingWrites||!navigator.onLine)&&!confirm('Kuch data abhi server par sync nahi hua (net ya sync baqi). Pehle net se jura rehne dein, warna logout karne par ye data late sync hoga. Phir bhi logout karein?'))return;
   try{localStorage.removeItem('multishop_in');localStorage.removeItem('ms_boot');sessionStorage.removeItem('ms_tab')}catch(e){}
+  try{if(!window._demo&&currentUserRole==='Owner'&&!isAdmin&&currentUid&&fb.auth.currentUser)await Promise.race([fb.F.setDoc(fb.F.doc(fb.db,'users',currentUid,'devices',devId()),{out:true,lastSeen:Date.now()},{merge:true}),new Promise(r=>setTimeout(r,2500))])}catch(e){console.warn('devOut',e)}
   stopListeners();
   try{localStorage.removeItem('ms_dev_login')}catch(e){}
   try{await fb.Au.signOut(fb.auth)}catch(e){}
@@ -5521,10 +5533,16 @@ async function loadAdminData(){
       <button class="ok-btn" style="background:#8b5cf6" data-uid="${esc(uid)}" data-p="pro" onclick="adminSetPlan(this.dataset.uid,this.dataset.p)">→ Pro</button>
       <button class="ok-btn" style="background:#b4dc2c" data-uid="${esc(uid)}" onclick="adminHistory(this.dataset.uid)">💰 History</button>
       <button class="ok-btn" style="background:#0ea5e9" data-uid="${esc(uid)}" onclick="adminLastSeen(this)">🕒 Aakhri baar</button>
+      <button class="ok-btn" style="background:#8b5cf6" data-uid="${esc(uid)}" onclick="adminDevReset(this.dataset.uid)">🔓 Device lock reset</button>
       <button class="del-btn" data-uid="${esc(uid)}" onclick="adminBlock(this.dataset.uid)">Block</button>
       <button class="ok-btn" style="background:#7a8a1f" data-uid="${esc(uid)}" onclick="adminRecover(this.dataset.uid)">🔑 Password bhool gaye</button>
       <button class="del-btn" style="background:#7f1d1d" data-uid="${esc(uid)}" onclick="adminDeleteForever(this.dataset.uid)">🗑 Permanent delete</button></div></div>`}).join('')||'<p style="color:var(--sub-text)">Abhi koi dukaan nahi.</p>';
   }catch(e){console.error(e);list.innerHTML='<p style="color:#ef4444">'+esc((e&&e.message)||String(e))+' (firestore.rules publish kiye? admins document banaya?)</p>'}
+}
+async function adminDevReset(uid){
+  if(!isAdmin)return;
+  if(!confirm('Is dukaan ke saare device approvals hata dein? Agle login wala phone khud approve ho jayega (sirf tab karein jab dukandar ka purana phone kho gaya ho aur aap ne use pehchan liya ho).'))return;
+  try{await delCollection(fb.F,['users',uid,'devices']);toast('Device lock reset ✓')}catch(e){showErr(e)}
 }
 async function adminLastSeen(btn){
   const uid=btn.dataset.uid,old=btn.textContent;btn.disabled=true;btn.textContent='...';
@@ -7550,7 +7568,7 @@ function renderCustomers(){
   udhaarSummary();
   const names=Object.keys(customers).filter(n=>custPass(customers[n])).sort((a,b)=>(customers[b].balance||0)-(customers[a].balance||0));
   const brk=names.filter(n=>customers[n].balance>0&&customers[n].promise&&customers[n].promise<dayKey()).length,tdy=names.filter(n=>customers[n].balance>0&&customers[n].promise===dayKey()).length;
-  list.innerHTML=custChips()+((brk||tdy)?`<div style="padding:10px 12px;border-radius:12px;background:rgba(245,158,11,.15);margin-bottom:10px;font-size:13px">${tdy?'📅 Aaj '+tdy+' customer ka wada hai. ':''}${brk?'<b style="color:#ef4444">'+brk+' customer ka wada toot gaya.</b>':''}</div>`:'')+(names.length?names.map(n=>{
+  list.innerHTML=custChips()+bdayBanner()+((brk||tdy)?`<div style="padding:10px 12px;border-radius:12px;background:rgba(245,158,11,.15);margin-bottom:10px;font-size:13px">${tdy?'📅 Aaj '+tdy+' customer ka wada hai. ':''}${brk?'<b style="color:#ef4444">'+brk+' customer ka wada toot gaya.</b>':''}</div>`:'')+(names.length?names.map(n=>{
     const c=customers[n],owes=c.balance>0,pr=owes&&c.promise?c.promise:'',late=pr&&pr<dayKey(),soon=pr&&!late&&pr<=ymd(new Date(Date.now()+2*864e5));
     return `<div class="list-item${ic('c:'+n)}" style="display:block">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div style="min-width:0"><strong style="word-break:break-word">${esc(n)}</strong>${late?' <span class="tag" style="background:#ef4444">Wada toota</span>':''}<br><small>${esc(c.phone||'Phone nahi')}</small>${custTag(c)}${pr?`<br><small style="color:${late?'#ef4444':(soon?'#f59e0b':'var(--sub-text)')}">📅 Wada: ${esc(pr)}${c.promiseNote?' · '+esc(c.promiseNote):''}</small>`:''}</div>
@@ -7561,6 +7579,7 @@ function renderCustomers(){
       ${owes&&normPhone(c.phone)?`<button class="edit-btn" data-name="${esc(n)}" onclick="remindUdhaar(this.dataset.name)">${remindedToday()[n]?'✓ Dobara yaad dihani':'Yaad dihani'}</button>`:''}
       ${owes&&!normPhone(c.phone)?`<button class="edit-btn" data-name="${esc(n)}" onclick="setCustPhone(this.dataset.name)">Number likhein</button>`:''}
       <button class="edit-btn" data-name="${esc(n)}" onclick="custHistory(this.dataset.name)">📜 History</button>
+      <button class="edit-btn" data-name="${esc(n)}" onclick="setDob(this.dataset.name)">🎂 ${c.dob?esc(c.dob.split('-').reverse().join('-')):'Janamdin'}</button>
       <button class="edit-btn" data-name="${esc(n)}" onclick="setFollowUp(this.dataset.name)">📞 Follow-up</button>
       <button class="edit-btn" data-name="${esc(n)}" onclick="custStatement(this.dataset.name)">📄 Statement</button>
       ${can('Owner','Manager')?`<button class="edit-btn" data-name="${esc(n)}" onclick="setLimit(this.dataset.name)">💳 Limit</button>`:''}
@@ -7598,6 +7617,36 @@ function remindUdhaar(name){
   const dt=new Date().toLocaleDateString('en-GB');
   const msg='Assalam o Alaikum '+name+' bhai/behan,\n'+storeName+' ki taraf se yaad dehani: '+dt+' tak aap ka Rs '+fmt(c.balance)+' baqi hai.\nMeharbani karke jald ada kar dein. Shukriya 🙏';
   markReminded(name);renderCustomers();
+  window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(msg),'_blank');
+}
+function setDob(name){
+  const c=customers[name];if(!c)return;
+  const v=prompt(name+' ka janamdin (din-mahina, jaise 15-08). Khali = hata dein:',c.dob?c.dob.split('-').reverse().join('-'):'');
+  if(v===null)return;
+  if(!v.trim()){wr(fb.F.setDoc(dref('customers',c.id),{dob:''},{merge:true}));return toast('Janamdin hata diya ✓')}
+  const m=v.trim().match(/^(\d{1,2})[-\/.](\d{1,2})(?:[-\/.]\d{2,4})?$/);
+  const d=m&&+m[1],mo=m&&+m[2];
+  if(!m||mo<1||mo>12||d<1||d>31)return alert('Sahi likhein: din-mahina, jaise 15-08');
+  wr(fb.F.setDoc(dref('customers',c.id),{dob:String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0')},{merge:true}));toast('Janamdin save ho gaya ✓');
+}
+function bdayList(days){
+  const out=[],now=new Date();now.setHours(12,0,0,0);
+  Object.keys(customers).forEach(n=>{const c=customers[n];if(!c.dob||!/^\d\d-\d\d$/.test(c.dob))return;
+    const mo=+c.dob.slice(0,2),d=+c.dob.slice(3);let t=new Date(now.getFullYear(),mo-1,d,12);if(t<now&&t.toDateString()!==now.toDateString())t=new Date(now.getFullYear()+1,mo-1,d,12);
+    const left=Math.round((t-now)/864e5);if(left>=0&&left<=days)out.push({n,left,ph:normPhone(c.phone)})});
+  return out.sort((a,b)=>a.left-b.left);
+}
+function bdayBanner(){
+  const l=bdayList(7);if(!l.length)return '';const t=l.filter(x=>x.left===0).length;
+  return `<div style="padding:10px 12px;border-radius:12px;background:rgba(236,72,153,.15);margin-bottom:10px;font-size:13px">🎂 ${t?'Aaj '+t+' customer ka janamdin hai. ':''}Agle 7 din mein: <b>${l.length}</b> <button class="edit-btn" style="margin-left:6px" onclick="bdayOpen()">Dekhein / Mubarak bhejein</button></div>`;
+}
+function bdayOpen(){
+  const l=bdayList(7);
+  openInfo('🎂 Janamdin (agle 7 din)',`<div style="text-align:left">${l.map(x=>`<div class="list-item"><div><strong>${esc(x.n)}</strong><br><small>${x.left===0?'Aaj':x.left===1?'Kal':x.left+' din baad'}</small></div>${x.ph?`<button class="ok-btn" data-n="${esc(x.n)}" onclick="bdayWA(this.dataset.n)">WhatsApp</button>`:'<small>Number nahi</small>'}</div>`).join('')||'<p>Koi nahi.</p>'}</div>`);
+}
+function bdayWA(n){
+  const c=customers[n];const ph=c&&normPhone(c.phone);if(!ph)return alert('Number sahi nahi.');
+  const msg='Janamdin mubarak '+n+' 🎂🎉\n'+storeName+' ki taraf se dher saari duayen! Aaj hamari dukaan par aap ke liye khaas offer hai. Zaroor tashreef layein 🙏';
   window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(msg),'_blank');
 }
 function setCustPhone(name){
@@ -9257,6 +9306,7 @@ function devStart(){
   unsubs.push(f.onSnapshot(f.collection(fb.db,'users',currentUid,'devices'),s=>{
     devList=s.docs.map(d=>Object.assign({id:d.id},d.data()));
     const me=devList.find(d=>d.id===id);
+    if(!s.metadata.fromCache){try{devGate(me)}catch(e){console.warn('devGate',e)}}
     if(!s.metadata.fromCache&&me){try{
       const kk='ms_known_devs_'+currentUid,known=JSON.parse(localStorage.getItem(kk)||'null'),ids=devList.map(d=>d.id);
       if(known){const nw=devList.filter(d=>d.id!==id&&!known.includes(d.id));
@@ -9285,7 +9335,53 @@ function openDevices(){
   const m=document.getElementById('info-modal');if(m)m.dataset.dev='1';
   renderDevices();
 }
+let _devOk=false,_devBoot=0,_devReqSent=0,_devAsked={};
+function devLockShow(on){const el=document.getElementById('dev-lock');if(el)el.style.display=on?'flex':'none'}
+function devGate(me){
+  if(window._demo||isAdmin||currentUserRole!=='Owner'){devLockShow(false);return}
+  const f=fb.F,id=devId(),ref=f.doc(fb.db,'users',currentUid,'devices',id);
+  const act=d=>d.ok===true&&!d.out;
+  if(me&&act(me)){_devOk=true;devLockShow(false);devAskCheck();return}
+  // Koi aur device abhi login nahi (sab logout) -> ye device seedha khul jaye
+  if(!devList.some(d=>act(d)&&d.id!==id)){
+    if(Date.now()-_devBoot>5000){_devBoot=Date.now();f.setDoc(ref,{name:devName(),lastSeen:Date.now(),role:'Owner',ok:true,out:false,approvedAt:Date.now()},{merge:true}).catch(e=>{_devBoot=0;console.warn('devBoot',e)})}
+    _devOk=true;devLockShow(false);return;
+  }
+  _devOk=false;
+  const need=!me||me.ok!==false||!me.req||(me.revokedAt&&me.revokedAt>=me.req);
+  if(need&&Date.now()-_devReqSent>5000){_devReqSent=Date.now();f.setDoc(ref,{name:devName(),lastSeen:Date.now(),role:'Owner',ok:false,req:Date.now()},{merge:true}).catch(e=>console.warn('devReq',e))}
+  const t=document.getElementById('dev-lock-text');if(t)t.innerText='Ye "'+devName()+'" naya device hai. Pehle wale phone par app kholein — wahan approval ka sawal aayega, "Approve" dabayein. Phir ye phone khud khul jayega.';
+  devLockShow(true);
+}
+function devRecheck(){const t=document.getElementById('dev-lock-text');if(t)t.innerText='Check ho raha hai...';_devReqSent=0;setTimeout(()=>{try{devGate(devList.find(d=>d.id===devId()))}catch(e){}},600)}
+async function devAdminHelp(){
+  if(!contactPhone)await loadContact();
+  if(!contactPhone)return alert('Admin se rabta karein.');
+  const msg='MultiShop: mera purana phone kho gaya hai, naye phone ko approve karwana hai. Account: '+showId(currentEmail);
+  window.open('https://wa.me/'+contactPhone.replace(/\D/g,'')+'?text='+encodeURIComponent(msg),'_blank');
+}
+function devPending(){const id=devId();return devList.filter(d=>d.id!==id&&d.ok===false&&d.req&&!(d.revokedAt&&d.revokedAt>=d.req)&&Date.now()-d.req<2*864e5)}
+function devAskCheck(){
+  if(!_devOk||currentUserRole!=='Owner'||document.getElementById('dev-ask'))return;
+  const p=devPending().filter(d=>!_devAsked[d.id+':'+d.req]);if(!p.length)return;
+  const d=p[0];_devAsked[d.id+':'+d.req]=1;
+  const o=document.createElement('div');o.id='dev-ask';o.className='overlay';o.setAttribute('role','alertdialog');o.setAttribute('aria-modal','true');
+  o.style.cssText='display:flex;align-items:center;justify-content:center;padding:18px;z-index:9850';
+  o.innerHTML='<div class="card" style="max-width:340px;width:100%;text-align:center;margin:0"><div style="font-size:38px">📱</div><h3 style="margin:6px 0">Naya device approval maang raha hai</h3><p style="margin:0 0 6px"><b>'+esc(d.name||'Anjaan device')+'</b></p><p style="margin:0 0 14px;font-size:13px;color:var(--sub-text)">'+devAgo(d.req)+' request aayi. Agar ye aap ka phone nahi hai to "Radd" dabayein aur password badal lein.</p><div style="display:flex;gap:10px"><button class="btn btn-secondary" id="dev-no" style="flex:1">Radd</button><button class="btn" id="dev-yes" style="flex:1">✓ Approve</button></div><button class="btn btn-secondary" id="dev-later" style="margin-top:8px">Baad mein</button></div>';
+  document.body.appendChild(o);
+  document.getElementById('dev-yes').onclick=()=>{o.remove();devApprove(d.id)};
+  document.getElementById('dev-no').onclick=()=>{o.remove();devReject(d.id)};
+  document.getElementById('dev-later').onclick=()=>o.remove();
+}
+function devApprove(id){wr(fb.F.setDoc(fb.F.doc(fb.db,'users',currentUid,'devices',id),{ok:true,approvedAt:Date.now()},{merge:true}));toast('Device approve ho gaya ✓')}
+function devReject(id){wr(fb.F.setDoc(fb.F.doc(fb.db,'users',currentUid,'devices',id),{ok:false,revokedAt:Date.now()},{merge:true}));toast('Device radd kar diya ✓')}
 function renderDevices(){
+  renderDevices0();
+  const el=document.getElementById('dev-body');if(!el)return;
+  const p=devPending();if(!p.length)return;
+  el.insertAdjacentHTML('afterbegin',p.map(d=>`<div class="list-item" style="display:block;border-color:#f59e0b"><strong>⏳ ${esc(d.name||'Device')}</strong> approval maang raha hai<div style="display:flex;gap:8px;margin-top:8px"><button class="ok-btn" data-id="${esc(d.id)}" onclick="devApprove(this.dataset.id)">✓ Approve</button><button class="del-btn" data-id="${esc(d.id)}" onclick="devReject(this.dataset.id)">Radd</button></div></div>`).join(''));
+}
+function renderDevices0(){
   const el=document.getElementById('dev-body');if(!el)return;
   const me=devId();let li=null;try{li=JSON.parse(localStorage.getItem('ms_dev_login')||'null')}catch(e){}
   const act=devList.filter(d=>!(d.revokedAt&&d.revokedAt>(d.lastSeen||0)-1&&d.revokedAt>=(d.lastSeen||0)));
@@ -9299,12 +9395,12 @@ function renderDevices(){
 }
 function devLogout(id){
   if(!confirm('Is device ko logout karna hai?'))return;
-  wr(fb.F.setDoc(fb.F.doc(fb.db,'users',currentUid,'devices',id),{revokedAt:Date.now()},{merge:true}));toast('Logout ka hukam bhej diya ✓');
+  wr(fb.F.setDoc(fb.F.doc(fb.db,'users',currentUid,'devices',id),{revokedAt:Date.now(),ok:false},{merge:true}));toast('Logout ka hukam bhej diya ✓');
 }
 function devLogoutAll(){
   if(!confirm('Baqi sab devices se logout karna hai? (sirf ye phone chalega)'))return;
   const me=devId(),b=newBatch?fb.F.writeBatch(fb.db):null,t=Date.now();
-  devList.filter(d=>d.id!==me).forEach(d=>b.set(fb.F.doc(fb.db,'users',currentUid,'devices',d.id),{revokedAt:t},{merge:true}));
+  devList.filter(d=>d.id!==me).forEach(d=>b.set(fb.F.doc(fb.db,'users',currentUid,'devices',d.id),{revokedAt:t,ok:false},{merge:true}));
   commit(b);toast('Sab devices ko logout bhej diya ✓');
 }
 
