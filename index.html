@@ -2852,7 +2852,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2027-01-02';
+const APP_VER='2027-01-03';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -5221,7 +5221,7 @@ function attachListeners(){
   unsubs.push(f.onSnapshot(f.query(ccol('transactions'),f.orderBy('ts','desc'),f.limit(200)),{includeMetadataChanges:true},s=>{
     transactionHistory=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));
     pendingWrites=s.metadata.hasPendingWrites;
-    later('lists',renderAllLists);updateNetBadge();
+    later('lists',renderAllLists);later('sdash',renderSdash);updateNetBadge();
   },err('transactions')));
 
   unsubs.push(f.onSnapshot(f.query(ccol('days'),f.orderBy(f.documentId(),'desc'),f.limit(7)),s=>{
@@ -6461,6 +6461,7 @@ function renderStartCard(){
       :steps.map(x=>'<div class="list-item"'+(x[0]?' style="opacity:.6"':' style="cursor:pointer" onclick="'+x[2]+'"')+'><div>'+(x[0]?'✅':'⬜')+' '+x[1]+'</div>'+(x[0]?'':'<span>›</span>')+'</div>').join(''));
 }
 function updateDashboard(){
+  try{renderSdash()}catch(e){console.warn('sdash',e)}
   if(!activeOwnerUid)return;
   try{updateBell()}catch(e){}
   try{renderStartCard()}catch(e){console.warn('start',e)}
