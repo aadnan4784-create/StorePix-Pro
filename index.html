@@ -439,6 +439,30 @@ body.lang-ur .list-item,body.lang-ur .btn,body.lang-ur .stat-box .label{line-hei
 #rec-logo{display:none;max-width:90px;max-height:70px;margin:0 auto 6px;object-fit:contain}
 #lock-screen,#clock-lock,#dev-lock{display:none;position:fixed;inset:0;z-index:7000;background:radial-gradient(circle at center,#1c1d12,#0b0b0c);align-items:center;justify-content:center;padding:24px}
 #clock-lock{z-index:7100}
+body.stfl .sc.in{border:2px solid var(--brand-accent,#c6f432);box-shadow:0 0 0 3px rgba(198,244,50,.18)}
+.sc .stp{display:flex;align-items:center;justify-content:space-between;border:1.5px solid var(--brand-accent,#c6f432);border-radius:12px;overflow:hidden;background:rgba(198,244,50,.12)}
+.sc .stp button{flex:0 0 38px;border:0;background:transparent;color:var(--brand-accent,#c6f432);font-size:20px;font-weight:900;padding:5px 0;cursor:pointer;font-family:inherit}
+.sc .stp span{flex:1;text-align:center;font-weight:900;font-size:15px}
+.sd-hero{background:linear-gradient(135deg,#0b0b0c,#1b2410);border:1px solid var(--border-color);border-radius:22px;padding:18px;color:#fff;margin-bottom:14px}
+.sd-hero .sd-t{display:flex;justify-content:space-between;font-size:13px;opacity:.85;font-weight:700}
+.sd-hero .sd-big{font-size:38px;font-weight:900;color:var(--brand-accent,#c6f432);margin:6px 0 2px}
+.sd-hero .sd-s{font-size:13px;opacity:.8}
+.sd-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.sd-actions button{background:var(--card-bg);color:var(--text-color);border:1px solid var(--border-color);border-radius:18px;padding:14px 4px;font-weight:800;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:inherit}
+.sd-actions button b{font-size:24px}
+.sd-card{background:var(--card-bg);border:1px solid var(--border-color);border-radius:20px;padding:14px;margin-bottom:14px}
+.sd-card h4{margin:0 0 10px;font-size:16px}
+.sd-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--border-color);font-size:14px}
+.sd-row:first-of-type{border-top:0}
+.sd-row small{display:block;color:var(--sub-text);font-size:12px}
+#shist{display:none;position:fixed;inset:0;z-index:2500;background:var(--bg-color,#0b0b0c);color:var(--text-color);flex-direction:column}
+#shist .sh-top{display:flex;align-items:center;gap:10px;padding:14px 14px 10px;border-bottom:1px solid var(--border-color)}
+#shist .sh-top b{flex:1;font-size:18px}
+#shist .sh-top button{border:1px solid var(--border-color);background:var(--card-bg);color:var(--text-color);border-radius:12px;padding:9px 13px;font-weight:800;cursor:pointer;font-family:inherit;font-size:14px}
+#shist .sh-f{display:flex;gap:8px;padding:10px 14px;flex-wrap:wrap}
+#shist .sh-f select{flex:1;min-width:120px;border:1px solid var(--border-color);background:var(--card-bg);color:var(--text-color);border-radius:14px;padding:11px;font-size:14px;font-weight:700;font-family:inherit}
+#shist .sh-body{flex:1;overflow:auto;padding:0 14px 90px}
+#shist .sh-sum{background:var(--card-bg);border:1px solid var(--border-color);border-radius:18px;padding:12px 14px;margin-bottom:10px;display:flex;justify-content:space-between;font-weight:800}
 #dev-lock{z-index:7200}
 #qr-print{display:none}
 #kitchen{display:none;position:fixed;inset:0;z-index:5500;background:#0b0b0c;color:#fff;overflow:auto;padding:12px}
@@ -657,11 +681,19 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
     <div class="no-print" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">
       <button class="btn btn-sm" style="background:#2b2b2f;color:#fff" onclick="printReceipt()">🖨️ Print / PDF</button>
       <button class="btn btn-sm" style="background:#22c55e;color:#fff" onclick="shareReceiptWhatsApp()">💬 WhatsApp</button>
+      <button class="btn btn-sm" id="rc-img-btn" style="display:none;grid-column:1/-1;background:#0ea5e9;color:#fff" onclick="shareInvoiceImg()">📤 Invoice share (photo)</button>
       <button class="btn btn-sm" style="background:#9fd11e;color:#fff" onclick="thermalPrint()">🧾 Thermal (Bluetooth)</button>
       <button class="btn btn-sm" style="background:#b4dc2c;color:#0b0b0c" onclick="rawbtPrint()">🧾 RawBT app</button>
     </div>
     <button class="btn no-print" style="margin-top:10px;padding:11px;font-size:14px" onclick="closeReceiptModal()">Done / New Sale</button>
   </div>
+</div>
+
+<div id="shist">
+  <div class="sh-top"><button onclick="shClose()">←</button><b id="sh-title">Sales history</b><button onclick="shShare()">📤 Share</button></div>
+  <div class="sh-f"><select id="sh-p" onchange="shRender()"><option value="today">Aaj</option><option value="week">Is hafte</option><option value="month">Is mahine</option><option value="last">Pichle mahine</option></select>
+  <select id="sh-v" onchange="shRender()"><option value="bills">Bills (taaza)</option><option value="top">Sab se zyada bike</option></select></div>
+  <div class="sh-body" id="sh-body"></div>
 </div>
 
 <!-- SCANNER -->
@@ -901,6 +933,8 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
 
   <div class="content">
     <div id="sub-back"><button onclick="showTab('accounts')">‹ Accounts</button><b id="sub-back-t"></b></div>
+    <!-- Staff dashboard -->
+    <div id="section-sdash" style="display:none"><div id="sdash-body"></div></div>
     <!-- Dashboard -->
     <div id="section-accounts" style="display:none">
       <div class="hero">
@@ -1044,7 +1078,7 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
         <h3 style="margin:0">Sale</h3>
         <button id="ord-btn" class="btn btn-sm" style="width:auto;margin:0;background:#10b981;color:#fff;padding:9px 12px;display:none" onclick="openOrders()">🛍️ Orders</button>
         <button id="hold-btn" class="btn btn-sm" style="width:auto;margin:0;background:#b4dc2c;color:#06202e;padding:9px 12px;display:none" onclick="openHolds()">⏸ Hold</button>
-        <button class="btn btn-sm" style="width:auto;margin:0;background:#2b2b2f;color:#fff;padding:9px 14px" onclick="showTab('dashboard');setTimeout(()=>{const e=document.getElementById('hist-card');if(e)e.scrollIntoView({behavior:'smooth'})},350)">📋 Sales</button>
+        <button class="btn btn-sm" style="width:auto;margin:0;background:#2b2b2f;color:#fff;padding:9px 14px" onclick="histBtn()">📋 Sales</button>
       </div>
       <div class="search-row">
         <input type="text" id="pos-search" class="input-box" placeholder="🔍 Naam ya code" oninput="posLimit=150;filterPosItems()" onkeydown="posSearchKey(event)">
@@ -1391,6 +1425,12 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
     <div class="settings-menu-item" onclick="addBranch()"><span>➕ Nayi branch banayein</span><span>›</span></div>
     <div class="settings-menu-item" onclick="showAllBranches()"><span>📊 Sab branches ka aaj ka hisab</span><span>›</span></div>
     <p style="font-size:12px;color:var(--sub-text);margin-top:8px">Har branch ka stock, sale, udhaar aur staff alag hota hai. Subscription sab branches ke liye ek hi hai.</p></div>
+  <div class="settings-card owner-only" id="stf-card"><div class="settings-card-title">👷 Staff ki screen</div>
+    <div class="settings-card-sub">Worker ko simple screen milti hai: Dashboard (sirf us ki sale), Sale aur Parties. Tile par +/− aur sale ke baad Invoice share. Aap ki apni screen pehle jaisi rehti hai.</div>
+    <label style="display:flex;gap:10px;align-items:center;margin:8px 0;font-size:14px"><input type="checkbox" id="stf-on" onchange="stfSave()"> Staff ke liye simple screen chalu</label>
+    <select id="stf-h" class="input-box" onchange="stfSave()"><option value="own">Staff ki history: sirf us ki apni sales</option><option value="all">Staff ki history: dukaan ki saari sales</option><option value="off">Staff ki history: band</option></select>
+    <label style="display:flex;gap:10px;align-items:center;margin:8px 0;font-size:14px"><input type="checkbox" id="stf-pv" onchange="stfPrev()"> Meri screen par bhi dekhein (test ke liye)</label>
+    <button class="btn btn-sm" style="background:#2b2b2f;color:#fff" onclick="showTab('sdash')">👁 Staff dashboard dekhein</button></div>
   <div class="settings-card owner-only" id="pin-card"><div class="settings-card-title">🔒 Discount PIN</div>
     <div class="settings-card-sub">PIN lagayein to Worker/Manager bina PIN ke discount nahi de sakte. Sirf Owner bina PIN ke de sakta hai.</div>
     <input type="password" id="pin-in" class="input-box" inputmode="numeric" maxlength="6" placeholder="4 se 6 ginti ka PIN" autocomplete="new-password">
@@ -2777,9 +2817,9 @@ const FB_VER='10.14.1';
 
 /* ================= STATE ================= */
 const ROLE_TABS={
-  Owner:['dashboard','inventory','sell','purchase','udhaar','qist','expense','staff','hisab','report','sales','mail','tailor','gym','svc','accounts'],
-  Manager:['dashboard','inventory','sell','purchase','udhaar','qist','expense','report','sales','mail','tailor','gym','svc','accounts'],
-  Worker:['sell','udhaar','tailor','gym','svc','accounts']
+  Owner:['dashboard','inventory','sell','purchase','udhaar','qist','expense','staff','hisab','report','sales','mail','tailor','gym','svc','accounts','sdash'],
+  Manager:['dashboard','inventory','sell','purchase','udhaar','qist','expense','report','sales','mail','tailor','gym','svc','accounts','sdash'],
+  Worker:['sell','udhaar','tailor','gym','svc','accounts','sdash']
 };
 let fb=null,registering=false,unsubs=[],pendingWrites=false;
 const PHONE_DOMAIN='phone.multishop.app';
@@ -2812,7 +2852,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2027-01-01';
+const APP_VER='2027-01-02';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -2848,17 +2888,17 @@ window.addEventListener('unhandledrejection',e=>{const r=e.reason||{};logErr(r.m
 
 /* ================= ANIMATION HELPERS ================= */
 const reduceMotion=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const TAB_ORDER=['dashboard','sell','udhaar','inventory','accounts','purchase','qist','expense','tailor','gym','svc','staff','hisab','report','sales','mail'];
+const TAB_ORDER=['dashboard','sdash','sell','udhaar','inventory','accounts','purchase','qist','expense','tailor','gym','svc','staff','hisab','report','sales','mail'];
 const HUB=['sales','purchase','qist','expense','tailor','gym','svc','staff','hisab','report','mail'];
 const HUB_L={sales:['🧾','Sales'],purchase:['🛍️','Maal khareedein'],expense:['💸','Kharcha'],qist:['🗓️','Qist'],hisab:['💼','Hisab'],staff:['👥','Staff'],report:['📈','Report'],mail:['✉️','Mail'],tailor:['🧵','Darzi'],gym:['🏋️','Gym'],svc:['🔧','Jobs']};
 const HUB_C={sales:'rgba(198,242,74,.28)',purchase:'rgba(245,158,11,.22)',expense:'rgba(239,68,68,.2)',qist:'rgba(14,165,233,.2)',hisab:'rgba(168,85,247,.22)',staff:'rgba(59,130,246,.2)',report:'rgba(16,185,129,.22)',mail:'rgba(148,163,184,.25)',tailor:'rgba(236,72,153,.2)',gym:'rgba(20,184,166,.22)',svc:'rgba(96,165,250,.22)'};
-const navGroup=t=>['dashboard','sell','udhaar','inventory','accounts'].includes(t)?t:(t==='gym'&&isFee()?'fee':'accounts');
+const navGroup=t=>t==='sdash'?'dashboard':['dashboard','sell','udhaar','inventory','accounts'].includes(t)?t:(t==='gym'&&isFee()?'fee':'accounts');
 function hubItems(){const al=ROLE_TABS[currentUserRole]||ROLE_TABS.Worker;return HUB.filter(t=>al.includes(t)&&tabOk(t)&&!(isFee()&&t==='gym'))}
 /* Sirf fee wali dukaanein (Gym, School/Tuition): Sale, Stock, Udhaar, Purchase, Qist, Sales register nahi hote */
 const FEEBIZ=['gym','school'];
 const isFee=()=>FEEBIZ.includes(bizType);
 const FEE_OFF=['sell','udhaar','inventory','purchase','qist','sales'];
-const tabOk=t=>(isFee()&&FEE_OFF.includes(t))?false:t==='tailor'?(bizType==='tailor'||bizType==='boutique'):t==='gym'?(bizType==='gym'||bizType==='school'):t==='svc'?!!SVC[bizType]:true;
+const tabOk=t=>t==='sdash'?(staffUi()||can('Owner','Manager')):(isFee()&&FEE_OFF.includes(t))?false:t==='tailor'?(bizType==='tailor'||bizType==='boutique'):t==='gym'?(bizType==='gym'||bizType==='school'):t==='svc'?!!SVC[bizType]:true;
 const isSch=()=>bizType==='school';
 function bizVocab(){
   const c=SVC[bizType],sc=isSch();HUB_L.gym=sc?['🎓','Students']:['🏋️','Gym'];if(c)HUB_L.svc=[c.ic,c.tab];
@@ -5078,6 +5118,8 @@ function applyBizNav(){
   const fb2=document.getElementById('tab-fee');
   if(fb2){fb2.style.display=fee&&al.includes('gym')?'flex':'none';document.getElementById('tab-fee-i').textContent=isSch()?'🎓':'🏋️';document.getElementById('tab-fee-t').textContent=isSch()?'Students':'Members'}
   document.getElementById('tab-accounts').style.display=hubItems().length?'flex':'none';
+  if(staffUi()){const e=document.getElementById('tab-dashboard');if(e)e.style.display='flex'}
+  try{applyStaffUi()}catch(e){console.warn('stfui',e)}
   document.body.classList.toggle('feemode',fee);
   try{renderQuick()}catch(e){}
   try{renderFeeDash()}catch(e){console.warn('feeDash',e)}
@@ -5089,7 +5131,7 @@ function setupRoleUI(){
   document.querySelectorAll('.owner-only').forEach(el=>el.style.display=currentUserRole==='Owner'?'':'none');
   try{updateBell()}catch(e){}
   renderQuick();
-  showTab(allowed.includes('dashboard')?'dashboard':allowed.find(t=>tabOk(t)));
+  showTab(staffUi()?'sdash':allowed.includes('dashboard')?'dashboard':allowed.find(t=>tabOk(t)));
 }
 
 /* Logout se pehle poochna: Cancel dabate hi band, Logout dabate hi logout */
@@ -5131,7 +5173,7 @@ function attachListeners(){
   },err('profile')));
 
   unsubs.push(f.onSnapshot(dref('meta','store'),s=>{
-    if(s.exists()){storeName=s.data().storeName||storeName;const bt=s.data().bizType;bizType=BT[bt]?bt:'other';shopLogo=s.data().logo||'';discPinH=s.data().dpin||'';shopPhone=s.data().shopPhone||'';shopAddr=s.data().shopAddr||'';const d0=s.data();payInfo={label:d0.payLabel||'',num:d0.payNum||'',name:d0.payName||'',qr:d0.payQR||'',thanks:d0.thanks||''};growth={loyPct:num(d0.loyPct),loyVal:num(d0.loyVal)||1,credLimit:num(d0.credLimit),coupons:Array.isArray(d0.coupons)?d0.coupons:[]}}
+    if(s.exists()){storeName=s.data().storeName||storeName;const bt=s.data().bizType;bizType=BT[bt]?bt:'other';shopLogo=s.data().logo||'';discPinH=s.data().dpin||'';stfOn=s.data().stfui!==false;stfHist=s.data().stfh||'own';try{applyStaffUi()}catch(e){}shopPhone=s.data().shopPhone||'';shopAddr=s.data().shopAddr||'';const d0=s.data();payInfo={label:d0.payLabel||'',num:d0.payNum||'',name:d0.payName||'',qr:d0.payQR||'',thanks:d0.thanks||''};growth={loyPct:num(d0.loyPct),loyVal:num(d0.loyVal)||1,credLimit:num(d0.credLimit),coupons:Array.isArray(d0.coupons)?d0.coupons:[]}}
     const bs=document.getElementById('bt-select');if(bs)bs.value=bizType;renderQuick();saveBoot();
     {const al=ROLE_TABS[currentUserRole]||[];applyBizNav();if(TAB_ORDER.some(t=>{const e=document.getElementById('section-'+t);return !tabOk(t)&&e&&e.style.display==='block'}))showTab(al.find(t=>tabOk(t))||'dashboard');renderAccounts();movePill()}
     if(!editingProduct)renderExtra();
@@ -5277,6 +5319,7 @@ function restoreTab(){
 }
 function showTab(name){
   const allowed=ROLE_TABS[currentUserRole]||ROLE_TABS.Worker;
+  if(name==='dashboard'&&staffUi())name='sdash';
   if(!allowed.includes(name)||!tabOk(name))name=allowed.find(t=>tabOk(t))||allowed[0];
   try{sessionStorage.setItem('ms_tab',name)}catch(e){}
   const dir=(_prevTab&&TAB_ORDER.indexOf(name)<TAB_ORDER.indexOf(_prevTab))?'dirL':'dirR';
@@ -6714,15 +6757,15 @@ function renderPosProducts(filter=''){
     has=true;
     if(pshown>=posLimit){pmore++;continue}
     pshown++;
-    const out=stockOfIt(it)<=0,pk=packOf(it);
+    const out=stockOfIt(it)<=0,pk=packOf(it),inC=stfLook()&&!!cartItems[name];
     const bdg=out?'<span class="bdg out">OUT OF STOCK</span>':(isLow(it)?'<span class="bdg">'+esc(stockTxt(it))+' LEFT</span>':'');
     const price=pk>1?'Rs '+fmt(it.sellPrice)+'<small>/goli</small>':'Rs '+fmt(it.sellPrice);
-    html+=`<div class="sc${out?' off':''}${ic('pos:'+name)}" data-name="${esc(name)}" onclick="addToCart(this.dataset.name,this)">
+    html+=`<div class="sc${out?' off':''}${inC?' in':''}${ic('pos:'+name)}" data-name="${esc(name)}" onclick="addToCart(this.dataset.name,this)">
       <div class="tile" style="${imgOk(it.img)?'background:#fff url('+it.img+') center/cover':'background:linear-gradient(135deg,'+tileColor(name)+','+tileColor(name)+'aa)'}">${imgOk(it.img)?'':esc(name.charAt(0).toUpperCase())}${bdg}</div>
       <div class="nm">${esc(name)}</div>
       <div class="pr">${price}</div>
       ${out?'<small>Out of stock</small>':'<small>'+esc(stockTxt(it))+' left</small>'}
-      <button class="ad" type="button">${out?'Khatam':'Add'}</button>
+      ${inC?`<div class="stp" onclick="event.stopPropagation()"><button type="button" data-name="${esc(name)}" onclick="stepCart(this.dataset.name,-1)">−</button><span>${fmt(cartItems[name].qty)}</span><button type="button" data-name="${esc(name)}" onclick="stepCart(this.dataset.name,1)">+</button></div>`:`<button class="ad" type="button">${out?'Khatam':'Add'}</button>`}
       ${(pk>1&&!out)?`<button class="ad pk" type="button" data-name="${esc(name)}" onclick="event.stopPropagation();addPack(this.dataset.name,this)">+ Patta Rs ${fmt(it.sellPrice*pk)}</button>`:''}
     </div>`;
   }
@@ -6862,6 +6905,7 @@ function bumpCart(){
   b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');
 }
 function updateFloatingCart(){
+  try{if(stfLook())later('pos',filterPosItems)}catch(e){}
   try{updateHoldBtn()}catch(e){}
   let count=0,total=0;
   for(const n in cartItems){count+=cartItems[n].qty;total+=cartItems[n].price*cartItems[n].qty}
@@ -7216,7 +7260,7 @@ function fillReceipt(r){
   document.getElementById('rec-store-name').innerText=storeName;
   const lg=document.getElementById('rec-logo');if(shopLogo){lg.src=shopLogo;lg.style.display='block'}else lg.style.display='none';
   document.getElementById('rec-contact').innerText=[shopAddr,shopPhone?'Tel: '+shopPhone:''].filter(Boolean).join(' | ');
-  document.getElementById('rec-bill').innerText=r.billNo?'Bill '+fmtBill(r.billNo):'';
+  document.getElementById('rec-bill').innerText=r.billNo?(stfLook()?'INVOICE ':'Bill ')+fmtBill(r.billNo):'';{const b=document.getElementById('rc-img-btn');if(b)b.style.display=stfLook()?'':'none'}
   document.getElementById('rec-datetime').innerText=r.time;
   document.getElementById('rec-customer').innerText=[(r.customer||r.buyer)?('Customer: '+(r.customer||r.buyer)):'',r.otype?(r.otype+(r.tbl?' · Table '+r.tbl:'')):''].filter(Boolean).join(' | ');
   document.getElementById('rec-items-tbody').innerHTML=r.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>Rs ${fmt(i.price*i.qty)}</td></tr>`).join('');
@@ -7648,6 +7692,117 @@ function bdayWA(n){
   const c=customers[n];const ph=c&&normPhone(c.phone);if(!ph)return alert('Number sahi nahi.');
   const msg='Janamdin mubarak '+n+' 🎂🎉\n'+storeName+' ki taraf se dher saari duayen! Aaj hamari dukaan par aap ke liye khaas offer hai. Zaroor tashreef layein 🙏';
   window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(msg),'_blank');
+}
+/* ================= STAFF SCREEN ================= */
+let stfOn=true,stfHist='own';
+const stfPv=()=>{try{return localStorage.getItem('ms_stf_pv')==='1'}catch(e){return false}};
+const staffUi=()=>currentUserRole==='Worker'&&stfOn;
+const stfLook=()=>staffUi()||(stfPv()&&can('Owner','Manager'));
+function applyStaffUi(){
+  document.body.classList.toggle('stfl',!!stfLook());
+  const a=document.getElementById('stf-on'),h=document.getElementById('stf-h'),pv=document.getElementById('stf-pv');
+  if(a)a.checked=stfOn;if(h)h.value=stfHist;if(pv)pv.checked=stfPv();
+  try{renderSdash()}catch(e){}
+}
+function stfSave(){
+  if(!can('Owner'))return;
+  stfOn=document.getElementById('stf-on').checked;stfHist=document.getElementById('stf-h').value;
+  wr(fb.F.setDoc(dref('meta','store'),{stfui:stfOn,stfh:stfHist},{merge:true}));toast('Staff screen save ho gayi ✓');
+}
+function stfPrev(){try{localStorage.setItem('ms_stf_pv',document.getElementById('stf-pv').checked?'1':'0')}catch(e){}applyStaffUi();filterPosItems()}
+function histBtn(){
+  if(stfLook())return shOpen();
+  showTab('dashboard');setTimeout(()=>{const e=document.getElementById('hist-card');if(e)e.scrollIntoView({behavior:'smooth'})},350);
+}
+function stepCart(name,d){
+  if(d>0)return addToCart(name);
+  const o=cartItems[name];if(!o)return;
+  o.qty=qr3(o.qty-1);if(o.qty<=0)delete cartItems[name];
+  updateFloatingCart();
+}
+function renderSdash(){
+  const el=document.getElementById('sdash-body');if(!el)return;
+  const day=dayKey(),all=transactionHistory.filter(t=>t.type==='SELL'&&!t.returned&&t.day===day);
+  const mine=all.filter(t=>t.by===currentUid),sum=mine.reduce((a,t)=>a+num(t.price),0);
+  const agg={};all.forEach(t=>(t.items||[]).forEach(i=>{const a=agg[i.name]||(agg[i.name]={q:0,r:0});a.q+=num(i.qty);a.r+=num(i.price)*num(i.qty)}));
+  const top=Object.keys(agg).sort((a,b)=>agg[b].q-agg[a].q).slice(0,3);
+  const low=Object.keys(inventoryStock).filter(n=>{try{return isLow(inventoryStock[n])}catch(e){return false}}).slice(0,6);
+  const d=new Date();
+  el.innerHTML=`<div class="sd-hero"><div class="sd-t"><span>${esc(storeName)}</span><span>${d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span></div>
+    <div class="sd-t" style="margin-top:10px"><span>Aap ki aaj ki sale</span></div><div class="sd-big">Rs ${fmt(sum)}</div><div class="sd-s">${mine.length} bill · ${d.toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'})}</div></div>
+    <div class="sd-actions"><button onclick="showTab('sell')"><b>🛒</b>New sale</button><button onclick="showTab('udhaar')"><b>💵</b>Payment lein</button><button onclick="shOpen()"><b>📋</b>Sales history</button></div>
+    <div class="sd-card"><h4>⭐ Aaj ke best sellers</h4>${top.length?top.map((n,i)=>`<div class="sd-row"><span><b>${i+1}.</b> ${esc(n)}</span><b>${fmt(agg[n].q)} bike</b></div>`).join(''):'<div class="sd-row" style="color:var(--sub-text)">Abhi koi sale nahi hui.</div>'}</div>
+    <div class="sd-card"><h4>⚠️ Kam stock</h4>${low.length?low.map(n=>`<div class="sd-row"><span>${esc(n)}</span><b>${esc(stockTxt(inventoryStock[n]))}</b></div>`).join(''):'<div class="sd-row" style="color:var(--sub-text)">Sab theek hai ✓</div>'}</div>`;
+}
+/* ----- Sales history (staff) ----- */
+function shRange(p){
+  const n=new Date(),sd=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  if(p==='today')return [sd.getTime(),sd.getTime()+864e5,'Aaj, '+sd.toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'})];
+  if(p==='week'){const wd=(sd.getDay()+6)%7,st=new Date(sd.getTime()-wd*864e5);return [st.getTime(),sd.getTime()+864e5,'Is hafte']}
+  if(p==='month'){const st=new Date(n.getFullYear(),n.getMonth(),1);return [st.getTime(),sd.getTime()+864e5,st.toLocaleDateString([],{month:'long',year:'numeric'})]}
+  const st=new Date(n.getFullYear(),n.getMonth()-1,1),en=new Date(n.getFullYear(),n.getMonth(),1);return [st.getTime(),en.getTime(),st.toLocaleDateString([],{month:'long',year:'numeric'})];
+}
+function shOpen(){
+  if(currentUserRole==='Worker'&&stfHist==='off')return alert('Owner ne staff ke liye history band ki hui hai.');
+  document.getElementById('shist').style.display='flex';shRender();
+}
+function shClose(){document.getElementById('shist').style.display='none'}
+function shData(){
+  const p=document.getElementById('sh-p').value,r=shRange(p),own=currentUserRole==='Worker'&&stfHist!=='all';
+  const l=transactionHistory.filter(t=>t.type==='SELL'&&t.ts>=r[0]&&t.ts<r[1]&&(!own||t.by===currentUid));
+  return {r,l,ok:l.filter(t=>!t.returned),own};
+}
+let _shTxt='';
+function shRender(){
+  const d=shData(),v=document.getElementById('sh-v').value,body=document.getElementById('sh-body');
+  document.getElementById('sh-title').innerText=d.own?'Meri sales':'Sales history';
+  const sum=d.ok.reduce((a,t)=>a+num(t.price),0);
+  let h=`<div class="sh-sum"><span>${esc(d.r[2])}</span><span>${d.ok.length} bill · Rs ${fmt(sum)}</span></div>`;
+  _shTxt='*'+storeName+'* — '+d.r[2]+(d.own?' ('+(currentName||'staff')+')':'')+'\n'+d.ok.length+' bill · Rs '+fmt(sum)+'\n';
+  if(v==='top'){
+    const agg={};d.ok.forEach(t=>(t.items||[]).forEach(i=>{const a=agg[i.name]||(agg[i.name]={q:0,r:0});a.q+=num(i.qty);a.r+=num(i.price)*num(i.qty)}));
+    const ks=Object.keys(agg).sort((a,b)=>agg[b].q-agg[a].q);
+    h+=ks.map(n=>{const it=inventoryStock[n];_shTxt+=n+': '+fmt(agg[n].q)+' bike = Rs '+fmt(agg[n].r)+'\n';return `<div class="sd-card" style="margin-bottom:8px;padding:12px"><div style="display:flex;justify-content:space-between"><b>${esc(n)}</b><b>Rs ${fmt(agg[n].r)}</b></div><small style="color:var(--sub-text)">${fmt(agg[n].q)} bike${it?' · '+esc(stockTxt(it))+' stock':''}</small></div>`}).join('')||'<p style="text-align:center;color:var(--sub-text);padding:30px 0">Is muddat mein koi sale nahi.</p>';
+  }else{
+    h+=d.l.map(t=>{const tm=new Date(t.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),dt=new Date(t.ts).toLocaleDateString([],{day:'numeric',month:'short'});
+      if(!t.returned)_shTxt+=fmtBill(t.billNo||0)+' '+tm+' '+t.method+' Rs '+fmt(t.price)+'\n';
+      return `<div class="sd-card" style="margin-bottom:8px;padding:12px;cursor:pointer;${t.returned?'opacity:.55':''}" data-id="${esc(t.id)}" onclick="reprintBill(this.dataset.id)"><div style="display:flex;justify-content:space-between"><b>${t.billNo?fmtBill(t.billNo):'Bill'}${t.returned?' · WAPAS':''}</b><b>Rs ${fmt(t.price)}</b></div><small style="color:var(--sub-text)">${dt} ${tm} · ${esc(t.method||'')}${t.customer?' · '+esc(t.customer):''}</small><div style="font-size:13px;margin-top:4px">${esc(t.itemName||'')}</div></div>`}).join('')||'<p style="text-align:center;color:var(--sub-text);padding:30px 0">Is muddat mein koi sale nahi.</p>';
+  }
+  if(transactionHistory.length>=200)h+='<p style="font-size:12px;color:var(--sub-text);text-align:center">Aakhri 200 bills mein se dikhaya ja raha hai.</p>';
+  body.innerHTML=h;
+}
+function shShare(){
+  if(navigator.share){navigator.share({text:_shTxt}).catch(()=>{});return}
+  window.open('https://wa.me/?text='+encodeURIComponent(_shTxt),'_blank');
+}
+/* ----- Invoice ko photo bana kar share ----- */
+async function shareInvoiceImg(){
+  const d=lastReceiptData;if(!d)return toast('Pehle sale karein');
+  const items=d.items||[],W=720,pad=36,lh=42,H=560+items.length*lh;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#111';x.textBaseline='alphabetic';
+  let y=70;const ctr=(t,f,col)=>{x.font=f;x.fillStyle=col||'#111';x.textAlign='center';x.fillText(t,W/2,y)};
+  const L=(a,b,f,col)=>{x.font=f||'26px sans-serif';x.fillStyle=col||'#111';x.textAlign='left';x.fillText(a,pad,y);x.textAlign='right';x.fillText(b,W-pad,y)};
+  ctr(storeName,'bold 38px sans-serif');y+=40;
+  const ct=[shopAddr,shopPhone?'Tel: '+shopPhone:''].filter(Boolean).join(' | ');if(ct){ctr(ct.slice(0,60),'22px sans-serif','#555');y+=36}
+  ctr('INVOICE '+(d.billNo?fmtBill(d.billNo):''),'bold 30px sans-serif','#1d4ed8');y+=38;
+  ctr(d.time||'','22px sans-serif','#555');y+=34;
+  if(d.customer){ctr('Customer: '+d.customer,'24px sans-serif');y+=34}
+  y+=8;x.fillStyle='#e5e7eb';x.fillRect(pad,y,W-2*pad,3);y+=38;
+  L('Item','Amount','bold 24px sans-serif','#555');y+=lh;
+  items.forEach(i=>{L(String(i.name).slice(0,28)+' x'+i.qty,'Rs '+fmt(i.price*i.qty));y+=lh});
+  y-=10;x.fillStyle='#e5e7eb';x.fillRect(pad,y,W-2*pad,3);y+=40;
+  if(d.discount>0){L('Discount','- Rs '+d.discount,'26px sans-serif','#b91c1c');y+=lh}
+  L('TOTAL','Rs '+d.total,'bold 34px sans-serif');y+=lh+4;
+  L('Payment',String(d.method||''),'24px sans-serif','#555');y+=lh-4;
+  if(d.customer){L('Paid','Rs '+fmt(d.paid),'24px sans-serif','#15803d');y+=lh-6;if(d.credit>0){L('Udhaar baqi','Rs '+d.credit,'bold 26px sans-serif','#b45309');y+=lh}}
+  y+=14;ctr('Shukriya! Dobara tashreef layein.','24px sans-serif','#555');y+=34;ctr('Powered by MultiShop','18px sans-serif','#999');
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)return toast('Photo nahi ban saki');
+  const f=new File([blob],'invoice-'+(d.billNo||'')+'.png',{type:'image/png'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:'Invoice '+(d.billNo?fmtBill(d.billNo):'')+' — '+storeName});return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast('Invoice photo download ho gayi ✓');
 }
 function setCustPhone(name){
   const c=customers[name];if(!c)return;
