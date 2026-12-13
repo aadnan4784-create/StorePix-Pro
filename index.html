@@ -1501,7 +1501,8 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
     <div id="cat-out" style="margin-top:10px;font-size:13px;line-height:1.6"></div>
     <p style="font-size:12px;color:var(--sub-text);margin-top:6px">Catalog ek tasveer ki tarah hai: qeemat ya stock badlein to dobara "update" dabayein.</p></div>
   <div class="settings-card owner-only"><div class="settings-card-title">Dukaan ki qism</div>
-    <select id="bt-select" class="input-box" style="margin:10px 0" onchange="saveBizType(this.value)"></select>
+    <div id="bt-cur" style="margin:10px 0;padding:14px 16px;border:1px solid var(--border-color);border-radius:14px;font-weight:800;font-size:16px;display:flex;justify-content:space-between;align-items:center"><span id="bt-cur-l">…</span><button type="button" class="btn" style="width:auto;padding:8px 16px;margin:0" onclick="btPick()">Badlein</button></div>
+    <select id="bt-select" class="input-box" style="display:none" onchange="saveBizType(this.value)"></select>
     <p style="font-size:12px;color:var(--sub-text)">Is se product me aane wale extra fields badalte hain.</p></div>
   <div class="settings-card"><div class="settings-card-title">❓ Madad</div>
     <div class="settings-menu-item" onclick="openHelp()"><span>❓ Madad: app kaise chalayein</span><span>›</span></div>
@@ -2895,7 +2896,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2027-01-05';
+const APP_VER='2027-01-07';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -4348,7 +4349,7 @@ const BT={
  gym:{i:'🏋️',l:'Gym / Fitness Club',d:'Members, monthly fees, expiry, attendance aur WhatsApp reminder. Supplements ya drinks bhi bech sakte hain.',f:[['unit','Unit','sel',['piece','pack','kg','scoop','bottle']],['brand','Brand'],['expiry','Expiry date','date']]},
  pharmacy:{i:'💊',l:'Medical Store / Pharmacy',d:'Dawai ki dukaan: patta/dabba aur khuli goli dono bik sakti hain, stock aur munafa goliyon ke hisab se.',f:[['form','Type','sel',['Tablet','Capsule','Syrup','Injection','Cream / Ointment','Drops','Other']],['company','Company'],['salt','Salt / Formula'],['batch','Batch no.'],['expiry','Expiry date','date']]},
  restaurant:{i:'🍔',l:'Restaurant / Fast Food',d:'Menu (burger, pizza, karahi…), table number, kitchen order slip aur deal (jaise burger + drink). Menu item ka stock ek bara number (jaise 999) rakh sakte hain.',cats:['Burger','Pizza','Karahi / Handi','BBQ / Tikka','Rolls / Paratha','Fries / Sides','Drinks','Dessert','Chinese','Biryani / Rice','Deal'],f:[['unit','Unit','sel',['plate','piece','serving','glass','bottle','kg','half','full']],['size','Size / Portion (small, large…)'],['deal','Deal ke items (sirf Deal ke liye) jaise: Zinger Burger x1, Pepsi x1']]},
- mobshop:{i:'📲',l:'Mobile Shop / Repair',d:'Mobile bechna (IMEI, warranty) aur repair jobs: kaun sa mobile, kya kharabi, status aur customer ko WhatsApp.',cats:['Mobile Phone (New)','Mobile Phone (Used)','Tablet','Charger','Cable','Handsfree / Earbuds','Cover / Pouch','Glass / Protector','Power Bank','Battery','Spare part'],f:[['brand','Brand'],['model','Model'],['imei','IMEI number'],['storage','Storage / RAM (jaise 128GB/6GB)'],['color','Color'],['warranty','Warranty','sel',WARR]]},
+ mobshop:{i:'📲',l:'Mobile Shop / Repair',d:'Mobile bechna (IMEI, warranty) aur repair jobs: kaun sa mobile, kya kharabi, status aur customer ko WhatsApp.',cats:['Mobile Phone (New)','Mobile Phone (Used)','Tablet','Charger','Cable','Handsfree / Earbuds','Cover / Pouch','Glass / Protector','Power Bank','Battery','Spare part'],f:[['brand','Brand'],['model','Model'],['imei','IMEI number'],['storage','Storage / RAM (jaise 128GB/6GB)'],['color','Color'],['warranty','Warranty','sel',WARR],['from','Len-den: kis dukaan se liya? (khali = apna maal)']]},
  salon:{i:'💇',l:'Salon / Parlour',d:'Appointments, service list (haircut, facial…), kaun staff ne kitni service ki. Beauty products bhi bech sakte hain.',cats:['Hair product','Skin care','Makeup','Beard / Shaving','Accessories'],f:[['brand','Brand'],['expiry','Expiry date','date']]},
  workshop:{i:'🚗',l:'Auto Parts / Workshop',d:'Gaari ka number, service history, job card aur agli service ki yaad. Parts aur oil bhi bech sakte hain.',cats:['Engine oil','Filters','Brake parts','Battery','Tyre / Tube','Spark plug','Lights / Bulb','Clutch / Cable','Suspension','Body parts','Tools'],f:[['unit','Unit','sel',['piece','set','litre','pair','box']],['partno','Part number'],['brand','Brand'],['fits','Kis gaari ke liye (Civic, CD70…)']]},
  school:{i:'🎓',l:'School / Tuition / Academy',d:'Students, monthly fee, baqi fee ka WhatsApp reminder aur roz ki hazri (attendance). Books ya copies bhi bech sakte hain.',cats:['Books','Copies','Uniform','Stationery'],f:[['brand','Brand / Publisher'],['size','Class / Size']]},
@@ -9872,6 +9873,223 @@ function deleteStaff(uid,email){
   wr(fb.F.deleteDoc(fb.F.doc(fb.db,'users',uid)));
   audit('Staff ka access khatam',email);
 }
+</script>
+<script id="mob-js">
+/* ===== p83: MOBILE SHOP extras — Bhaao tao, Exchange, Len-den, Naya maal (IMEI), Claim, Hisaab ===== */
+var mobTrade=null,MOBW={'Koi nahi':0,'1 mahina':1,'3 mahine':3,'6 mahine':6,'1 saal':12};
+const isMob=()=>bizType==='mobshop';
+(function(){
+  const _ocm=openCartModal;
+  openCartModal=function(){
+    _ocm.apply(this,arguments);
+    if(!isMob())return;
+    try{
+      if(!Object.keys(cartItems).length)mobTrade=null;
+      document.querySelectorAll('#cart-items-container .cart-item-card').forEach(c=>{
+        const t=c.querySelector('.cart-trash-btn');if(!t||c.querySelector('.mob-rate'))return;
+        const sub=c.querySelector('.cart-item-price-sub');
+        const b=document.createElement('button');b.className='mob-rate';b.type='button';b.dataset.name=t.dataset.name;b.textContent='✏️ Bhaao tao';
+        b.style.cssText='margin-top:6px;padding:6px 12px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-color);color:var(--text-color);font-weight:700;font-size:12px';
+        b.onclick=()=>mobPrice(b.dataset.name);if(sub)sub.appendChild(b);
+      });
+      const cont=document.getElementById('cart-items-container');
+      let bx=document.getElementById('mob-ex-box');
+      if(!bx){bx=document.createElement('div');bx.id='mob-ex-box';cont.parentNode.insertBefore(bx,cont.nextSibling)}
+      bx.style.cssText='margin:10px 0;padding:12px;border:1px dashed var(--border-color);border-radius:14px;font-size:13px';
+      bx.innerHTML=mobTrade?`🔁 <b>Exchange:</b> ${esc(mobTrade.model)}${mobTrade.imei?' · '+esc(mobTrade.imei):''} — <b>− Rs ${fmt(mobTrade.val)}</b> <button type="button" onclick="mobTrade=null;openCartModal()" style="margin-left:6px;border:0;background:none;color:#ef4444;font-weight:800">✕ hatayein</button>`
+        :`<button type="button" onclick="mobTradeForm()" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--border-color);background:var(--bg-color);color:var(--text-color);font-weight:800">🔁 Exchange (purana phone lein)</button>`;
+    }catch(e){console.warn('mob cart',e)}
+  };
+  const _gd=getDiscount;
+  getDiscount=function(){const d=_gd.apply(this,arguments);return Math.min(d+((isMob()&&mobTrade)?mobTrade.val:0),currentSubtotal)};
+  const _ccs=completeCartSale;
+  completeCartSale=function(){
+    const tr=isMob()?mobTrade:null,had=Object.keys(cartItems).length,cp=JSON.parse(JSON.stringify(cartItems));
+    _ccs.apply(this,arguments);
+    if(!isMob()||!had||Object.keys(cartItems).length)return;
+    try{mobAfterSale(tr,cp)}catch(e){console.warn('mob after',e)}
+  };
+  const _rq=renderQuick;
+  renderQuick=function(){
+    _rq.apply(this,arguments);
+    if(!isMob())return;
+    const g=document.getElementById('quick-grid');if(!g)return;
+    const mk=(ic,t,fn,bg)=>`<button class="q-btn" onclick="${fn}"><span class="q-ic" style="background:${bg}">${ic}</span><span>${t}</span></button>`;
+    let h=mk('🛡️','Claim / IMEI check','mobClaim()','rgba(59,130,246,.2)');
+    if(can('Owner','Manager'))h+=mk('📦','Naya maal (carton)','mobCarton()','rgba(245,158,11,.22)')+mk('🤝','Len den','mobLenDen()','rgba(20,184,166,.22)');
+    if(can('Owner'))h+=mk('💼','Mahine ka hisaab','mobHisab()','rgba(168,85,247,.22)');
+    g.insertAdjacentHTML('beforeend',h);
+  };
+})();
+function mobPrice(name){
+  const o=cartItems[name];if(!o)return;
+  if(discPinH&&!can('Owner')&&!_pinOk)return alert('Bhaao badalne ke liye Owner ko Discount PIN dalna hoga (pehle discount mein PIN dalein).');
+  const a=prompt(name+'\nNaya bhaao (Rs, ek phone ka):',o.price);if(a===null)return;
+  const v=fmt(num(a));if(!(v>=0)||a.trim()==='')return alert('Sahi raqam likhein.');
+  if(v<o.cost){
+    if(!can('Owner','Manager'))return alert('⚠️ Ye bhaao cost (Rs '+fmt(o.cost)+') se kam hai. Sirf Owner/Manager ye laga sakta hai.');
+    if(!confirm('⚠️ Cost Rs '+fmt(o.cost)+' hai, aap Rs '+fmt(v)+' laga rahe hain.\nNuqsan Rs '+fmt((o.cost-v)*o.qty)+'. Phir bhi?'))return;
+  }
+  o.price=v;openCartModal();toast('Bhaao Rs '+fmt(v)+' ✓');
+}
+function mobTradeForm(){
+  openInfo('🔁 Exchange — purana phone',`<div style="text-align:left;font-size:14px">
+  <input id="mt-model" class="input-box" placeholder="Purane phone ka model (jaise Samsung A12)" style="margin-bottom:8px">
+  <input id="mt-imei" class="input-box" placeholder="IMEI (optional)" inputmode="numeric" style="margin-bottom:8px">
+  <input id="mt-val" class="input-box" type="number" inputmode="decimal" placeholder="Purane phone ki qeemat (Rs)" style="margin-bottom:8px">
+  <select id="mt-grade" class="input-box" style="margin-bottom:10px"><option>Grade A (bilkul theek)</option><option>Grade B (thora use)</option><option>Grade C (kharab / paint)</option></select>
+  <button class="btn" onclick="mobTradeSet()">Bill mein lagayein</button>
+  <p style="font-size:12px;color:var(--sub-text);margin-top:8px">Ye qeemat bill se kat jayegi, aur ye phone aap ke stock mein (Used) chala jayega.</p></div>`);
+}
+function mobTradeSet(){
+  const model=document.getElementById('mt-model').value.trim().slice(0,60),imei=document.getElementById('mt-imei').value.replace(/\s/g,'').slice(0,20),val=fmt(num(document.getElementById('mt-val').value)),gr=document.getElementById('mt-grade').value.slice(0,7);
+  if(!model)return alert('Phone ka model likhein.');
+  if(!(val>0))return alert('Qeemat likhein.');
+  if(val>currentSubtotal)return alert('Exchange ki qeemat bill se zyada hai (Rs '+fmt(currentSubtotal)+').');
+  mobTrade={model,imei,val,grade:gr};closeInfo();openCartModal();recalcCart();
+}
+function mobUniqName(base){let n=base,i=2;while(inventoryStock[n])n=base+' #'+(i++);return n}
+function mobDue(days){const d=new Date();d.setDate(d.getDate()+days);return dayKey(d)}
+function mobAfterSale(tr,cp){
+  const tx=transactionHistory[0];const b=newBatch();let any=false;
+  if(tr){
+    const name=mobUniqName(tr.model+' (Exchange)'+(tr.imei?' · '+tr.imei:''));
+    const id=newId('products');const code=tr.imei&&/^[A-Z0-9]{6,20}$/i.test(tr.imei)&&!findByCode(tr.imei.toUpperCase())?tr.imei.toUpperCase():'';
+    b.set(dref('products',id),{name,code,costPrice:tr.val,sellPrice:fmt(tr.val*1.1),wholesalePrice:0,qty:1,low:0,pack:1,category:'Mobile Phone (Used)',attrs:Object.assign({model:tr.model,from:'Exchange',cond:tr.grade},tr.imei?{imei:tr.imei}:{})});
+    if(tx&&tx.id)b.set(dref('transactions',tx.id),{trade:{name,imei:tr.imei||'',val:tr.val,grade:tr.grade}},{merge:true});
+    mobTrade=null;any=true;
+    try{document.getElementById('rec-totals').insertAdjacentHTML('beforeend','<div class="rec-line"><span>🔁 Exchange ('+esc(tr.model)+')</span><span>− Rs '+fmt(tr.val)+'</span></div>')}catch(e){}
+    toast('Exchange wala phone stock mein add ho gaya ✓');
+  }
+  const owe={};
+  for(const n in cp){const p=inventoryStock[n];if(!p)continue;const f=String((p.attrs||{}).from||'').trim();if(!f||f==='Exchange')continue;owe[f]=(owe[f]||[]);owe[f].push({n,amt:fmt(num(p.costPrice)*cp[n].qty)})}
+  for(const sh in owe){
+    const amt=fmt(owe[sh].reduce((a,x)=>a+x.amt,0));if(!(amt>0))continue;
+    b.set(dref('payables',newId('payables')),{supplier:sh.slice(0,40),amount:amt,paid:0,due:mobDue(3),note:('Len-den: '+owe[sh].map(x=>x.n).join(', ')).slice(0,80),day:dayKey(),ts:Date.now(),pays:[],by:currentUid});
+    any=true;toast('🤝 '+sh+' ko Rs '+fmt(amt)+' dene hain (Hisaab mein likh diya)');
+  }
+  if(any)commit(b);
+}
+/* ---- Naya maal (carton): bohat saare IMEI ek saath ---- */
+function mobCarton(){
+  if(!can('Owner','Manager'))return;
+  const cats=(BT.mobshop.cats||[]).filter(c=>/Mobile|Tablet/.test(c));
+  openInfo('📦 Naya maal — carton / bohat saare phone',`<div style="text-align:left;font-size:14px">
+  <input id="mc-model" class="input-box" placeholder="Model (jaise Galaxy A15)" style="margin-bottom:8px">
+  <input id="mc-brand" class="input-box" placeholder="Brand (Samsung)" style="margin-bottom:8px">
+  <div style="display:flex;gap:8px;margin-bottom:8px"><input id="mc-st" class="input-box" placeholder="4/128GB"><input id="mc-col" class="input-box" placeholder="Color"></div>
+  <select id="mc-cat" class="input-box" style="margin-bottom:8px">${cats.map(c=>'<option>'+esc(c)+'</option>').join('')}</select>
+  <select id="mc-w" class="input-box" style="margin-bottom:8px">${WARR.map(w=>'<option>'+w+'</option>').join('')}</select>
+  <div style="display:flex;gap:8px;margin-bottom:8px"><input id="mc-cost" class="input-box" type="number" inputmode="decimal" placeholder="Khareed (Rs)"><input id="mc-price" class="input-box" type="number" inputmode="decimal" placeholder="Bechne ki qeemat"></div>
+  <input id="mc-from" class="input-box" placeholder="Len-den: kis dukaan se liya? (khali = apna maal)" style="margin-bottom:8px">
+  <textarea id="mc-imei" class="input-box" rows="5" placeholder="Saare IMEI yahan likhein ya paste karein (har line mein ek, ya comma laga kar)" style="margin-bottom:8px"></textarea>
+  <label style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="mc-pr" checked> Add hote hi sab ke tag (barcode) print karein</label>
+  <button class="btn" onclick="mobCartonSave()">Stock mein daalein</button>
+  <p style="font-size:12px;color:var(--sub-text);margin-top:8px">Har phone alag item banega (Model · IMEI), IMEI hi us ka barcode hoga — scan karte hi bill mein aa jayega.</p></div>`);
+}
+function mobCartonSave(){
+  const g=i=>document.getElementById(i).value.trim();
+  const model=g('mc-model').slice(0,60),cost=num(g('mc-cost')),price=num(g('mc-price'));
+  const list=[...new Set(g('mc-imei').split(/[\s,;]+/).map(x=>x.trim().toUpperCase()).filter(Boolean))];
+  if(!model)return alert('Model likhein.');
+  if(!(cost>0)||!(price>0))return alert('Khareed aur bechne ki qeemat likhein.');
+  if(!list.length)return alert('Kam az kam ek IMEI likhein.');
+  if(list.length>200)return alert('Ek baar mein 200 tak IMEI.');
+  const bad=list.filter(x=>!/^[A-Z0-9]{6,20}$/.test(x));if(bad.length)return alert('Ye IMEI theek nahi (6-20 harf/ginti):\n'+bad.slice(0,5).join('\n'));
+  const dup=list.filter(x=>findByCode(x)||Object.values(inventoryStock).some(p=>String((p.attrs||{}).imei||'').toUpperCase()===x));
+  if(dup.length)return alert('Ye IMEI pehle se stock mein hain:\n'+dup.slice(0,5).join('\n')+(dup.length>5?'\n...'+dup.length+' total':''));
+  if(!checkProdLimit(list.length))return;
+  const brand=g('mc-brand').slice(0,30),st=g('mc-st').slice(0,20),col=g('mc-col').slice(0,20),w=g('mc-w'),from=g('mc-from').slice(0,40),cat=g('mc-cat');
+  const b=newBatch(),labs=[];
+  list.forEach(im=>{
+    const name=mobUniqName(model+' · '+im);
+    const attrs={model};if(brand)attrs.brand=brand;attrs.imei=im;if(st)attrs.storage=st;if(col)attrs.color=col;if(w&&w!=='Koi nahi')attrs.warranty=w;if(from)attrs.from=from;
+    b.set(dref('products',newId('products')),{name,code:im,costPrice:fmt(cost),sellPrice:fmt(price),wholesalePrice:0,qty:1,low:0,pack:1,category:cat,attrs});
+    labs.push({name:model+' '+im.slice(-6),code:im,price:fmt(price),n:1});
+  });
+  commit(b);audit('Naya maal (carton)',model+' x'+list.length+' IMEI');
+  closeInfo();toast('✓ '+list.length+' phone stock mein add hue');
+  if(document.getElementById('mc-pr')&&document.getElementById('mc-pr').checked)setTimeout(()=>{try{printLabelSheet(labs)}catch(e){}},400);
+}
+/* ---- Claim: IMEI se sale + warranty ---- */
+function mobClaim(){
+  openInfo('🛡️ Claim / Warranty check',`<div style="text-align:left;font-size:14px"><input id="cl-imei" class="input-box" placeholder="IMEI likhein ya scan karein" style="margin-bottom:8px" onkeydown="if(event.key==='Enter')mobClaimGo()"><button class="btn" onclick="mobClaimGo()">Check karein</button><div id="cl-out" style="margin-top:12px"></div></div>`);
+  setTimeout(()=>{const e=document.getElementById('cl-imei');if(e)e.focus()},200);
+}
+function mobClaimGo(){
+  const q=document.getElementById('cl-imei').value.trim().toUpperCase(),out=document.getElementById('cl-out');
+  if(q.length<4){out.innerHTML='<p style="color:#ef4444">Kam az kam 4 ginti likhein.</p>';return}
+  const p=Object.values(inventoryStock).find(x=>String((x.attrs||{}).imei||'').toUpperCase()===q||String(x.code||'').toUpperCase()===q)||Object.values(inventoryStock).find(x=>String((x.attrs||{}).imei||'').toUpperCase().endsWith(q));
+  const jobs=(typeof svcJobs==='function'?svcJobs():[]).filter(j=>q.length>=4&&String((j.f||{}).imei||'').toUpperCase().endsWith(q));
+  let h='';
+  if(!p){h='<p>❌ Ye IMEI stock mein nahi mila.</p>'}
+  else{
+    const a=p.attrs||{},im=String(a.imei||q);
+    const tx=transactionHistory.find(t=>t.type==='SELL'&&!t.returned&&(t.items||[]).some(i=>i.pid===p.id));
+    h=`<div style="line-height:1.7"><b>📱 ${esc(a.model||p.name)}</b><br>IMEI: ${esc(im)}${a.storage?'<br>'+esc(a.storage):''}${a.color?' · '+esc(a.color):''}<br>Warranty: <b>${esc(a.warranty||'Koi nahi')}</b>`;
+    if(num(p.qty)>0&&!tx)h+='<br><br>🟢 <b>Ye phone abhi dukaan mein stock mein hai</b> (bika nahi).';
+    else if(!tx)h+='<br><br>⚠️ Sale record nahi mila (shayad 200 se purana bill hai).';
+    else{
+      const sold=new Date(tx.ts||Date.now()),m=MOBW[a.warranty]||0,till=new Date(sold);till.setMonth(till.getMonth()+m);
+      const it=(tx.items||[]).find(i=>i.pid===p.id)||{};
+      const ok=m>0&&till>=new Date();
+      h+=`<br><br>🧾 Bill #${esc(tx.billNo)} · ${esc(tx.day||'')}<br>Customer: ${esc(tx.customer||tx.buyer||'—')}<br>Qeemat: Rs ${fmt(it.price||0)}<br>Warranty khatam: <b>${m?dayKey(till):'—'}</b><br><span style="display:inline-block;margin-top:8px;padding:6px 12px;border-radius:10px;font-weight:800;background:${ok?'#10b981':'#ef4444'};color:#fff">${m?(ok?'✅ Warranty chal rahi hai':'❌ Warranty khatam'):'❌ Is par warranty nahi thi'}</span>`;
+    }
+    h+='</div>';
+  }
+  if(jobs.length)h+=`<hr style="margin:12px 0;border:0;border-top:1px solid var(--border-color)"><b>🔧 Pehle ki repair (${jobs.length})</b><br>`+jobs.slice(0,5).map(j=>'• '+esc((j.f||{}).issue||'')+' ('+esc(j.status||'')+')').join('<br>');
+  h+=`<div style="margin-top:12px"><button class="btn" onclick="closeInfo();showTab('svc')">🔧 Repair job kholein</button></div>`;
+  out.innerHTML=h;
+}
+/* ---- Len den ---- */
+function mobLenDen(){
+  const stock={};Object.values(inventoryStock).forEach(p=>{const f=String((p.attrs||{}).from||'').trim();if(f&&f!=='Exchange'&&num(p.qty)>0){(stock[f]=stock[f]||{n:0,v:0});stock[f].n+=num(p.qty);stock[f].v+=num(p.qty)*num(p.costPrice)}});
+  const pay={};(typeof supList!=='undefined'?supList:[]).filter(x=>/^Len-den/.test(x.note||'')&&payRem(x)>0).forEach(x=>{pay[x.supplier]=(pay[x.supplier]||0)+payRem(x)});
+  const shops=[...new Set([...Object.keys(stock),...Object.keys(pay)])];
+  openInfo('🤝 Len den (dusri dukaanon ka maal)',`<div style="text-align:left;font-size:14px">${shops.length?shops.map(s=>`<div class="list-item"><div><b>${esc(s)}</b><br><small>Mere paas unka maal: ${stock[s]?stock[s].n+' phone (Rs '+fmt(stock[s].v)+')':'—'}</small></div><div style="text-align:right"><small>Mujhe dene hain</small><br><b style="color:#ef4444">Rs ${fmt(pay[s]||0)}</b></div></div>`).join(''):'<p>Abhi koi len-den nahi. Product add karte waqt "Len-den: kis dukaan se liya" mein dukaan ka naam likhein — jab wo bikega to us dukaan ka paisa khud likh diya jayega.</p>'}<p style="font-size:12px;color:var(--sub-text);margin-top:10px">Paisa dene ke liye Accounts / Supplier wale hisaab mein "Ada karein" dabayein.</p></div>`);
+}
+/* ---- Mahine ka hisaab + partners ---- */
+var mobPartners=null;
+async function mobHisab(m){
+  if(!can('Owner'))return;
+  if(mobPartners===null){try{const s=await fb.F.getDoc(dref('meta','store'));mobPartners=(s.exists()&&Array.isArray(s.data().partners))?s.data().partners:[]}catch(e){mobPartners=[]}}
+  const now=new Date(),ym=m||dayKey(now).slice(0,7);
+  const pm=new Date(now.getFullYear(),now.getMonth()-1,1),pym=dayKey(pm).slice(0,7);
+  let sales=0,prof=0,exp=0,cnt=0;
+  Object.keys(daysData).filter(k=>k.startsWith(ym)).forEach(k=>{const d=daysData[k];sales+=num(d.sales);prof+=num(d.profit);exp+=num(d.expenses);cnt+=num(d.count)});
+  const net=fmt(prof-exp);
+  openInfo('💼 Mahine ka hisaab · '+ym,`<div style="text-align:left;font-size:14px">
+  <div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn" style="padding:8px" onclick="mobHisab('${dayKey(now).slice(0,7)}')">Is mahine</button><button class="btn" style="padding:8px" onclick="mobHisab('${pym}')">Pichla mahina</button></div>
+  <div class="list-item"><span>Total sale (${cnt} bill)</span><b>Rs ${fmt(sales)}</b></div>
+  <div class="list-item"><span>Gross munafa</span><b>Rs ${fmt(prof)}</b></div>
+  <div class="list-item"><span>− Kharche (kiraya, bijli, tankhwah…)</span><b>Rs ${fmt(exp)}</b></div>
+  <div class="list-item" style="border-width:2px"><span><b>Asli munafa (net)</b></span><b style="color:${net>=0?'#10b981':'#ef4444'}">Rs ${fmt(net)}</b></div>
+  <h4 style="margin:14px 0 6px">🤝 Partners ka hissa</h4>
+  <textarea id="mp-t" class="input-box" rows="3" placeholder="Har line: naam=percent  (jaise Ali=50)">${esc((mobPartners||[]).map(x=>x.n+'='+x.p).join('\n'))}</textarea>
+  <button class="btn" style="margin-top:8px" onclick="mobPartSave('${ym}')">Hissa hisab karein / save</button>
+  <div id="mp-out" style="margin-top:8px">${mobPartRows(net)}</div>
+  <p style="font-size:12px;color:var(--sub-text);margin-top:8px">Sirf Owner ko ye hisaab dikhta hai. Percent ka jama 100 hona chahiye.</p></div>`);
+}
+function mobPartRows(net){return (mobPartners||[]).map(x=>`<div class="list-item"><span>${esc(x.n)} (${x.p}%)</span><b>Rs ${fmt(net*x.p/100)}</b></div>`).join('')}
+function mobPartSave(ym){
+  const arr=[];let tot=0;
+  for(const ln of document.getElementById('mp-t').value.split('\n')){const m=ln.split('=');if(m.length<2)continue;const n=m[0].trim().slice(0,30),p=num(m[1]);if(n&&p>0){arr.push({n,p});tot+=p}}
+  if(arr.length&&Math.round(tot)!==100)return alert('Percent ka jama 100 hona chahiye (abhi '+tot+').');
+  mobPartners=arr;wr(fb.F.setDoc(dref('meta','store'),{partners:arr},{merge:true}));toast('Save ✓');mobHisab(ym);
+}
+
+
+function btSync(){try{renderBT();const t=BT[bizType]||BT.other,l=document.getElementById('bt-cur-l');if(l)l.textContent=t.i+' '+t.l;const bs=document.getElementById('bt-select');if(bs)bs.value=bizType}catch(e){}}
+function btPick(){
+  if(!can('Owner'))return alert('Sirf Owner dukaan ki qism badal sakta hai.');
+  openInfo('Dukaan ki qism chunein','<div style="display:grid;gap:8px">'+Object.keys(BT).map(k=>`<button type="button" class="settings-menu-item" style="margin:0;${k===bizType?'border-color:var(--text-color);border-width:2px;':''}" onclick="btSet('${k}')"><span>${BT[k].i} ${esc(BT[k].l)}</span><span>${k===bizType?'✓':'›'}</span></button>`).join('')+'</div><p style="font-size:12px;color:var(--sub-text);margin-top:10px">Is se product ke extra fields aur menu badlenge. Aap ka purana data nahi hatega.</p>');
+}
+function btSet(k){
+  if(!BT[k]||!can('Owner'))return;
+  if(k!==bizType&&!confirm('Dukaan ki qism "'+BT[k].l+'" karni hai?'))return;
+  closeInfo();saveBizType(k);bizType=k;btSync();try{renderQuick();applyBizNav();renderExtra()}catch(e){}
+}
+(function(){const o=openSettingsScreen;openSettingsScreen=function(){const r=o.apply(this,arguments);btSync();return r};setInterval(btSync,2500)})();
 </script>
 </body>
 </html>
