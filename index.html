@@ -1500,6 +1500,9 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
     <button class="btn btn-sm" onclick="publishCatalog()">📤 Catalog publish / update karein</button>
     <div id="cat-out" style="margin-top:10px;font-size:13px;line-height:1.6"></div>
     <p style="font-size:12px;color:var(--sub-text);margin-top:6px">Catalog ek tasveer ki tarah hai: qeemat ya stock badlein to dobara "update" dabayein.</p></div>
+  <div class="settings-card"><div class="settings-card-title">📱 Is phone par</div><p style="font-size:12px;color:var(--sub-text);margin:2px 0 10px">Sync aur phone ki detail</p>
+    <div class="settings-menu-item" onclick="syncNow()"><span><b>🔄 Sync</b><br><small id="sy-sub" style="color:var(--sub-text)">…</small></span><span>›</span></div>
+    <div class="settings-menu-item" onclick="openDiag()"><span><b>🩺 Diagnostics</b><br><small id="dg-sub" style="color:var(--sub-text)">Is phone ki poori detail</small></span><span>›</span></div></div>
   <div class="settings-card owner-only"><div class="settings-card-title">Dukaan ki qism</div>
     <div id="bt-cur" style="margin:10px 0;padding:14px 16px;border:1px solid var(--border-color);border-radius:14px;font-weight:800;font-size:16px;display:flex;justify-content:space-between;align-items:center"><span id="bt-cur-l">…</span><button type="button" class="btn" style="width:auto;padding:8px 16px;margin:0" onclick="btPick()">Badlein</button></div>
     <select id="bt-select" class="input-box" style="display:none" onchange="saveBizType(this.value)"></select>
@@ -2896,7 +2899,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2027-01-07';
+const APP_VER='2027-01-08';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -10090,6 +10093,76 @@ function btSet(k){
   closeInfo();saveBizType(k);bizType=k;btSync();try{renderQuick();applyBizNav();renderExtra()}catch(e){}
 }
 (function(){const o=openSettingsScreen;openSettingsScreen=function(){const r=o.apply(this,arguments);btSync();return r};setInterval(btSync,2500)})();
+/* ===== p84: Settings — Sync + Diagnostics (Owner aur Staff dono) ===== */
+var _devModel='',_devPv='',_devArch='';
+try{if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues)navigator.userAgentData.getHighEntropyValues(['model','platformVersion','architecture']).then(h=>{_devModel=String(h.model||'').slice(0,40);_devPv=String(h.platformVersion||'');_devArch=String(h.architecture||'')}).catch(()=>{})}catch(e){}
+(function(){
+  const _dn=devName;
+  devName=function(){const r=_dn.apply(this,arguments);return(_devModel&&r.indexOf(_devModel)<0)?(_devModel+' · '+r.split(' · ').slice(1).join(' · ')).slice(0,80):r};
+})();
+/* local crash log (sirf is phone par) */
+function crashLoad(){try{return JSON.parse(localStorage.getItem('ms_crash')||'[]')}catch(e){return[]}}
+function crashAdd(msg,stack){try{msg=scrubPII(String(msg||'')).slice(0,200);if(!msg||/ResizeObserver|Script error/i.test(msg))return;const a=crashLoad();a.unshift({t:Date.now(),m:msg,s:scrubPII(String(stack||'')).slice(0,300),v:APP_VER});localStorage.setItem('ms_crash',JSON.stringify(a.slice(0,15)))}catch(e){}}
+window.addEventListener('error',e=>crashAdd(e.message,e.error&&e.error.stack));
+window.addEventListener('unhandledrejection',e=>{const r=e.reason||{};crashAdd(r.message||r,r.stack)});
+function syncSub(){
+  const el=document.getElementById('sy-sub');if(!el)return;
+  el.textContent=!navigator.onLine?'Internet nahi — wapas aane par sync hoga':(pendingWrites?'Data server par ja raha hai…':'Sab kuch sync ho chuka hai');
+  const d=document.getElementById('dg-sub');if(d){const n=crashLoad().length;d.textContent=n?n+' masle record hue':'Is phone ki poori detail'}
+}
+async function syncNow(){
+  const body=t=>openInfo('🔄 Sync',t);
+  if(!navigator.onLine)return body('<p>🟠 Abhi internet nahi hai.</p><p style="color:var(--sub-text);font-size:13px">Aap kaam jari rakhein, sab kuch is phone mein save ho raha hai. Net aate hi khud Firebase par sync ho jayega.</p>');
+  body('<p>🔄 Server se check ho raha hai…</p>');
+  try{
+    const f=fb.F,ref=f.doc(fb.db,'users',currentUid,'devices',devId());
+    await Promise.race([f.setDoc(ref,{name:devName(),lastSeen:Date.now(),role:currentUserRole||''},{merge:true}),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),12000))]);
+    _lastSync=Date.now();try{updateNetBadge();syncSub()}catch(e){}
+    body(`<div style="line-height:1.8"><p style="font-size:17px"><b>✅ Sab data Firebase server par save hai</b></p>
+    <p style="color:var(--sub-text);font-size:13px">Naam, products, bills aur customers — jo bhi is phone se likha gaya, server tak pohanch chuka hai. Data lost nahi hoga.</p>
+    <div class="list-item"><span>Products</span><b>${Object.keys(inventoryStock).length}</b></div>
+    <div class="list-item"><span>Aakhri bills (yahan)</span><b>${transactionHistory.length}</b></div>
+    <div class="list-item"><span>Aakhri sync</span><b>${new Date(_lastSync).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</b></div></div>`);
+  }catch(e){
+    body('<p>⚠️ Server tak abhi nahi pohanch paye.</p><p style="color:var(--sub-text);font-size:13px">Internet kamzor ho sakta hai. Data is phone mein mehfooz hai aur net theek hote hi khud sync ho jayega. Thori der baad dobara "Sync" dabayein.</p><button class="btn" onclick="syncNow()">Dobara koshish</button>');
+  }
+}
+async function diagInfo(){
+  const nav=navigator,u=nav.userAgent||'';let os='—',m;
+  if(m=u.match(/Android\s([\d.]+)/))os='Android '+m[1];else if(m=u.match(/iPhone OS ([\d_]+)/))os='iOS '+m[1].replace(/_/g,'.');else if(/Windows/.test(u))os='Windows';else if(/Macintosh/.test(u))os='macOS';else if(/Linux/.test(u))os='Linux';
+  if(/Android/.test(u)&&_devPv)os='Android '+_devPv.split('.')[0];
+  const dn=devName().split(' · ');
+  let bat='—';try{if(nav.getBattery){const b=await nav.getBattery();bat=Math.round(b.level*100)+'%'+(b.charging?' ⚡':'')}}catch(e){}
+  let sto='—';try{if(nav.storage&&nav.storage.estimate){const e=await nav.storage.estimate();sto=Math.round((e.usage||0)/1048576)+' MB / '+Math.round((e.quota||0)/1073741824*10)/10+' GB'}}catch(e){}
+  const c=nav.connection||{},scr=screen.width+'×'+screen.height+' @'+(window.devicePixelRatio||1)+'x';
+  const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||nav.standalone;
+  return[
+   ['📱 Mobile / Model',dn[0]||'—'],['⚙️ System',os+(_devArch?' · '+_devArch:'')],['🌐 Chalane ka tareeqa',(dn[1]||'Browser')+(standalone?' (installed app)':'')],
+   ['📏 Screen',scr],['🧠 RAM',nav.deviceMemory?nav.deviceMemory+' GB (kam az kam)':'—'],['🔧 CPU cores',nav.hardwareConcurrency||'—'],
+   ['🔋 Battery',bat],['💾 App ka storage',sto],['📶 Internet',(nav.onLine?'Online':'Offline')+(c.effectiveType?' · '+c.effectiveType:'')+(c.downlink?' · '+c.downlink+' Mbps':'')],
+   ['🗣️ Zabaan / Waqt',(nav.language||'—')+' · '+((Intl.DateTimeFormat().resolvedOptions()||{}).timeZone||'—')],
+   ['🧾 App version',APP_VER],['🏪 Dukaan',storeName+' · '+((BT[bizType]||{}).l||'')],['👤 Role',currentUserRole||'—'],['🔑 Device ID',devId().slice(0,8)+'…']
+  ];
+}
+async function openDiag(){
+  openInfo('🩺 Diagnostics','<p>Phone scan ho raha hai…</p>');
+  const rows=await diagInfo(),cr=crashLoad();
+  window._diagTxt='MultiShop Diagnostics\n'+rows.map(r=>r[0]+': '+r[1]).join('\n')+(cr.length?'\n\nMasle:\n'+cr.map(x=>new Date(x.t).toLocaleString('en-GB')+' v'+x.v+' '+x.m).join('\n'):'');
+  document.getElementById('info-body').innerHTML=`<div style="font-size:13px;color:var(--sub-text);margin-bottom:10px">Ye sab phone se khud scan hua hai. Ye sirf is phone par hai — jab tak aap "Bhejein" na dabayen kahin nahi jata.</div>
+  <div style="border:1px solid var(--border-color);border-radius:16px;padding:6px 14px">${rows.map(r=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--border-color);font-size:14px"><span style="color:var(--sub-text)">${r[0]}</span><b style="text-align:right;word-break:break-word">${esc(String(r[1]))}</b></div>`).join('')}</div>
+  <h4 style="margin:16px 0 6px">${cr.length?'⚠️ Masle jo record hue ('+cr.length+')':'✅ Koi masla record nahi hua'}</h4>
+  ${cr.map(x=>`<div class="list-item" style="display:block"><small>${new Date(x.t).toLocaleString('en-GB')} · v${esc(x.v)}</small><br>${esc(x.m)}</div>`).join('')||'<p style="font-size:13px;color:var(--sub-text)">Agar koi screen kabhi kaam karna band kare to wajah yahan likh li jati hai.</p>'}
+  <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn" onclick="diagSend()">📤 Bhejein</button>${cr.length?'<button class="btn" style="background:transparent!important;color:var(--text-color)!important;border:1px solid var(--border-color)!important" onclick="try{localStorage.removeItem(\'ms_crash\')}catch(e){};openDiag();syncSub()">Saaf karein</button>':''}</div>`;
+}
+function diagSend(){
+  const t=window._diagTxt||'';
+  if(navigator.share){navigator.share({title:'MultiShop Diagnostics',text:t}).catch(()=>{})}
+  else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+}
+(function(){
+  const o=openSettingsScreen;openSettingsScreen=function(){const r=o.apply(this,arguments);syncSub();return r};
+  setInterval(syncSub,2500);
+})();
 </script>
 </body>
 </html>
