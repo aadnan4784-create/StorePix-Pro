@@ -632,9 +632,20 @@ body.light-theme .btn *,body.light-theme .pos-add-btn *{color:inherit}
 .container::before{display:none!important}
 .dots{display:none!important}
 /* settings rows like video */
-.settings-card{padding:6px 0!important;overflow:hidden}
-.settings-card .settings-card-title,.settings-card .settings-card-sub{padding:0 16px}
-.settings-card .settings-card-title{padding-top:14px}
+.settings-card{padding:18px 16px!important;margin-bottom:18px!important}
+.settings-card>*+*{margin-top:12px}
+.settings-card>.settings-card-title{margin-top:0}
+.settings-card>.settings-card-title+.settings-card-sub{margin-top:4px}
+.settings-menu-item{margin:0 0 12px!important;padding:15px 16px!important;border-radius:14px!important}
+.settings-card>.settings-menu-item+.settings-menu-item{margin-top:0!important}
+.settings-card input[type=checkbox]{margin-right:10px}
+.settings-card label{display:flex;align-items:center;gap:8px;line-height:1.45}
+.settings-card button,.settings-card .btn{margin-top:4px}
+.settings-card select,.settings-card .input-box,.settings-card .light-input,.settings-card input:not([type=checkbox]){margin-top:6px;margin-bottom:6px}
+.settings-card p,.settings-card small{line-height:1.5}
+.list-item{padding:16px!important;margin-top:12px!important}
+.card{padding:20px!important}
+.content{padding-left:16px;padding-right:16px}
 .theme-option-card{background:var(--card-bg)!important;border:1px solid var(--border-color)!important;border-radius:16px!important;color:var(--text-color)}
 .theme-option-card.active{border-color:var(--text-color)!important}
 .radio-circle{border-color:var(--text-color)!important;color:var(--text-color)!important}
@@ -2884,7 +2895,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2027-01-04';
+const APP_VER='2027-01-05';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
