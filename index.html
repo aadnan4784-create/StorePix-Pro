@@ -1543,8 +1543,8 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
     <div class="settings-menu-item" onclick="setPin()"><span>App PIN lagayein / badlein</span><span>›</span></div>
     <div class="settings-menu-item" onclick="removePin()"><span>PIN hataein</span><span>›</span></div>
     <div class="settings-menu-item" onclick="toggleFp()"><span id="fp-label">👆 Fingerprint se kholna: band</span><span>›</span></div>
-    <div class="settings-menu-item" onclick="openDevices()"><span>📱 Mere account ke devices (kin phones par khula hai)</span><span>›</span></div>
     <p style="font-size:12px;color:var(--sub-text);margin-top:8px">PIN sirf is phone par lagta hai. App khulte hi PIN poochi jayegi.</p></div>
+  <div class="settings-card"><div class="settings-card-title">📱 Jin phones par login hai</div><div id="dev-body" style="margin-top:8px"></div></div>
   <div class="settings-card"><div class="settings-card-title">CHANGE PASSWORD</div>
     <div class="form-group" style="margin-top:12px"><label>Current Password</label><input type="password" id="current-pass-input" class="input-box"></div>
     <div class="form-group"><label>New Password (min 8 chars)</label><input type="password" id="new-pass-input" class="input-box"></div>
@@ -2899,7 +2899,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2027-01-08';
+const APP_VER='2027-01-10';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -4563,10 +4563,13 @@ async function _registerNewOwner(){
   {const mc=mailCheck(mail2);if(!mc.ok)return authFail('reg',mc.msg)}
   {const r=pwRules(pass);if(!r.len)return authFail('reg','Password 8 se 128 characters ka ho.');if(!r.up)return authFail('reg','Password me kam az kam ek BARA harf (A-Z) ho.');if(!r.low)return authFail('reg','Password me kam az kam ek chhota harf (a-z) ho.');if(!r.num)return authFail('reg','Password me kam az kam ek number ho.');if(!r.sym)return authFail('reg','Password me kam az kam ek nishan ho, jaise # * @ ! $ %');if(!r.common)return authFail('reg','Ye password bohat aam hai, koi mushkil password rakhein.')}
   if(!fb)return authFail('reg','Internet check karein.');
+  /* ek phone = ek account */
+  try{const dr=await fb.F.getDoc(fb.F.doc(fb.db,'deviceReg',devId()));if(dr.exists()&&dr.data().uid)return authFail('reg','📵 Is phone par pehle se ek account bana hua hai. Ek phone par sirf ek hi account ban sakta hai. Purane account se login karein, ya support se rabta karein.')}catch(e){console.warn('deviceReg',e)}
   registering=true;let cred=null;
   try{
     cred=await fb.Au.createUserWithEmailAndPassword(fb.auth,email,pass);
     const uid=cred.user.uid;
+    try{await fb.F.setDoc(fb.F.doc(fb.db,'deviceReg',devId()),{uid,ts:Date.now()})}catch(de){console.warn('deviceReg set',de)}
     await fb.F.setDoc(fb.F.doc(fb.db,'users',uid),Object.assign({name:rname,email,role:'Owner',ownerUid:uid,createdAt:Date.now()},mail2?{contactEmail:mail2,emailVerified:true}:{}));
     await fb.F.setDoc(fb.F.doc(fb.db,'stores',uid,'meta','store'),{storeName:rstore,bizType:regType});
     try{await fb.F.setDoc(fb.F.doc(fb.db,'licenses',uid),{email:showId(email),store:rstore,plan:'trial',createdAt:nowS(),expiresAt:nowS()+14*86400000})}catch(le){console.warn('license',le)}
@@ -5317,7 +5320,7 @@ function openSettingsScreen(){
   document.getElementById('settings-profile-initial').innerText=(currentName||'?').charAt(0).toUpperCase();
 }
 function closeSettingsScreen(){document.getElementById('settings-section').style.display='none';document.getElementById('dashboard-screen').style.display='block'}
-function openSecurityScreen(){document.getElementById('settings-section').style.display='none';document.getElementById('security-sub-screen').style.display='block'}
+function openSecurityScreen(){document.getElementById('settings-section').style.display='none';document.getElementById('security-sub-screen').style.display='block';try{renderDevices()}catch(e){}}
 function closeSecurityScreen(){document.getElementById('security-sub-screen').style.display='none';document.getElementById('settings-section').style.display='block'}
 function openAppearanceScreen(){document.getElementById('settings-section').style.display='none';document.getElementById('appearance-sub-screen').style.display='block'}
 function closeAppearanceScreen(){document.getElementById('appearance-sub-screen').style.display='none';document.getElementById('settings-section').style.display='block'}
@@ -5632,7 +5635,7 @@ async function loadAdminData(){
 async function adminDevReset(uid){
   if(!isAdmin)return;
   if(!confirm('Is dukaan ke saare device approvals hata dein? Agle login wala phone khud approve ho jayega (sirf tab karein jab dukandar ka purana phone kho gaya ho aur aap ne use pehchan liya ho).'))return;
-  try{await delCollection(fb.F,['users',uid,'devices']);toast('Device lock reset ✓')}catch(e){showErr(e)}
+  try{await delCollection(fb.F,['users',uid,'devices']);try{const q=await fb.F.getDocs(fb.F.query(fb.F.collection(fb.db,'deviceReg'),fb.F.where('uid','==',uid)));for(const d of q.docs)await fb.F.deleteDoc(d.ref||fb.F.doc(fb.db,'deviceReg',d.id))}catch(e2){console.warn('devReg reset',e2)}toast('Device lock reset ✓')}catch(e){showErr(e)}
 }
 async function adminLastSeen(btn){
   const uid=btn.dataset.uid,old=btn.textContent;btn.disabled=true;btn.textContent='...';
@@ -5843,6 +5846,7 @@ async function adminDeleteForever(uid){
     const em={};
     for(const u of users){try{await f.setDoc(f.doc(fb.db,'tombstones',u),{ts:Date.now(),store:String(label).slice(0,60)})}catch(e){throw new Error('tombstones rule: '+e.message)}}
     log('✓ Login delete ka nishan lag gaya');
+    for(const u of users){await freeDeviceReg(u)}
     let tot=0;
     for(const sid of ids){for(const c of DEL_COLS){const n=await delCollection(f,['stores',sid,c]);tot+=n}}
     log('✓ Dukaan ka data delete: '+tot+' records');
@@ -8315,6 +8319,7 @@ function maybeGuide(){
 }
 
 /* ================= ACCOUNT KHUD DELETE (Owner) ================= */
+async function freeDeviceReg(uid){try{const f=fb.F,q=await f.getDocs(f.query(f.collection(fb.db,'deviceReg'),f.where('uid','==',uid)));for(const d of q.docs)await f.deleteDoc(f.doc(fb.db,'deviceReg',d.id))}catch(e){console.warn('freeDeviceReg',e)}}
 async function deleteMyAccount(){
   if(currentUserRole!=='Owner')return alert('Sirf Owner apna account delete kar sakta hai.');
   if(!navigator.onLine)return alert('Delete ke liye internet zaroori hai.');
@@ -8341,6 +8346,7 @@ async function deleteMyAccount(){
     for(const u of staff){try{await delCollection(f,['users',u,'devices'])}catch(e){}try{await f.deleteDoc(f.doc(fb.db,'users',u))}catch(e){}}
     log('✓ Staff profiles delete: '+staff.size);
     try{await delCollection(f,['users',uid,'devices'])}catch(e){}
+    await freeDeviceReg(uid);try{await f.deleteDoc(f.doc(fb.db,'deviceReg',devId()))}catch(e){}
     await f.deleteDoc(f.doc(fb.db,'users',uid));
     try{await f.deleteDoc(f.doc(fb.db,'licenses',uid))}catch(e){console.warn('lic',e)}
     log('✓ Profile aur license delete');
