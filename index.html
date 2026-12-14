@@ -183,7 +183,7 @@ body.feemode .feehide{display:none!important}
 .chart-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
 .chart-bar{width:100%;background:linear-gradient(180deg,var(--brand-accent,var(--ac)),var(--brand-primary,var(--ac2)));border-radius:8px 8px 0 0;min-height:3px}
 .chart-val{font-size:10px;color:var(--sub-text);margin-bottom:3px}.chart-lbl{font-size:11px;color:var(--sub-text);margin-top:5px;font-weight:600}
-#settings-section,#security-sub-screen,#appearance-sub-screen,#admin-sub-screen{display:none;padding:18px;background:var(--bg-color);min-height:100vh}
+#settings-section,#security-sub-screen,#appearance-sub-screen,#admin-sub-screen,#diag-sub-screen{display:none;padding:18px;background:var(--bg-color);min-height:100vh}
 .settings-header{display:flex;align-items:center;gap:15px;background:var(--card-bg);padding:16px;border-radius:18px;border:1px solid var(--border-color);margin-bottom:20px}
 .back-btn{background:none;border:none;color:var(--text-color);font-size:22px;cursor:pointer}
 .settings-card{background:var(--card-bg);border:1px solid var(--border-color);border-radius:20px;padding:18px;margin-bottom:16px}
@@ -604,6 +604,18 @@ button:disabled,.btn:disabled,.input-box:disabled,select:disabled{opacity:.5;cur
 .nc-h{font-size:12px;font-weight:800;color:var(--sub-text);margin:10px 0 6px;letter-spacing:.5px}
 
 /* ===== p82: BLACK & WHITE simple theme ===== */
+.tp-head{margin:18px 4px 8px}.tp-head b{display:block;font-size:18px}.tp-head small{color:var(--sub-text);font-size:13px}
+.tp-card{padding:4px 0!important;overflow:hidden}
+.tp-row{display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer;border-bottom:1px solid var(--border-color)}
+.tp-row:last-child{border-bottom:0}.tp-row:active{background:var(--bg-color)}
+.tp-ic{width:42px;height:42px;border-radius:50%;background:var(--bg-color);display:flex;align-items:center;justify-content:center;font-size:19px;flex:none;border:1px solid var(--border-color)}
+.tp-tx{flex:1;min-width:0}.tp-tx b{display:block;font-size:15px}.tp-tx small{display:block;color:var(--sub-text);font-size:12.5px;margin-top:2px}
+.tp-ch{color:var(--sub-text);font-size:22px}
+.dg-note{display:flex;gap:10px;background:var(--card-bg);border:1px solid var(--border-color);border-radius:16px;padding:14px;font-size:13px;color:var(--sub-text);margin-bottom:16px}
+.dg-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;padding:16px!important}
+.dg-grid .full{grid-column:1/-1}.dg-grid small{display:block;color:var(--sub-text);font-size:12px;margin-bottom:3px}.dg-grid b{font-size:14.5px;word-break:break-word}
+.dg-empty{text-align:center;padding:30px 20px!important}.dg-empty .e-ic{width:70px;height:70px;border-radius:50%;background:var(--bg-color);border:1px solid var(--border-color);display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 12px}
+
 .q-ic{background:var(--bg-color)!important;border:1px solid var(--border-color)}
 .ord-pill{background:var(--text-color)!important;color:var(--bg-color)!important}
 
@@ -1132,7 +1144,7 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
       <div class="search-row">
         <input type="text" id="pos-search" class="input-box" placeholder="🔍 Naam ya code" oninput="posLimit=150;filterPosItems()" onkeydown="posSearchKey(event)">
         <button class="scan-btn" onclick="openScanner()" title="Camera scanner">📷</button>
-        <button class="scan-btn" onclick="voiceAdd()" title="Bol kar item daalein" aria-label="Bol kar item daalein">🎤</button>
+        <button class="scan-btn" onclick="voiceAdd()" title="Bol kar item daalein" aria-label="Bol kar item daalein" style="font-size:14px;padding:0 12px;width:auto;white-space:nowrap">🎤 Bolein</button>
       </div>
       <div id="rest-menu-banner" style="display:none;background:#14160a;border:1px solid #b4dc2c;border-radius:14px;padding:12px;margin:8px 0;color:#fff"><b>🍔 Restaurant menu ek tap me</b><div style="font-size:13px;margin:4px 0 8px;color:#cbd5c0">Burger, Pizza, Fries, Karahi, Drinks waghera ka taiyar menu daalein. Qeematein andaza hain, baad me Stock se badal lein.</div><button class="btn btn-sm" style="margin:0" onclick="restMenuTemplate()">🍔 Menu daalein</button></div>
       <div id="pos-cats" class="pos-cats"></div>
@@ -1500,9 +1512,13 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
     <button class="btn btn-sm" onclick="publishCatalog()">📤 Catalog publish / update karein</button>
     <div id="cat-out" style="margin-top:10px;font-size:13px;line-height:1.6"></div>
     <p style="font-size:12px;color:var(--sub-text);margin-top:6px">Catalog ek tasveer ki tarah hai: qeemat ya stock badlein to dobara "update" dabayein.</p></div>
-  <div class="settings-card"><div class="settings-card-title">📱 Is phone par</div><p style="font-size:12px;color:var(--sub-text);margin:2px 0 10px">Sync aur phone ki detail</p>
-    <div class="settings-menu-item" onclick="syncNow()"><span><b>🔄 Sync</b><br><small id="sy-sub" style="color:var(--sub-text)">…</small></span><span>›</span></div>
-    <div class="settings-menu-item" onclick="openDiag()"><span><b>🩺 Diagnostics</b><br><small id="dg-sub" style="color:var(--sub-text)">Is phone ki poori detail</small></span><span>›</span></div></div>
+  <div class="tp-head"><b>Is phone par</b><small>Sign-in, look aur sync</small></div>
+  <div class="settings-card tp-card">
+    <div class="tp-row" onclick="openSecurityScreen()"><span class="tp-ic">🔒</span><span class="tp-tx"><b>Security</b><small>Password aur login wale phones</small></span><span class="tp-ch">›</span></div>
+    <div class="tp-row" onclick="openAppearanceScreen()"><span class="tp-ic">🎨</span><span class="tp-tx"><b>Appearance</b><small id="ap-sub">Light, Dark ya phone ke mutabiq</small></span><span class="tp-ch">›</span></div>
+    <div class="tp-row" onclick="syncNow()"><span class="tp-ic">🔄</span><span class="tp-tx"><b>Sync issues</b><small id="sy-sub">…</small></span><span class="tp-ch">›</span></div>
+    <div class="tp-row" onclick="openDiag()"><span class="tp-ic">🩺</span><span class="tp-tx"><b>Diagnostics</b><small id="dg-sub">Is phone ki detail aur masle</small></span><span class="tp-ch">›</span></div>
+  </div>
   <div class="settings-card owner-only"><div class="settings-card-title">Dukaan ki qism</div>
     <div id="bt-cur" style="margin:10px 0;padding:14px 16px;border:1px solid var(--border-color);border-radius:14px;font-weight:800;font-size:16px;display:flex;justify-content:space-between;align-items:center"><span id="bt-cur-l">…</span><button type="button" class="btn" style="width:auto;padding:8px 16px;margin:0" onclick="btPick()">Badlein</button></div>
     <select id="bt-select" class="input-box" style="display:none" onchange="saveBizType(this.value)"></select>
@@ -1531,10 +1547,15 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
     <div class="settings-menu-item" onclick="openAdminScreen()"><span>🛠 Admin Panel (sab dukaanein) <b id="adm-badge" class="plan-pill warn" style="display:none;margin:0 6px">0</b></span><span>›</span></div></div>
   <div class="settings-card"><div class="settings-card-title">🌐 Language / زبان / भाषा</div><div class="lang-chips" style="margin-top:12px"></div></div>
   <div class="settings-card"><div class="settings-card-title">Preferences</div>
-    <div class="settings-menu-item" onclick="openSecurityScreen()"><span>🔒 Security & Password</span><span>›</span></div>
     <div class="settings-menu-item" onclick="installApp()"><span>📲 App install karein (Home screen)</span><span>›</span></div>
-    <div class="settings-menu-item" onclick="openAppearanceScreen()"><span>🎨 Appearance & Themes</span><span>›</span></div></div>
-  <button class="btn" style="background:#ef4444;color:#fff;padding:16px" onclick="askLogout()">Logout</button>
+</div>
+  <div class="settings-card tp-card"><div class="tp-row" onclick="askLogout()"><span class="tp-ic" style="background:rgba(239,68,68,.14)">⎋</span><span class="tp-tx"><b style="color:#ef4444">Sign out</b></span></div></div>
+  <p id="set-foot" style="text-align:center;font-size:12px;color:var(--sub-text);margin:6px 0 30px"></p>
+</div>
+
+<div id="diag-sub-screen">
+  <div class="settings-header"><button class="back-btn" onclick="closeDiag()">←</button><div><h2 style="font-size:20px;margin:0">Diagnostics</h2><small id="dg-head" style="color:var(--sub-text)"></small></div></div>
+  <div id="diag-body"></div>
 </div>
 
 <div id="security-sub-screen">
@@ -2899,7 +2920,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2027-01-10';
+const APP_VER='2027-01-12';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -4424,7 +4445,7 @@ function showLoginScreen(){
   const ls0=document.getElementById('login-screen');
   if(window._uiShown&&ls0.style.display!=='none'&&(document.getElementById('welcome-pane').style.display!=='none'||document.getElementById('auth-pane').style.display!=='none')){document.getElementById('userPass').value='';return}
   window._uiShown=false;
-  ['settings-section','security-sub-screen','appearance-sub-screen','dashboard-screen'].forEach(i=>document.getElementById(i).style.display='none');
+  ['settings-section','security-sub-screen','appearance-sub-screen','diag-sub-screen','dashboard-screen'].forEach(i=>document.getElementById(i).style.display='none');
   document.getElementById('login-screen').style.display='flex';
   document.getElementById('userPass').value='';
   authFormsVisible(true);showLoginForm();
@@ -6899,6 +6920,7 @@ function voiceMatch(rows){
     return Object.assign({},r,{ok:true,item:best,qty:cv.q,score:bs});
   });
 }
+function voiceAutoOn(){try{return localStorage.getItem('ms_vauto')!=='0'}catch(e){return true}}
 let _vrec=null;
 function voiceClose(){const o=document.getElementById('voice-modal');if(o)o.remove()}
 function voiceShow(html){
@@ -6911,7 +6933,7 @@ function voiceAdd(){
   if(!SR)return alert('Is browser mein bol kar daalna nahi chalta. Chrome use karein.');
   if(!Object.keys(inventoryStock).length)return toast('Pehle Inventory mein product daalein');
   const ex=bizType==='kiryana'?'do kilo cheeni aur aadha kilo chawal':'teen Pepsi aur do biscuit';
-  voiceShow('<div style="font-size:44px">🎤</div><h3 style="margin:6px 0">Bolein…</h3><p style="font-size:13px;color:var(--sub-text);margin:0 0 12px">Jaise: "'+esc(ex)+'"</p><button type="button" class="btn btn-secondary" style="margin:0" id="v-stop">Band karein</button>');
+  voiceShow('<div style="font-size:44px">🎤</div><h3 style="margin:6px 0">Bolein…</h3><p style="font-size:13px;color:var(--sub-text);margin:0 0 12px">Jaise: "'+esc(ex)+'"</p><label style="display:flex;gap:8px;align-items:center;justify-content:center;font-size:13px;margin:0 0 12px"><input type="checkbox" id="v-auto" '+(voiceAutoOn()?'checked':'')+' onchange="try{localStorage.setItem(\'ms_vauto\',this.checked?\'1\':\'0\')}catch(e){}"> Seedha cart mein daalo (bina poochhe)</label><button type="button" class="btn btn-secondary" style="margin:0" id="v-stop">Band karein</button>');
   document.getElementById('v-stop').onclick=()=>{try{_vrec&&_vrec.abort()}catch(x){}voiceClose()};
   const r=new SR();_vrec=r;r.lang='en-IN';r.interimResults=false;r.maxAlternatives=5;r.continuous=false;
   let got=false;
@@ -6920,7 +6942,9 @@ function voiceAdd(){
     const alts=[];for(let i=0;i<e.results[0].length;i++)alts.push(e.results[0][i].transcript);
     let best=null,bsum=-1;
     alts.forEach(t=>{const m=voiceMatch(voiceParse(t));const sc=m.reduce((a,x)=>a+(x.ok?1+x.score:0),0);if(sc>bsum){bsum=sc;best={t,m}}});
-    voiceResult(best&&best.t||alts[0]||'',best?best.m:[]);
+    const rows=best?best.m:[];
+    if(voiceAutoOn()&&rows.length&&rows.every(x=>x.ok)){window._vrows=rows;voiceCommit();return}
+    voiceResult(best&&best.t||alts[0]||'',rows);
   };
   r.onerror=e=>{
     got=true;const c=e&&e.error;
@@ -10114,7 +10138,8 @@ window.addEventListener('unhandledrejection',e=>{const r=e.reason||{};crashAdd(r
 function syncSub(){
   const el=document.getElementById('sy-sub');if(!el)return;
   el.textContent=!navigator.onLine?'Internet nahi — wapas aane par sync hoga':(pendingWrites?'Data server par ja raha hai…':'Sab kuch sync ho chuka hai');
-  const d=document.getElementById('dg-sub');if(d){const n=crashLoad().length;d.textContent=n?n+' masle record hue':'Is phone ki poori detail'}
+  const d=document.getElementById('dg-sub');if(d){const n=crashLoad().length;d.textContent=n?n+' masle record hue':'Koi crash record nahi hua'}
+  try{const a=document.getElementById('ap-sub'),p=localStorage.getItem('storepix_theme')||'dark';if(a)a.textContent=p==='auto'?'Phone ke mutabiq':(p==='light'?'Light':'Dark');const f=document.getElementById('set-foot');if(f)f.textContent='MultiShop · PKR · '+((Intl.DateTimeFormat().resolvedOptions()||{}).timeZone||'')}catch(e){}
 }
 async function syncNow(){
   const body=t=>openInfo('🔄 Sync',t);
@@ -10151,15 +10176,22 @@ async function diagInfo(){
   ];
 }
 async function openDiag(){
-  openInfo('🩺 Diagnostics','<p>Phone scan ho raha hai…</p>');
+  document.getElementById('settings-section').style.display='none';document.getElementById('diag-sub-screen').style.display='block';
+  const el=document.getElementById('diag-body');el.innerHTML='<p style="padding:20px;color:var(--sub-text)">Phone scan ho raha hai…</p>';
   const rows=await diagInfo(),cr=crashLoad();
+  const g=k=>(rows.find(r=>r[0].includes(k))||[0,'—'])[1];
   window._diagTxt='MultiShop Diagnostics\n'+rows.map(r=>r[0]+': '+r[1]).join('\n')+(cr.length?'\n\nMasle:\n'+cr.map(x=>new Date(x.t).toLocaleString('en-GB')+' v'+x.v+' '+x.m).join('\n'):'');
-  document.getElementById('info-body').innerHTML=`<div style="font-size:13px;color:var(--sub-text);margin-bottom:10px">Ye sab phone se khud scan hua hai. Ye sirf is phone par hai — jab tak aap "Bhejein" na dabayen kahin nahi jata.</div>
-  <div style="border:1px solid var(--border-color);border-radius:16px;padding:6px 14px">${rows.map(r=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--border-color);font-size:14px"><span style="color:var(--sub-text)">${r[0]}</span><b style="text-align:right;word-break:break-word">${esc(String(r[1]))}</b></div>`).join('')}</div>
-  <h4 style="margin:16px 0 6px">${cr.length?'⚠️ Masle jo record hue ('+cr.length+')':'✅ Koi masla record nahi hua'}</h4>
-  ${cr.map(x=>`<div class="list-item" style="display:block"><small>${new Date(x.t).toLocaleString('en-GB')} · v${esc(x.v)}</small><br>${esc(x.m)}</div>`).join('')||'<p style="font-size:13px;color:var(--sub-text)">Agar koi screen kabhi kaam karna band kare to wajah yahan likh li jati hai.</p>'}
-  <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn" onclick="diagSend()">📤 Bhejein</button>${cr.length?'<button class="btn" style="background:transparent!important;color:var(--text-color)!important;border:1px solid var(--border-color)!important" onclick="try{localStorage.removeItem(\'ms_crash\')}catch(e){};openDiag();syncSub()">Saaf karein</button>':''}</div>`;
+  document.getElementById('dg-head').textContent=cr.length?cr.length+' masle record hue':'Is phone par record hue masle';
+  const cell=(k,l,full)=>`<div${full?' class="full"':''}><small>${l}</small><b>${esc(String(g(k)))}</b></div>`;
+  el.innerHTML=`<div class="dg-note"><span>ℹ️</span><span>Ye sirf is phone par rehta hai — kuch upload nahi hota. "Bhejein" dabayein to aap khud chunte hain ke report kahan jaye.</span></div>
+  <div class="tp-head" style="margin-top:6px"><b>Is phone ki detail</b></div>
+  <div class="settings-card dg-grid">${cell('App version','App version')}${cell('System','Platform')}${cell('Mobile','Device',1)}${cell('Dukaan','Business',1)}${cell('Role','Role')}${cell('Device ID','Device ID')}${cell('Screen','Screen')}${cell('RAM','RAM')}${cell('Battery','Battery')}${cell('Internet','Internet')}${cell('storage','App ka storage')}${cell('Zabaan','Zabaan / Waqt')}</div>
+  <div class="tp-head"><b>Masle (crashes)</b></div>
+  ${cr.length?`<div class="settings-card">${cr.map(x=>`<div style="padding:10px 0;border-bottom:1px solid var(--border-color)"><small style="color:var(--sub-text)">${new Date(x.t).toLocaleString('en-GB')} · v${esc(x.v)}</small><div style="font-size:14px;margin-top:3px">${esc(x.m)}</div></div>`).join('')}</div>`
+   :`<div class="settings-card dg-empty"><div class="e-ic">✅</div><b style="font-size:17px">Koi crash record nahi hua</b><p style="color:var(--sub-text);font-size:13px;margin:6px 0 0">Agar koi screen kabhi kaam karna band kare, to kya hua wo yahan likh liya jata hai taake support ko bheja ja sake.</p></div>`}
+  <div style="display:flex;gap:10px;margin:14px 0 30px"><button class="btn" style="margin:0" onclick="diagSend()">📤 Bhejein</button>${cr.length?'<button class="btn" style="margin:0;background:transparent!important;color:var(--text-color)!important;border:1px solid var(--border-color)!important" onclick="try{localStorage.removeItem(\'ms_crash\')}catch(e){};openDiag();syncSub()">Saaf karein</button>':''}</div>`;
 }
+function closeDiag(){document.getElementById('diag-sub-screen').style.display='none';document.getElementById('settings-section').style.display='block'}
 function diagSend(){
   const t=window._diagTxt||'';
   if(navigator.share){navigator.share({title:'MultiShop Diagnostics',text:t}).catch(()=>{})}
