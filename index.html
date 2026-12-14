@@ -604,6 +604,20 @@ button:disabled,.btn:disabled,.input-box:disabled,select:disabled{opacity:.5;cur
 .nc-h{font-size:12px;font-weight:800;color:var(--sub-text);margin:10px 0 6px;letter-spacing:.5px}
 
 /* ===== p82: BLACK & WHITE simple theme ===== */
+/* ===== p87 ===== */
+.avt{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:var(--bg-color);border:1px solid var(--border-color);font-weight:800;font-size:13px;margin-right:10px;vertical-align:middle;flex:none;color:var(--text-color)}
+#todo-card{margin:12px 0;padding:14px 16px!important}
+.todo-row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--border-color);font-size:14px;cursor:pointer;margin-top:8px}
+.todo-row:first-of-type{margin-top:10px}
+.q-more .q-ic{font-size:14px}
+.bottom-nav #tab-sell .ni{background:var(--ac);width:44px;height:44px;border-radius:50%;margin-top:-2px;display:flex!important;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.3);filter:none;font-size:21px}
+body.dark-theme .bottom-nav #tab-sell .ni{color:#0b0b0c}
+body.light-theme .bottom-nav #tab-sell .ni{color:#fff}
+.bottom-nav #tab-sell.active{background:transparent!important}
+.ts-row{display:flex;gap:8px;margin-top:10px}.ts-row button{flex:1;padding:12px 4px;border-radius:12px;border:1px solid var(--border-color);background:var(--card-bg);color:var(--text-color);font-weight:800}
+.ts-row button.active{background:var(--text-color);color:var(--bg-color);border-color:var(--text-color)}
+.sg-badge{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--bg-color);border:1px solid var(--border-color);font-size:12px;font-weight:800;margin-top:6px}
+
 .tp-head{margin:18px 4px 8px}.tp-head b{display:block;font-size:18px}.tp-head small{color:var(--sub-text);font-size:13px}
 .tp-card{padding:4px 0!important;overflow:hidden}
 .tp-row{display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer;border-bottom:1px solid var(--border-color)}
@@ -1462,7 +1476,8 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
     <div><h2 style="font-size:20px;font-weight:bold">Settings</h2><span style="font-size:13px;color:var(--brand-accent)" id="settings-store-subtitle">Store</span></div></div>
   <div class="settings-card"><div style="display:flex;align-items:center;gap:16px">
     <div class="sec-avatar" id="settings-profile-initial">A</div>
-    <div><h3 style="font-size:18px" id="settings-profile-name">User</h3><p style="font-size:14px;color:var(--sub-text)" id="settings-profile-email">email</p></div></div></div>
+    <div style="min-width:0"><div style="font-size:12px;letter-spacing:.08em;color:var(--sub-text);font-weight:800">SIGNED IN AS</div><h3 style="font-size:19px" id="settings-profile-name">User</h3><p style="font-size:13px;color:var(--sub-text);word-break:break-all" id="settings-profile-email">email</p><span class="sg-badge" id="sg-role"></span></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--border-color);font-size:14px"><b id="sg-store">—</b><span style="color:var(--sub-text)">PKR</span></div></div>
   <div class="settings-card owner-only"><div class="settings-card-title">Business</div><div class="settings-card-sub">Store details</div>
     <div class="settings-menu-item" onclick="promptStoreNameChange()"><span>Edit Store Name</span><span>›</span></div>
     <div class="settings-menu-item owner-only" onclick="editPayInfo()"><span>💳 Bill par payment number / QR aur shukriya message</span><span>›</span></div>
@@ -1608,6 +1623,8 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
   <div class="theme-option-card" id="theme-light" onclick="setAppTheme('light')"><span>☀️ Light Mode</span><div class="radio-circle" id="radio-light"></div></div>
   <div class="theme-option-card active" id="theme-dark" onclick="setAppTheme('dark')"><span>🌙 Dark Mode</span><div class="radio-circle" id="radio-dark">✓</div></div>
   <div class="theme-option-card" id="theme-auto" onclick="setAppTheme('auto')"><span>📱 Phone ke mutabiq</span><div class="radio-circle" id="radio-auto"></div></div>
+  <div class="settings-card-title" style="margin-top:18px">Text ka size</div>
+  <div class="ts-row"><button id="ts-s" onclick="setTextSize('s')">Chhota</button><button id="ts-n" class="active" onclick="setTextSize('n')">Normal</button><button id="ts-l" onclick="setTextSize('l')">Bada</button><button id="ts-x" onclick="setTextSize('x')">Bohat bada</button></div>
 </div>
 
 <script>/* QRCode for JavaScript (c) 2009 Kazuhiko Arase, MIT license — http://www.d-project.com/ */
@@ -2920,7 +2937,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2027-01-12';
+const APP_VER='2027-01-14';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -10201,6 +10218,73 @@ function diagSend(){
   const o=openSettingsScreen;openSettingsScreen=function(){const r=o.apply(this,arguments);syncSub();return r};
   setInterval(syncSub,2500);
 })();
+/* ===== p87: attractive extras — Signed-in card, Aaj ka kaam, avatars, text size, Zyada, bada Sale button ===== */
+function avtOf(n){const w=String(n||'?').trim().split(/\s+/);return((w[0]||'?')[0]+(w[1]?w[1][0]:(w[0]||'')[1]||'')).toUpperCase()}
+function avtHtml(n){return '<span class="avt">'+esc(avtOf(n))+'</span>'}
+(function(){
+  /* 4. avatars on customer list */
+  const _rc=renderCustomers;
+  renderCustomers=function(){
+    _rc.apply(this,arguments);
+    try{document.querySelectorAll('#customer-list .list-item').forEach(li=>{const s=li.querySelector('strong');if(s&&!li.querySelector('.avt')){s.insertAdjacentHTML('beforebegin',avtHtml(s.textContent))}})}catch(e){}
+  };
+  /* 2. Zyada: pehle 8 buttons, baqi chhupe */
+  const _rq=renderQuick;
+  renderQuick=function(){
+    _rq.apply(this,arguments);
+    try{
+      const g=document.getElementById('quick-grid');if(!g)return;
+      const b=[...g.querySelectorAll('.q-btn')];
+      if(b.length>8){
+        let open=false;try{open=sessionStorage.getItem('ms_qmore')==='1'}catch(e){}
+        b.slice(8).forEach(x=>{x.classList.add('q-extra');x.style.display=open?'':'none'});
+        g.insertAdjacentHTML('beforeend','<button class="q-btn q-more" onclick="qMore()"><span class="q-ic">'+(open?'▲':'▼')+'</span><span>'+(open?'Kam':'Zyada ('+(b.length-8)+')')+'</span></button>');
+      }
+    }catch(e){}
+  };
+})();
+function qMore(){let o=false;try{o=sessionStorage.getItem('ms_qmore')==='1';sessionStorage.setItem('ms_qmore',o?'0':'1')}catch(e){}renderQuick()}
+/* 10. Aaj ka kaam */
+function todoItems(){
+  const a=[],tk=dayKey();
+  const cs=Object.keys(customers).map(n=>customers[n]);
+  const ow=cs.filter(c=>c.balance>0);
+  const due=cs.filter(c=>c.balance>0&&c.promise&&c.promise<=tk);
+  if(due.length)a.push(['📅',due.length+' customer ka udhaar wada aaj/pehle ka hai','udhaar']);
+  else if(ow.length)a.push(['👥',ow.length+' customers ka udhaar baqi (Rs '+fmt(ow.reduce((s,c)=>s+c.balance,0))+')','udhaar']);
+  const fu=cs.filter(c=>c.fu&&c.fu<=tk).length;if(fu)a.push(['📞',fu+' customer ko follow-up call karni hai','udhaar']);
+  const low=Object.values(inventoryStock).filter(i=>stockOfIt(i)<=lowOf(i)&&!dealText(i)).length;if(low)a.push(['📦',low+' items ka stock kam / khatam','inventory']);
+  try{const bd=bdayList(0);if(bd.length)a.push(['🎂','Aaj '+bd.length+' customer ka janamdin hai','udhaar'])}catch(e){}
+  return a;
+}
+function renderTodo(){
+  const sec=document.getElementById('section-dashboard');if(!sec)return;
+  let el=document.getElementById('todo-card');
+  if(!el){el=document.createElement('div');el.id='todo-card';el.className='card feehide';const h=sec.querySelector('.hero')||sec.firstChild;h.parentNode.insertBefore(el,h.nextSibling)}
+  if(!can('Owner','Manager')||!_prodLoaded){el.style.display='none';return}
+  const it=todoItems();
+  if(!it.length){el.style.display='block';el.innerHTML='<b>✅ Aaj ka kaam</b><div style="color:var(--sub-text);font-size:13px;margin-top:4px">Sab theek hai — koi kaam baqi nahi.</div>';return}
+  el.style.display='block';
+  el.innerHTML='<b>📝 Aaj ka kaam</b>'+it.map(x=>`<div class="todo-row" onclick="showTab('${x[2]}')"><span>${x[0]}</span><span style="flex:1">${esc(x[1])}</span><span style="color:var(--sub-text)">›</span></div>`).join('');
+}
+(function(){const u=updateDashboard;updateDashboard=function(){u.apply(this,arguments);try{later('todo',renderTodo)}catch(e){}};setInterval(()=>{try{renderTodo()}catch(e){}},15000)})();
+/* 1. Signed in card */
+function sgFill(){
+  try{
+    const r=document.getElementById('sg-role');if(r)r.textContent=currentUserRole||'';
+    const s=document.getElementById('sg-store');if(s)s.textContent=storeName||'';
+    const i=document.getElementById('settings-profile-initial');if(i)i.textContent=avtOf(currentName);
+  }catch(e){}
+}
+/* 7. Text size */
+function setTextSize(k){
+  const z={s:.94,n:1,l:1.12,x:1.24}[k]||1;
+  try{localStorage.setItem('ms_zoom',k)}catch(e){}
+  document.body.style.zoom=z;
+  ['s','n','l','x'].forEach(x=>{const e=document.getElementById('ts-'+x);if(e)e.classList.toggle('active',x===k)});
+}
+(function(){let k='n';try{k=localStorage.getItem('ms_zoom')||'n'}catch(e){}setTextSize(k)})();
+(function(){const o=openSettingsScreen;openSettingsScreen=function(){const r=o.apply(this,arguments);sgFill();return r};setInterval(sgFill,2500)})();
 </script>
 </body>
 </html>
