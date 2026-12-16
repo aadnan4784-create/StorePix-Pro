@@ -677,6 +677,63 @@ body.light-theme .btn *,body.light-theme .pos-add-btn *{color:inherit}
 .radio-circle{border-color:var(--text-color)!important;color:var(--text-color)!important}
 .color-grid{display:none!important}
 
+
+/* ===== p90: iOS style (Liquid-glass jaisa) — body.ios ===== */
+#floating-cart{background:var(--ac)!important;color:var(--onac)!important;box-shadow:0 8px 24px rgba(0,0,0,.28)!important}
+body.ios{--ios-glass:rgba(255,255,255,.72);--ios-line:rgba(60,60,67,.14);--ios-fill:rgba(120,120,128,.12);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',system-ui,'Inter','Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+body.ios.dark-theme{--ios-glass:rgba(28,28,30,.72);--ios-line:rgba(84,84,88,.5);--ios-fill:rgba(120,120,128,.24)}
+body.ios.light-theme{--bg-color:#f2f2f7}
+body.ios.dark-theme{--bg-color:#000;--card-bg:#1c1c1e}
+body.ios button,body.ios .q-btn,body.ios .list-item,body.ios .tp-row,body.ios .settings-menu-item{transition:transform .18s cubic-bezier(.3,1.4,.5,1),background .2s,opacity .2s;-webkit-tap-highlight-color:transparent}
+body.ios button:active,body.ios .q-btn:active,body.ios .tp-row:active,body.ios .settings-menu-item:active{transform:scale(.96);opacity:.85}
+/* top bar: glass */
+body.ios #dashboard-screen .navbar,body.ios.light-theme #dashboard-screen .navbar,body.ios.dark-theme #dashboard-screen .navbar{background:var(--ios-glass)!important;-webkit-backdrop-filter:saturate(180%) blur(22px)!important;backdrop-filter:saturate(180%) blur(22px)!important;border-bottom:.5px solid var(--ios-line)!important;color:var(--text-color)!important}
+body.ios.light-theme .navbar h2,body.ios.light-theme .navbar-left span,body.ios.light-theme .navbar .icon-btn{color:var(--text-color)!important}
+body.ios .navbar h2{font-weight:800;letter-spacing:-.02em}
+body.ios .navbar .icon-btn,body.ios.light-theme .navbar .icon-btn{background:var(--ios-fill)!important;border:0!important;border-radius:50%!important}
+/* cards */
+body.ios .card,body.ios .stat-box,body.ios .settings-card,body.ios #dashboard-screen .card,body.ios #dashboard-screen .stat-box,body.ios #dashboard-screen .settings-card{border:0!important;border-radius:22px!important;box-shadow:0 1px 0 rgba(0,0,0,.02),0 6px 20px rgba(0,0,0,.05)!important}
+body.ios.dark-theme .card,body.ios.dark-theme .stat-box,body.ios.dark-theme .settings-card{box-shadow:none!important}
+body.ios #dashboard-screen .hero,body.ios .hero{border-radius:28px!important;border:0!important}
+/* grouped lists */
+body.ios .tp-card{border-radius:22px!important}
+body.ios .tp-row{border-bottom:.5px solid var(--ios-line);padding:13px 16px}
+body.ios .tp-ic{border:0;border-radius:10px;width:34px;height:34px;font-size:17px;background:var(--text-color);color:var(--bg-color)}
+body.ios .tp-ic span{filter:none}
+body.ios .tp-tx b{font-weight:600}
+body.ios .settings-menu-item{border:0!important;border-radius:14px!important;background:var(--ios-fill)!important}
+body.ios .list-item{border:0!important;border-radius:18px!important;background:var(--card-bg)!important;box-shadow:0 1px 0 rgba(0,0,0,.03),0 4px 14px rgba(0,0,0,.04)}
+/* buttons + chips = capsule */
+body.ios .btn,body.ios .btn-start{border-radius:999px!important;font-weight:700;letter-spacing:-.01em;padding-top:15px;padding-bottom:15px}
+body.ios .edit-btn,body.ios .ok-btn,body.ios .del-btn,body.ios .chip,body.ios .pos-cats button,body.ios .lang-chip{border-radius:999px!important}
+/* inputs = filled */
+body.ios .input-box,body.ios .light-input,body.ios #dashboard-screen .input-box,body.ios #dashboard-screen .light-input,body.ios select.input-box,body.ios textarea.input-box{background:var(--ios-fill)!important;border:0!important;border-radius:14px!important;padding:14px 16px}
+/* bottom bar: floating glass capsule (phone only) */
+@media(max-width:1023px){
+ body.ios #dashboard-screen .bottom-nav,body.ios .bottom-nav{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;width:auto!important;max-width:none!important;border-radius:30px!important;background:var(--ios-glass)!important;-webkit-backdrop-filter:saturate(180%) blur(24px)!important;backdrop-filter:saturate(180%) blur(24px)!important;border:.5px solid var(--ios-line)!important;box-shadow:0 10px 30px rgba(0,0,0,.18)!important;padding:8px 6px!important}
+ body.ios .bottom-nav button.active,body.ios.light-theme .bottom-nav button.active{border-radius:22px!important}
+ body.ios #dashboard-screen .bottom-nav{overflow:hidden}
+ body.ios .content{padding-bottom:110px}
+ body.ios #floating-cart{bottom:104px}
+}
+/* sheets */
+body.ios .overlay{background:rgba(0,0,0,.38)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+body.ios #info-modal>div,body.ios .overlay>.modal-content,body.ios .overlay>div:first-child{border-radius:28px!important}
+/* segmented (text size) */
+body.ios .ts-row{background:var(--ios-fill);border-radius:12px;padding:3px;gap:2px}
+body.ios .ts-row button{border:0;background:transparent;border-radius:10px;padding:9px 2px;font-size:13px}
+body.ios .ts-row button.active{background:var(--card-bg);color:var(--text-color);box-shadow:0 2px 6px rgba(0,0,0,.15)}
+/* iOS switch for checkboxes in settings/popups */
+body.ios .settings-card input[type=checkbox],body.ios #info-modal input[type=checkbox]{-webkit-appearance:none;appearance:none;width:51px;height:31px;border-radius:999px;background:var(--ios-fill);position:relative;flex:none;vertical-align:middle;transition:background .25s;margin:0 8px 0 0;border:0;outline:0}
+body.ios .settings-card input[type=checkbox]::after,body.ios #info-modal input[type=checkbox]::after{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+body.ios .settings-card input[type=checkbox]:checked,body.ios #info-modal input[type=checkbox]:checked{background:var(--text-color)}
+body.ios.dark-theme .settings-card input[type=checkbox]:checked::after,body.ios.dark-theme #info-modal input[type=checkbox]:checked::after{background:#000}
+body.ios .settings-card input[type=checkbox]:checked::after,body.ios #info-modal input[type=checkbox]:checked::after{transform:translateX(20px)}
+/* large titles */
+body.ios .settings-header h2{font-size:28px!important;font-weight:800;letter-spacing:-.03em}
+body.ios .tp-head b{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--sub-text);font-weight:600}
+body.ios .tp-head small{display:none}
+@media(prefers-reduced-motion:reduce){body.ios *{transition:none!important}}
 </style>
 </head>
 <body class="dark-theme">
@@ -1532,6 +1589,7 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
     <div class="tp-row" onclick="openSecurityScreen()"><span class="tp-ic">🔒</span><span class="tp-tx"><b>Security</b><small>Password aur login wale phones</small></span><span class="tp-ch">›</span></div>
     <div class="tp-row" onclick="openAppearanceScreen()"><span class="tp-ic">🎨</span><span class="tp-tx"><b>Appearance</b><small id="ap-sub">Light, Dark ya phone ke mutabiq</small></span><span class="tp-ch">›</span></div>
     <div class="tp-row" onclick="syncNow()"><span class="tp-ic">🔄</span><span class="tp-tx"><b>Sync issues</b><small id="sy-sub">…</small></span><span class="tp-ch">›</span></div>
+    <div class="tp-row" onclick="reportIssue()"><span class="tp-ic">📣</span><span class="tp-tx"><b>Masla batayein</b><small>Support ko WhatsApp par bhejein</small></span><span class="tp-ch">›</span></div>
     <div class="tp-row" onclick="openDiag()"><span class="tp-ic">🩺</span><span class="tp-tx"><b>Diagnostics</b><small id="dg-sub">Is phone ki detail aur masle</small></span><span class="tp-ch">›</span></div>
   </div>
   <div class="settings-card owner-only"><div class="settings-card-title">Dukaan ki qism</div>
@@ -1623,6 +1681,7 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
   <div class="theme-option-card" id="theme-light" onclick="setAppTheme('light')"><span>☀️ Light Mode</span><div class="radio-circle" id="radio-light"></div></div>
   <div class="theme-option-card active" id="theme-dark" onclick="setAppTheme('dark')"><span>🌙 Dark Mode</span><div class="radio-circle" id="radio-dark">✓</div></div>
   <div class="theme-option-card" id="theme-auto" onclick="setAppTheme('auto')"><span>📱 Phone ke mutabiq</span><div class="radio-circle" id="radio-auto"></div></div>
+  <div class="settings-card" style="margin-top:18px"><label style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0"><span><b>iOS jaisa look</b><br><small style="color:var(--sub-text)">Glass bar, gol buttons, naram cards</small></span><input type="checkbox" id="ios-chk" checked onchange="setIos(this.checked)"></label></div>
   <div class="settings-card-title" style="margin-top:18px">Text ka size</div>
   <div class="ts-row"><button id="ts-s" onclick="setTextSize('s')">Chhota</button><button id="ts-n" class="active" onclick="setTextSize('n')">Normal</button><button id="ts-l" onclick="setTextSize('l')">Bada</button><button id="ts-x" onclick="setTextSize('x')">Bohat bada</button></div>
 </div>
@@ -2937,7 +2996,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2027-01-14';
+const APP_VER='2027-01-17';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -10285,6 +10344,129 @@ function setTextSize(k){
 }
 (function(){let k='n';try{k=localStorage.getItem('ms_zoom')||'n'}catch(e){}setTextSize(k)})();
 (function(){const o=openSettingsScreen;openSettingsScreen=function(){const r=o.apply(this,arguments);sgFill();return r};setInterval(sgFill,2500)})();
+/* ===== p88: Staff-wise sales report (kis staff ne kitni sale, kya becha, kitna munafa) ===== */
+var _srTxt='';
+(function(){
+  const _rq=renderQuick;
+  renderQuick=function(){
+    _rq.apply(this,arguments);
+    if(!can('Owner','Manager'))return;
+    try{
+      const g=document.getElementById('quick-grid');if(!g||g.querySelector('.q-staffrep'))return;
+      const h='<button class="q-btn q-staffrep" onclick="staffRep()"><span class="q-ic" style="background:rgba(99,102,241,.22)">🧑‍💼</span><span>Staff ki sale</span></button>';
+      const m=g.querySelector('.q-more');if(m)m.insertAdjacentHTML('beforebegin',h);else g.insertAdjacentHTML('beforeend',h);
+    }catch(e){}
+  };
+})();
+function staffRep(p){
+  if(!can('Owner','Manager'))return;
+  p=p||'month';
+  const sel=(v,l)=>`<option value="${v}"${v===p?' selected':''}>${l}</option>`;
+  openInfo('🧑‍💼 Staff ki sale','<div style="text-align:left"><select id="sr-p" class="input-box" onchange="staffRep(this.value)" style="margin-bottom:10px">'+sel('today','Aaj')+sel('week','Is hafte')+sel('month','Is mahine')+sel('prev','Pichle mahine')+'</select><div id="sr-out"><p style="color:var(--sub-text)">Load ho raha hai…</p></div></div>');
+  stTLoad().then(()=>staffRepLoad(p));
+}
+async function staffRepLoad(p){
+  const out=document.getElementById('sr-out');if(!out)return;
+  const r=shRange(p==='prev'?'prev':p),a=dayKey(new Date(r[0])),z=dayKey(new Date(r[1]-1));
+  if(!navigator.onLine){out.innerHTML='<p>🟠 Internet chalu karein, phir dekhein.</p>';return}
+  try{
+    const f=fb.F,sn=await f.getDocs(f.query(ccol('transactions'),f.where('day','>=',a),f.where('day','<=',z),f.limit(5000)));
+    const S=Object.create(null);let T={bills:0,sale:0,profit:0,ret:0};
+    sn.forEach(d=>{
+      const t=d.data();if(t.type!=='SELL')return;
+      const k=t.by||t.byName||'?',s=S[k]||(S[k]={uid:t.by||'?',name:t.byName||'Staff',bills:0,sale:0,profit:0,ret:0,items:Object.create(null)});
+      if(t.byName)s.name=t.byName;
+      if(t.returned){s.ret++;T.ret++;return}
+      s.bills++;s.sale+=num(t.price);s.profit+=num(t.profit);T.bills++;T.sale+=num(t.price);T.profit+=num(t.profit);
+      const its=Array.isArray(t.items)?t.items:[];
+      const sub=its.reduce((x,i)=>x+num(i.price)*num(i.qty),0),kf=(sub>0&&t.price!=null)?num(t.price)/sub:1;
+      its.forEach(i=>{const n=String(i.name||'?'),a2=s.items[n]||(s.items[n]={q:0,s:0,p:0}),rev=num(i.price)*num(i.qty)*kf;a2.q+=num(i.qty);a2.s+=rev;a2.p+=rev-num(i.cost)*num(i.qty)});
+    });
+    const ow=can('Owner'),list=Object.values(S).sort((x,y)=>y.sale-x.sale);
+    if(!list.length){out.innerHTML='<p>'+esc(r[2])+' mein koi sale nahi mili.</p>';_srTxt='';return}
+    _srTxt='*'+storeName+'* — Staff ki sale ('+r[2]+')\nKul: '+T.bills+' bill · Rs '+fmt(T.sale)+(ow?' · Munafa Rs '+fmt(T.profit):'')+'\n';
+    let h=`<div class="list-item" style="display:block;border-width:2px"><div style="font-size:12px;color:var(--sub-text)">${esc(r[2])} · sab staff mila kar</div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px"><b style="font-size:22px">Rs ${fmt(T.sale)}</b><span>${T.bills} bill</span></div>${ow?`<div style="margin-top:4px;color:var(--sub-text)">Munafa: <b style="color:var(--text-color)">Rs ${fmt(T.profit)}</b></div>`:''}</div>`;
+    list.forEach((s,ix)=>{
+      const pc=T.sale>0?Math.round(s.sale/T.sale*100):0,its=Object.entries(s.items).sort((x,y)=>y[1].s-x[1].s);
+      _srTxt+='\n'+(ix+1)+'. '+s.name+': Rs '+fmt(s.sale)+' ('+s.bills+' bill, '+pc+'%)'+(ow?' · munafa Rs '+fmt(s.profit):'');
+      h+=`<div class="list-item" style="display:block;margin-top:10px"><div style="display:flex;gap:10px;align-items:center">${avtHtml(s.name)}<div style="flex:1;min-width:0"><b>${ix===0&&list.length>1?'🏆 ':''}${esc(s.name)}</b><div style="font-size:12px;color:var(--sub-text)">${s.bills} bill${s.ret?' · '+s.ret+' wapas':''}</div></div><div style="text-align:right"><b>Rs ${fmt(s.sale)}</b>${ow?`<div style="font-size:12px;color:var(--sub-text)">munafa ${fmt(s.profit)}</div>`:''}</div></div>
+      <div style="height:6px;border-radius:4px;background:var(--bg-color);margin:10px 0 4px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--text-color)"></div></div><div style="font-size:12px;color:var(--sub-text)">Kul sale ka ${pc}%</div>${stTHtml(s,p,ow)}
+      <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:13px">Kya kya becha (${its.length} items)</summary>${its.slice(0,40).map(([n,v])=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--border-color);font-size:13px"><span style="min-width:0;word-break:break-word">${esc(n)} <small style="color:var(--sub-text)">× ${fmt(v.q)}</small></span><span style="white-space:nowrap">Rs ${fmt(v.s)}${ow?` <small style="color:var(--sub-text)">(+${fmt(v.p)})</small>`:''}</span></div>`).join('')}${its.length>40?'<small style="color:var(--sub-text)">…aur '+(its.length-40)+' items</small>':''}</details></div>`;
+    });
+    h+='<button class="btn" style="margin-top:14px" onclick="staffRepShare()">📤 WhatsApp par bhejein</button>';
+    out.innerHTML=h;
+  }catch(e){console.warn('staffRep',e);out.innerHTML='<p>⚠️ Load nahi ho saka. Dobara koshish karein.</p><button class="btn" onclick="staffRepLoad(document.getElementById(\'sr-p\').value)">Dobara</button>'}
+}
+function staffRepShare(){if(!_srTxt)return;if(navigator.share)navigator.share({text:_srTxt}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(_srTxt),'_blank')}
+/* ===== p89: Staff target + best staff, purane bills ka search, Masla batayein ===== */
+var _stT={};
+async function stTLoad(){try{const sn=await fb.F.getDoc(dref('meta','store'));_stT=(sn.exists()&&sn.data().stTargets)||{}}catch(e){}}
+function stTSet(uid,name){
+  if(!can('Owner'))return;
+  const cur=_stT[uid]||'';const v=prompt(name+' ka mahine ka target (Rs). 0 likhein to hat jayega:',cur);
+  if(v===null)return;const n=fmt(num(v));if(n<0||n>1e9)return alert('Sahi raqam likhein.');
+  if(n>0)_stT[uid]=n;else delete _stT[uid];
+  wr(fb.F.setDoc(dref('meta','store'),{stTargets:_stT},{merge:true}));toast('Target save ✓');
+  const p=document.getElementById('sr-p');staffRepLoad(p?p.value:'month');
+}
+function stTHtml(s,p,ow){
+  const t=_stT[s.uid]||0;let h='';
+  if(t>0){const pc=Math.min(100,Math.round(s.sale/t*100)),done=s.sale>=t;
+    h+=`<div style="margin-top:10px;font-size:12px;display:flex;justify-content:space-between"><span>🎯 Target Rs ${fmt(t)}</span><b>${Math.round(s.sale/t*100)}%${done?' ✅':''}</b></div><div style="height:6px;border-radius:4px;background:var(--bg-color);margin-top:4px;overflow:hidden;border:1px solid var(--border-color)"><div style="height:100%;width:${pc}%;background:${done?'#10b981':'var(--text-color)'}"></div></div>`+(done?'':`<div style="font-size:12px;color:var(--sub-text);margin-top:3px">Baqi Rs ${fmt(t-s.sale)}</div>`);
+  }
+  if(ow&&s.uid&&s.uid!=='?')h+=`<button type="button" class="edit-btn" style="margin-top:8px" onclick="stTSet('${esc(s.uid)}','${esc(s.name).replace(/'/g,'')}')">🎯 ${t>0?'Target badlein':'Target lagayein'}</button>`;
+  return h;
+}
+/* ---- purane bills ka search ---- */
+function billSearch(){
+  if(!can('Owner','Manager'))return;
+  const a=dayKey(new Date(Date.now()-90*864e5)),z=dayKey();
+  openInfo('🔎 Purana bill dhoondein',`<div style="text-align:left"><input id="bs-q" class="input-box" placeholder="Customer, item, IMEI ya bill number" style="margin-bottom:8px" onkeydown="if(event.key==='Enter')billSearchGo()">
+  <div style="display:flex;gap:8px;margin-bottom:8px"><input id="bs-a" type="date" class="input-box" value="${a}"><input id="bs-z" type="date" class="input-box" value="${z}"></div>
+  <button class="btn" onclick="billSearchGo()">Dhoondein</button><div id="bs-out" style="margin-top:12px"></div></div>`);
+}
+async function billSearchGo(){
+  const q=document.getElementById('bs-q').value.trim().toLowerCase(),a=document.getElementById('bs-a').value,z=document.getElementById('bs-z').value,out=document.getElementById('bs-out');
+  if(!a||!z||a>z)return alert('Tareekh sahi chunein.');
+  if(!navigator.onLine){out.innerHTML='<p>🟠 Internet chalu karein.</p>';return}
+  out.innerHTML='<p style="color:var(--sub-text)">Dhoond raha hoon…</p>';
+  try{
+    const f=fb.F,sn=await f.getDocs(f.query(ccol('transactions'),f.where('day','>=',a),f.where('day','<=',z),f.limit(5000)));
+    const num0=q.replace(/\D/g,''),rows=[];
+    sn.forEach(d=>{const t=Object.assign({id:d.id},d.data());if(t.type!=='SELL')return;
+      const hay=(String(t.customer||'')+' '+String(t.buyer||'')+' '+String(t.itemName||'')+' '+String(t.byName||'')+' '+fmtBill(t.billNo)).toLowerCase();
+      if(!q||hay.includes(q)||(num0&&String(t.billNo)===String(+num0)))rows.push(t)});
+    rows.sort((x,y)=>(y.ts||0)-(x.ts||0));
+    if(!rows.length){out.innerHTML='<p>Koi bill nahi mila.</p>';return}
+    rows.slice(0,60).forEach(t=>{_extraTx[t.id]=t});
+    out.innerHTML='<div style="font-size:12px;color:var(--sub-text);margin-bottom:6px">'+rows.length+' bill mile'+(rows.length>60?' (pehle 60 dikha raha hoon)':'')+'</div>'+rows.slice(0,60).map(t=>`<div class="list-item" style="display:block;margin-top:8px" onclick="reprintBill('${t.id}')"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(fmtBill(t.billNo))}${t.returned?' <small style="color:#ef4444">(wapas)</small>':''}</b><b>Rs ${fmt(t.price)}</b></div><div style="font-size:12px;color:var(--sub-text);margin-top:2px">${esc(t.day||'')} · ${esc(t.customer||t.buyer||'—')} · ${esc(t.byName||'')}</div><div style="font-size:13px;margin-top:4px;word-break:break-word">${esc(String(t.itemName||'').slice(0,120))}</div></div>`).join('');
+  }catch(e){console.warn('billSearch',e);out.innerHTML='<p>⚠️ Dhoond nahi ho saka. Dobara koshish karein.</p>'}
+}
+/* ---- Masla batayein ---- */
+function reportIssue(){
+  openInfo('📣 Masla batayein','<div style="text-align:left"><textarea id="ri-t" class="input-box" rows="4" placeholder="Kya masla hai? Kahan aur kya karne par hua?" style="margin-bottom:10px"></textarea><button class="btn" onclick="reportIssueSend()">📤 WhatsApp / Share par bhejein</button><p style="font-size:12px;color:var(--sub-text);margin-top:8px">Aap ke likhe masle ke saath phone ki detail (model, version) aur record hue masle khud jur jayenge. Koi password ya customer ka data nahi jata.</p></div>');
+}
+async function reportIssueSend(){
+  const d=(document.getElementById('ri-t').value||'').trim().slice(0,800);
+  if(!d)return alert('Pehle masla likhein.');
+  const rows=await diagInfo(),cr=crashLoad();
+  const t='MultiShop — masla\n'+d+'\n\n'+rows.map(r=>r[0]+': '+r[1]).join('\n')+(cr.length?'\n\nRecord hue masle:\n'+cr.slice(0,5).map(x=>new Date(x.t).toLocaleString('en-GB')+' '+x.m).join('\n'):'');
+  if(navigator.share)navigator.share({title:'MultiShop masla',text:t}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+}
+(function(){
+  const _rq=renderQuick;
+  renderQuick=function(){
+    _rq.apply(this,arguments);
+    if(!can('Owner','Manager'))return;
+    try{const g=document.getElementById('quick-grid');if(!g||g.querySelector('.q-bsearch'))return;
+      const h='<button class="q-btn q-bsearch" onclick="billSearch()"><span class="q-ic" style="background:rgba(14,165,233,.2)">🔎</span><span>Purana bill</span></button>';
+      const m=g.querySelector('.q-more');if(m)m.insertAdjacentHTML('beforebegin',h);else g.insertAdjacentHTML('beforeend',h)}catch(e){}
+  };
+})();
+/* ===== p90: iOS style switch ===== */
+function iosOn(){try{return localStorage.getItem('ms_ios')!=='0'}catch(e){return true}}
+function setIos(on){try{localStorage.setItem('ms_ios',on?'1':'0')}catch(e){}document.body.classList.toggle('ios',!!on);const c=document.getElementById('ios-chk');if(c)c.checked=!!on}
+(function(){setIos(iosOn())})();
 </script>
 </body>
 </html>
