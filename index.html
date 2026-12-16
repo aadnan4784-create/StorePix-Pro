@@ -734,6 +734,26 @@ body.ios .settings-header h2{font-size:28px!important;font-weight:800;letter-spa
 body.ios .tp-head b{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--sub-text);font-weight:600}
 body.ios .tp-head small{display:none}
 @media(prefers-reduced-motion:reduce){body.ios *{transition:none!important}}
+
+/* ===== p91: sliding glass lens ===== */
+body.ios #dashboard-screen .bottom-nav{position:fixed}
+#nav-lens{display:none}
+body.ios #nav-lens{display:block;position:absolute;left:0;top:0;border-radius:24px;pointer-events:none;z-index:0;opacity:0;
+ background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.18));
+ border:.5px solid rgba(255,255,255,.7);
+ box-shadow:inset 0 1px 1px rgba(255,255,255,.9),inset 0 -6px 12px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.18);
+ -webkit-backdrop-filter:blur(6px) saturate(200%);backdrop-filter:blur(6px) saturate(200%);
+ transition:transform .5s cubic-bezier(.3,1.55,.5,1),width .45s cubic-bezier(.3,1.4,.5,1),height .3s,opacity .25s,background .2s}
+body.ios.dark-theme #nav-lens{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.08));border-color:rgba(255,255,255,.35);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 6px 18px rgba(0,0,0,.5)}
+body.ios #nav-lens.prs{background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.3));transition:transform .28s cubic-bezier(.3,1.4,.5,1),width .25s,opacity .2s}
+body.ios.dark-theme #nav-lens.prs{background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.14))}
+body.ios .bottom-nav button{position:relative;z-index:1}
+body.ios .bottom-nav button.active,body.ios.light-theme .bottom-nav button.active,body.ios.dark-theme .bottom-nav button.active{background:transparent!important;color:var(--text-color)!important;font-weight:700}
+body.ios .bottom-nav button.active .ni{transform:scale(1.12)}
+body.ios .bottom-nav #tab-sell.active{background:transparent!important}
+body.ios #tab-sell .ni{background:transparent!important;color:inherit!important;box-shadow:none!important;width:auto!important;height:auto!important;border-radius:0!important;margin:0!important;filter:none!important}
+body.ios #tab-sell .ni *{color:inherit!important}
+
 </style>
 </head>
 <body class="dark-theme">
@@ -2996,7 +3016,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2027-01-17';
+const APP_VER='2027-01-18';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -10467,6 +10487,41 @@ async function reportIssueSend(){
 function iosOn(){try{return localStorage.getItem('ms_ios')!=='0'}catch(e){return true}}
 function setIos(on){try{localStorage.setItem('ms_ios',on?'1':'0')}catch(e){}document.body.classList.toggle('ios',!!on);const c=document.getElementById('ios-chk');if(c)c.checked=!!on}
 (function(){setIos(iosOn())})();
+/* ===== p91: neeche ki bar — sliding glass lens + ungli se ghumana (Apple Music jaisa) ===== */
+function navEl(){return document.querySelector('#dashboard-screen .bottom-nav')}
+function navLens(pressed){
+  const n=navEl();if(!n)return;
+  let L=document.getElementById('nav-lens');
+  if(!L){L=document.createElement('i');L.id='nav-lens';n.insertBefore(L,n.firstChild)}
+  const b=window._lensTo||n.querySelector('button.active');
+  if(!b||b.offsetWidth===0||!document.body.classList.contains('ios')){L.style.opacity='0';return}
+  L.style.opacity='1';
+  L.style.width=(b.offsetWidth-4)+'px';L.style.height=(b.offsetHeight-6)+'px';
+  L.style.transform='translate('+(b.offsetLeft+2)+'px,'+(b.offsetTop+3)+'px) scale('+(pressed?1.14:1)+')';
+  L.classList.toggle('prs',!!pressed);
+}
+(function(){
+  const _st=showTab;
+  showTab=function(){const r=_st.apply(this,arguments);window._lensTo=null;setTimeout(navLens,30);return r};
+  window.addEventListener('resize',()=>navLens());
+  const start=()=>{
+    const n=navEl();if(!n)return setTimeout(start,500);
+    try{new MutationObserver(()=>{if(!window._lensDrag)navLens()}).observe(n,{subtree:true,attributes:true,attributeFilter:['class','style']})}catch(e){}
+    const at=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.closest&&e.closest('.bottom-nav button')};
+    let moved=false,first=null;
+    n.addEventListener('touchstart',e=>{const t=e.touches[0];first=at(t.clientX,t.clientY);moved=false;window._lensDrag=true;window._lensTo=first;navLens(true)},{passive:true});
+    n.addEventListener('touchmove',e=>{const t=e.touches[0],b=at(t.clientX,t.clientY);if(b&&b!==window._lensTo){window._lensTo=b;moved=true;navLens(true)}},{passive:true});
+    const end=e=>{
+      const b=window._lensTo;window._lensDrag=false;
+      if(moved&&b&&b!==first){e.preventDefault&&e.preventDefault();window._lensTo=null;b.click()}
+      else window._lensTo=null;
+      navLens(false);
+    };
+    n.addEventListener('touchend',end);n.addEventListener('touchcancel',()=>{window._lensDrag=false;window._lensTo=null;navLens(false)});
+    setTimeout(navLens,300);
+  };
+  start();
+})();
 </script>
 </body>
 </html>
