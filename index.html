@@ -782,6 +782,21 @@ body.plain #dashboard-screen .bottom-nav button.active{box-shadow:inset 0 3px 0 
 body.plain .bottom-nav button.active::before{display:none}
 
 body.plain .nav-pill{display:none!important}
+
+/* ===== p95: Get Started / login screen: jagah par khadi, hilti nahi, neeche safed patti nahi ===== */
+#login-screen{position:fixed!important;top:0;left:0;right:0;bottom:0;width:100%;height:100vh;height:100dvh;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:none;touch-action:pan-y;-webkit-overflow-scrolling:auto;box-sizing:border-box;align-items:flex-start!important;background-color:#0b0b0c}
+#login-screen>.container{margin:auto!important}
+html,body{overscroll-behavior-y:none}
+@media (max-height:820px){
+ #login-screen{padding:12px!important}
+ #login-screen .container{padding:20px 22px!important}
+ #login-screen .logo{margin-bottom:12px!important}
+ #login-screen .brand-mark{width:78px!important;height:78px!important;margin-bottom:8px!important}
+ #login-screen .logo h1{font-size:30px!important}
+ #login-screen .tagline{margin-bottom:10px!important;font-size:15px!important;line-height:1.45!important}
+ #login-screen .btn-start{padding:16px!important}
+ #login-screen .lang-chip{padding:8px 14px!important}
+}
 </style>
 </head>
 <body class="dark-theme">
@@ -3044,7 +3059,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2027-01-21';
+const APP_VER='2027-01-22';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
