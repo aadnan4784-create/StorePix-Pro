@@ -754,6 +754,34 @@ body.ios .bottom-nav #tab-sell.active{background:transparent!important}
 body.ios #tab-sell .ni{background:transparent!important;color:inherit!important;box-shadow:none!important;width:auto!important;height:auto!important;border-radius:0!important;margin:0!important;filter:none!important}
 body.ios #tab-sell .ni *{color:inherit!important}
 
+
+/* ===== p94: Sada look (default) — body.plain: koi glass nahi, sab saaf aur seedha ===== */
+body.plain{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+body.plain #nav-lens{display:none!important}
+body.plain #dashboard-screen .bottom-nav,body.plain .bottom-nav{border-top:1px solid var(--border-color)!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--card-bg)!important;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))!important;gap:0!important}
+body.plain .bottom-nav button{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--sub-text)!important;position:relative;font-weight:500}
+body.plain .bottom-nav button.active,body.plain.light-theme .bottom-nav button.active,body.plain.dark-theme .bottom-nav button.active{background:transparent!important;color:var(--text-color)!important;font-weight:700}
+body.plain .bottom-nav button.active::before{content:'';position:absolute;top:-6px;left:24%;right:24%;height:3px;border-radius:0 0 3px 3px;background:var(--text-color)}
+body.plain .bottom-nav button.active .ni{transform:none}
+body.plain #tab-sell .ni{background:transparent!important;color:inherit!important;box-shadow:none!important;width:auto!important;height:auto!important;border-radius:0!important;margin:0!important;filter:none!important}
+body.plain #tab-sell .ni *{color:inherit!important}
+body.plain .content{padding-bottom:84px}
+body.plain #floating-cart{bottom:84px}
+body.plain .navbar,body.plain #dashboard-screen .navbar{background:var(--card-bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom:1px solid var(--border-color)!important;box-shadow:none!important}
+body.plain .card,body.plain .stat-box,body.plain .settings-card,body.plain .list-item,body.plain .tp-card{border-radius:12px!important;box-shadow:none!important;border:1px solid var(--border-color)!important;background:var(--card-bg)!important}
+body.plain .hero{border-radius:14px!important;box-shadow:none!important}
+body.plain .btn,body.plain .btn-start{border-radius:10px!important;box-shadow:none!important}
+body.plain .overlay{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(0,0,0,.5)!important}
+body.plain *{text-shadow:none!important}
+body.plain .q-btn{box-shadow:none!important}
+
+body.plain .navbar h2,body.plain .navbar-left h2,body.plain.light-theme .navbar h2,body.plain.light-theme .navbar-left span,body.plain .navbar-left span{color:var(--text-color)!important}
+body.plain .navbar-left span{color:var(--sub-text)!important}
+body.plain #dashboard-screen .bottom-nav button,body.plain #dashboard-screen .bottom-nav button.active{background:transparent!important;border-radius:0!important}
+body.plain #dashboard-screen .bottom-nav button.active{box-shadow:inset 0 3px 0 var(--text-color)!important;color:var(--text-color)!important}
+body.plain .bottom-nav button.active::before{display:none}
+
+body.plain .nav-pill{display:none!important}
 </style>
 </head>
 <body class="dark-theme">
@@ -1701,7 +1729,7 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
   <div class="theme-option-card" id="theme-light" onclick="setAppTheme('light')"><span>☀️ Light Mode</span><div class="radio-circle" id="radio-light"></div></div>
   <div class="theme-option-card active" id="theme-dark" onclick="setAppTheme('dark')"><span>🌙 Dark Mode</span><div class="radio-circle" id="radio-dark">✓</div></div>
   <div class="theme-option-card" id="theme-auto" onclick="setAppTheme('auto')"><span>📱 Phone ke mutabiq</span><div class="radio-circle" id="radio-auto"></div></div>
-  <div class="settings-card" style="margin-top:18px"><label style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0"><span><b>iOS jaisa look</b><br><small style="color:var(--sub-text)">Glass bar, gol buttons, naram cards</small></span><input type="checkbox" id="ios-chk" checked onchange="setIos(this.checked)"></label></div>
+  <div class="settings-card" style="margin-top:18px"><label style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0"><span><b>iOS glass look</b><br><small style="color:var(--sub-text)">Band = sada look. On = glass bar, gol buttons</small></span><input type="checkbox" id="ios-chk" onchange="setIos(this.checked)"></label></div>
   <div class="settings-card-title" style="margin-top:18px">Text ka size</div>
   <div class="ts-row"><button id="ts-s" onclick="setTextSize('s')">Chhota</button><button id="ts-n" class="active" onclick="setTextSize('n')">Normal</button><button id="ts-l" onclick="setTextSize('l')">Bada</button><button id="ts-x" onclick="setTextSize('x')">Bohat bada</button></div>
 </div>
@@ -3016,7 +3044,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2027-01-18';
+const APP_VER='2027-01-21';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -6896,6 +6924,7 @@ function deleteInventoryItem(name){
   if(!confirm('"'+name+'" delete karna hai?'))return;
   delete cartItems[name];updateFloatingCart();
   const snap=Object.assign({},it);delete snap.id;
+  try{trashPut('product',name,it.id,snap)}catch(e){}
   wr(fb.F.deleteDoc(dref('products',it.id)));
   audit('Product delete kiya',name+' (stock '+it.qty+')');
   undoBar('"'+name+'" delete hua',()=>{wr(fb.F.setDoc(dref('products',it.id),snap));audit('Product wapas kiya',name);toast('Product wapas aa gaya ✓')});
@@ -8004,6 +8033,7 @@ function deleteCustomer(name){
   const c=customers[name];if(!c)return;
   if(!confirm(name+' ko delete karna hai?'))return;
   const snap=Object.assign({},c);delete snap.id;
+  try{trashPut('customer',name,c.id,snap)}catch(e){}
   wr(fb.F.deleteDoc(dref('customers',c.id)));
   audit('Customer delete',name+' (udhaar Rs '+fmt(c.balance||0)+')');
   undoBar('"'+name+'" delete hua',()=>{wr(fb.F.setDoc(dref('customers',c.id),snap));audit('Customer wapas kiya',name);toast('Customer wapas aa gaya ✓')});
@@ -10484,8 +10514,8 @@ async function reportIssueSend(){
   };
 })();
 /* ===== p90: iOS style switch ===== */
-function iosOn(){try{return localStorage.getItem('ms_ios')!=='0'}catch(e){return true}}
-function setIos(on){try{localStorage.setItem('ms_ios',on?'1':'0')}catch(e){}document.body.classList.toggle('ios',!!on);const c=document.getElementById('ios-chk');if(c)c.checked=!!on}
+function iosOn(){try{return localStorage.getItem('ms_ios')==='1'}catch(e){return false}}
+function setIos(on){try{localStorage.setItem('ms_ios',on?'1':'0')}catch(e){}document.body.classList.toggle('ios',!!on);document.body.classList.toggle('plain',!on);const c=document.getElementById('ios-chk');if(c)c.checked=!!on}
 (function(){setIos(iosOn())})();
 /* ===== p91: neeche ki bar — sliding glass lens + ungli se ghumana (Apple Music jaisa) ===== */
 function navEl(){return document.querySelector('#dashboard-screen .bottom-nav')}
@@ -10521,6 +10551,234 @@ function navLens(pressed){
     setTimeout(navLens,300);
   };
   start();
+})();
+/* ===== p92: Tijarat ki samajh + live sync + announcement + what's new ===== */
+const _wa=(ph,t)=>'https://wa.me/'+String(ph||'').replace(/\D/g,'').replace(/^0/,'92')+'?text='+encodeURIComponent(t);
+const _sells=()=>transactionHistory.filter(t=>t.type==='SELL'&&!t.returned);
+function inProfit(){
+  const m={};_sells().forEach(t=>(t.items||[]).forEach(i=>{const o=m[i.name]||(m[i.name]={n:i.name,q:0,p:0,s:0});o.q+=i.qty||0;o.s+=(i.price||0)*(i.qty||0);o.p+=((i.price||0)-(i.cost||0))*(i.qty||0)}));
+  return Object.values(m).sort((a,b)=>b.p-a.p);
+}
+function inDead(){
+  const sold=new Set();_sells().forEach(t=>(t.items||[]).forEach(i=>sold.add(i.name)));
+  return Object.values(inventoryStock).filter(p=>p.qty>0&&!sold.has(p.name)).sort((a,b)=>(b.qty*b.costPrice)-(a.qty*a.costPrice));
+}
+function inPairs(){
+  const m={};_sells().forEach(t=>{const n=[...new Set((t.items||[]).map(i=>i.name))].sort();for(let i=0;i<n.length;i++)for(let j=i+1;j<n.length;j++){const k=n[i]+' + '+n[j];m[k]=(m[k]||0)+1}});
+  return Object.entries(m).filter(e=>e[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,8);
+}
+function inChurn(){
+  return Object.values(customers).filter(c=>c.last&&daysSince(c.last)>=30&&(c.visits||0)>=2).sort((a,b)=>daysSince(b.last)-daysSince(a.last)).slice(0,30);
+}
+function favOf(n){
+  const m={};sellsOf(n).filter(t=>!t.returned).forEach(t=>(t.items||[]).forEach(i=>m[i.name]=(m[i.name]||0)+(i.qty||0)));
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]);
+}
+function todayReport(){
+  const d=dayKey(),l=_sells().filter(t=>t.day===d),s=l.reduce((a,t)=>a+(t.price||0),0),p=l.reduce((a,t)=>a+(t.profit||0),0);
+  const ex=(expList||[]).filter(e=>e.day===d).reduce((a,e)=>a+(e.amount||0),0);
+  const ud=Object.values(customers).reduce((a,c)=>a+Math.max(0,c.balance||0),0);
+  return `📊 ${storeName||'Dukaan'} — ${d}\nBills: ${l.length}\nSale: Rs ${fmt(s)}\nMunafa: Rs ${fmt(p)}\nKharcha: Rs ${fmt(ex)}\nAsli munafa: Rs ${fmt(p-ex)}\nKul udhaar baqi: Rs ${fmt(ud)}`;
+}
+function shareText(t){if(navigator.share)navigator.share({text:t}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}
+function openInsights(){
+  if(!can('Owner','Manager'))return;
+  const pr=inProfit(),top=pr.slice(0,8),low=pr.filter(x=>x.p<=0).slice(0,5),dead=inDead().slice(0,10),pa=inPairs(),ch=inChurn();
+  const row=(a,b)=>`<div class="list-item" style="margin-bottom:6px"><div>${a}</div><div style="text-align:right">${b}</div></div>`;
+  const sec=(t)=>`<div style="font-weight:800;margin:14px 0 6px">${t}</div>`;
+  const mx=Math.max(1,...top.map(x=>x.p));
+  let h=`<small style="color:var(--sub-text)">Pichle ${Math.min(200,transactionHistory.length)} bills ke hisab se.</small>`;
+  h+=sec('💰 Sab se zyada munafa dene wali cheezein');
+  h+=top.length?top.map(x=>`<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${esc(x.n)}</span><b>Rs ${fmt(x.p)}</b></div><div style="height:7px;border-radius:6px;background:rgba(150,150,150,.2)"><div style="height:7px;border-radius:6px;width:${Math.max(4,x.p/mx*100)}%;background:var(--ac)"></div></div></div>`).join(''):'<small>Abhi bills kam hain.</small>';
+  if(low.length)h+=sec('⚠️ Nafa nahi / nuqsan')+low.map(x=>row(esc(x.n),`<b style="color:#ef4444">Rs ${fmt(x.p)}</b>`)).join('');
+  h+=sec('🧊 Dead stock (in bills mein nahi bika)');
+  h+=dead.length?dead.map(x=>row(esc(x.name)+'<br><small>'+x.qty+' pada hai</small>','Rs '+fmt(x.qty*x.costPrice)+'<br><small>phansa paisa</small>')).join(''):'<small>Sab maal bik raha hai 👍</small>';
+  h+=sec('🔗 Aksar saath bikne wali cheezein');
+  h+=pa.length?pa.map(e=>row(esc(e[0]),'<b>'+e[1]+'</b> baar')).join(''):'<small>Abhi itne bills nahi.</small>';
+  h+=sec('💤 Jo customer 30+ din se nahi aaye');
+  h+=ch.length?ch.map(c=>row(esc(c.name)+'<br><small>'+daysSince(c.last)+' din se nahi aaya</small>',c.phone?`<a href="${_wa(c.phone,'Salam '+c.name+'! Kaafi din hogaye aap hamari dukaan par nahi aaye. Aap ka intezar hai 🙂 — '+(storeName||''))}" target="_blank" class="btn btn-sm" style="text-decoration:none">📲 Yaad dilayein</a>`:'<small>number nahi</small>')).join(''):'<small>Koi nahi 👍</small>';
+  h+=sec('🎉 Sab customers ko offer / tehwar message');
+  h+=`<textarea id="fest-msg" class="input-box" rows="3" placeholder="Maslan: Eid Mubarak! Is hafte sab cheezon par 10% chhoot 🎁"></textarea><button class="btn btn-sm" onclick="festList()">Customers ki list banayein</button><div id="fest-list" style="margin-top:8px"></div>`;
+  h+=sec('📤 Bhejna / Export');
+  h+=`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm" onclick="shareText(todayReport())">📲 Aaj ki report</button><button class="btn btn-sm" onclick="exportProdCSV()">📦 Maal (Excel)</button><button class="btn btn-sm" onclick="exportCustCSV()">👥 Customers (Excel)</button><button class="btn btn-sm" onclick="exportSalesCSV()">🧾 Bills (Excel)</button><button class="btn btn-sm" onclick="lastBillImage()">🖼 Aakhri bill ki photo</button><button class="btn btn-sm" onclick="ledgerPick()">📄 Customer hisaab (PDF)</button></div>`;
+  openInfo('🧠 Tijarat ki samajh',h);
+}
+function festList(){
+  const m=(document.getElementById('fest-msg').value||'').trim();if(!m)return toast('Pehle message likhein');
+  const l=Object.values(customers).filter(c=>c.phone);
+  document.getElementById('fest-list').innerHTML=l.length?l.map(c=>`<div class="list-item" style="margin-bottom:5px"><span>${esc(c.name)}</span><a class="btn btn-sm" style="text-decoration:none" target="_blank" href="${_wa(c.phone,m)}" onclick="this.style.opacity=.4">📲 Bhejein</a></div>`).join(''):'<small>Kisi customer ka number save nahi.</small>';
+}
+const _csv=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+function exportProdCSV(){let c='\ufeffName,Code,Cost,Sell,Qty,Category\n';Object.values(inventoryStock).forEach(p=>c+=[p.name,p.code,p.costPrice,p.sellPrice,p.qty,p.category].map(_csv).join(',')+'\n');download('maal_'+dayKey()+'.csv',c,'text/csv')}
+function exportCustCSV(){let c='\ufeffName,Phone,Udhaar,Points,Last visit\n';Object.values(customers).forEach(p=>c+=[p.name,p.phone,p.balance,p.points,p.last].map(_csv).join(',')+'\n');download('customers_'+dayKey()+'.csv',c,'text/csv')}
+function ledgerPick(){
+  const l=Object.values(customers).sort((a,b)=>(b.balance||0)-(a.balance||0)).slice(0,60);
+  openInfo('📄 Kis customer ka hisaab?',l.map(c=>`<div class="list-item" style="margin-bottom:5px;cursor:pointer" data-n="${esc(c.name)}" onclick="ledgerPrint(this.dataset.n)"><span>${esc(c.name)}</span><b>Rs ${fmt(c.balance||0)}</b></div>`).join('')||'Koi customer nahi');
+}
+function ledgerPrint(n){
+  const l=sellsOf(n).filter(t=>!t.returned).sort((a,b)=>(a.ts||0)-(b.ts||0)),c=customers[n]||{};
+  const w=window.open('','_blank');if(!w)return toast('Popup allow karein');
+  w.document.write(`<html><head><meta charset="utf-8"><title>${esc(n)}</title><style>body{font-family:sans-serif;padding:18px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left;font-size:13px}</style></head><body><h2>${esc(storeName||'')}</h2><h3>Hisaab: ${esc(n)}</h3><p>Udhaar baqi: <b>Rs ${fmt(c.balance||0)}</b></p><table><tr><th>Tareekh</th><th>Cheezein</th><th>Rs</th></tr>${l.map(t=>`<tr><td>${esc(String(t.day||''))}</td><td>${esc(String(t.itemName||'').slice(0,80))}</td><td>${fmt(t.price||0)}</td></tr>`).join('')}</table><script>setTimeout(()=>print(),400)<\/script></body></html>`);w.document.close();
+}
+function lastBillImage(){
+  const t=_sells()[0];if(!t)return toast('Koi bill nahi');
+  const L=[storeName||'MultiShop','Bill '+(t.billNo||''),String(t.date||t.day||''),'------------------------'].concat((t.items||[]).map(i=>i.name+'  x'+i.qty+'  '+fmt((i.price||0)*(i.qty||0)))).concat(['------------------------','Kul: Rs '+fmt(t.price||0),(t.method||''),'Shukriya! 🙏']);
+  const c=document.createElement('canvas');c.width=520;c.height=70+L.length*34;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#111';x.font='bold 24px sans-serif';
+  L.forEach((s,i)=>{x.font=(i===0||s.startsWith('Kul'))?'bold 26px sans-serif':'22px sans-serif';x.fillText(s.slice(0,34),24,50+i*34)});
+  c.toBlob(b=>{const f=new File([b],'bill.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='bill.png';a.click()}});
+}
+/* customer ki pasand bill ke waqt */
+(function(){
+  if(typeof custHint!=='function')return;const _ch=custHint;
+  custHint=function(inId,outId){_ch.apply(this,arguments);
+    try{const o=document.getElementById(outId),n=(document.getElementById(inId).value||'').trim();
+      if(o&&o.style.display!=='none'&&customers[n]){const f=favOf(n);if(f.length)o.innerHTML+='<br>❤️ Aksar leta hai: '+f.map(esc).join(', ')}}catch(e){}};
+})();
+/* sale par halka sa tick + vibration */
+(function(){
+  if(typeof completeCartSale!=='function')return;const _c=completeCartSale;
+  completeCartSale=function(){const n=transactionHistory.length,t0=Date.now();const r=_c.apply(this,arguments);
+    setTimeout(()=>{try{if(Object.keys(cartItems).length===0){navigator.vibrate&&navigator.vibrate(35);const C=window.AudioContext||window.webkitAudioContext,c=new C(),o=c.createOscillator(),g=c.createGain();o.frequency.value=1040;g.gain.value=.07;o.connect(g);g.connect(c.destination);o.start();setTimeout(()=>{try{o.stop();c.close()}catch(e){}},90)}}catch(e){}},500);return r};
+})();
+/* quick button */
+(function(){
+  const _rq=renderQuick;
+  renderQuick=function(){_rq.apply(this,arguments);if(!can('Owner','Manager'))return;
+    try{const g=document.getElementById('quick-grid');if(!g||g.querySelector('.q-insight'))return;
+      const h='<button class="q-btn q-insight" onclick="openInsights()"><span class="q-ic" style="background:rgba(236,72,153,.22)">🧠</span><span>Tijarat ki samajh</span></button>';
+      const m=g.querySelector('.q-more');if(m)m.insertAdjacentHTML('beforebegin',h);else g.insertAdjacentHTML('beforeend',h)}catch(e){}};
+})();
+/* ===== Live sync: doosre phone ki bikri foran + offline/online khabar ===== */
+(function(){
+  let started='',first=true;
+  window.addEventListener('offline',()=>toast('📴 Internet nahi. Bikri phone mein save hogi, net aate hi sync.'));
+  window.addEventListener('online',()=>toast('✅ Internet wapis. Sab sync ho raha hai.'));
+  setInterval(()=>{
+    try{
+      if(!fb||!fb.db||!fb.F||!activeOwnerUid||!currentUid||started===activeOwnerUid||!document.body.classList.contains('logged-in')&&false)return;
+      if(typeof ccol!=='function')return;
+      started=activeOwnerUid;first=true;
+      unsubs.push(fb.F.onSnapshot(fb.F.query(ccol('transactions'),fb.F.orderBy('ts','desc'),fb.F.limit(1)),s=>{
+        if(first){first=false;return}
+        s.docChanges().forEach(ch=>{if(ch.type!=='added')return;const d=ch.doc.data();
+          if(d.by&&d.by!==currentUid&&!ch.doc.metadata.hasPendingWrites&&d.type==='SELL'){toast('🔔 '+(d.byName||'Doosre phone')+' ne bill banaya: Rs '+fmt(d.price||0));try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}});
+      },()=>{}));
+    }catch(e){}
+  },2500);
+})();
+/* ===== Admin announcement + maintenance + feature switch ===== */
+function adminAnnLoad(){
+  fb.F.getDoc(fb.F.doc(fb.db,'app','announce')).then(s=>{const d=s.exists()?s.data():{};const m=document.getElementById('ann-msg');if(m)m.value=d.msg||'';const k=document.getElementById('ann-maint');if(k)k.checked=!!d.maint;const o=document.getElementById('ann-off');if(o)o.value=(d.off||[]).join(',')}).catch(()=>{});
+}
+function adminAnnSave(){
+  if(!isAdmin)return;
+  const msg=(document.getElementById('ann-msg').value||'').trim().slice(0,400),maint=document.getElementById('ann-maint').checked,off=(document.getElementById('ann-off').value||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,20);
+  fb.F.setDoc(fb.F.doc(fb.db,'app','announce'),{msg,maint,off,id:msg?String(Date.now()):'',ts:Date.now()}).then(()=>toast('✅ Sab dukandaaron ko chali gayi')).catch(e=>alert('Save nahi hua: '+e.message));
+}
+(function(){
+  const _oa=openAdminScreen;
+  openAdminScreen=function(){_oa.apply(this,arguments);
+    const s=document.getElementById('admin-sub-screen');if(s&&!document.getElementById('ann-card')){
+      s.insertAdjacentHTML('beforeend','<div class="settings-card" id="ann-card"><div class="settings-card-title">📢 Sab dukandaaron ko message / control</div><textarea id="ann-msg" class="input-box" rows="3" placeholder="Message (khali = koi message nahi)" style="margin-top:10px"></textarea><label style="display:flex;gap:8px;align-items:center;margin:8px 0;font-size:14px"><input type="checkbox" id="ann-maint"> Maintenance mode (app band, sirf message dikhe)</label><input id="ann-off" class="input-box" placeholder="Band karne wale buttons: insight,staffrep,billsearch"><button class="btn btn-sm" onclick="adminAnnSave()">Sab ko bhejein</button></div>')}
+    adminAnnLoad()};
+  let on=false;
+  setInterval(()=>{try{
+    if(on||!fb||!fb.db||!fb.F||!currentUid)return;on=true;
+    fb.F.onSnapshot(fb.F.doc(fb.db,'app','announce'),s=>{
+      const d=s.exists()?s.data():{};window._appOff=d.off||[];
+      document.querySelectorAll('.q-btn').forEach(b=>{b.style.display=(window._appOff||[]).some(k=>k&&b.className.indexOf('q-'+k)>=0)?'none':''});
+      let m=document.getElementById('maint-ov');
+      if(d.maint&&!isAdmin){if(!m){m=document.createElement('div');m.id='maint-ov';m.style.cssText='position:fixed;inset:0;z-index:99999;background:var(--bg-color);display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:18px';document.body.appendChild(m)}m.innerHTML='🛠<br><br>'+esc(d.msg||'Thori der mein wapas aate hain.')}
+      else if(m)m.remove();
+      if(d.msg&&!d.maint&&d.id){let seen='';try{seen=localStorage.getItem('ms_ann')}catch(e){}
+        if(seen!==d.id){try{localStorage.setItem('ms_ann',d.id)}catch(e){}openInfo('📢 Dukandaaron ke liye',`<div style="font-size:16px;line-height:1.6">${esc(d.msg)}</div>`)}}
+    },()=>{on=false});
+  }catch(e){on=false}},3000);
+})();
+/* ===== Naya kya hai ===== */
+(function(){
+  const NEW=['🧠 Tijarat ki samajh: munafa, dead stock, saath bikne wali cheezein','🔔 Doosre phone ki bikri foran dikhti hai','🍎 Neeche ki bar: glass lens, ungli se ghumayein','📢 Admin ka message sab dukandaaron tak'];
+  setTimeout(()=>{try{
+    if(!currentUid)return;let v='';try{v=localStorage.getItem('ms_seenver')}catch(e){}
+    if(v&&v!==APP_VER)openInfo('✨ Naya kya hai',NEW.map(x=>`<div class="list-item" style="margin-bottom:6px">${x}</div>`).join(''));
+    try{localStorage.setItem('ms_seenver',APP_VER)}catch(e){}
+  }catch(e){}},6000);
+})();
+
+/* ===== p93: Recycle bin + Bluetooth printer ===== */
+function trashPut(kind,name,oid,data){
+  const id=newId('trash');
+  wr(fb.F.setDoc(dref('trash',id),{kind,name:String(name).slice(0,80),oid,data,ts:Date.now(),by:currentUid||''}));
+}
+async function openTrash(){
+  if(!can('Owner','Manager'))return;
+  openInfo('🗑 Recycle bin','<div id="tr-body">Dekh raha hoon…</div>');
+  try{
+    const s=await fb.F.getDocs(ccol('trash')),old=Date.now()-30*864e5;let l=[];
+    s.docs.forEach(d=>{const x=Object.assign({id:d.id},d.data());if((x.ts||0)<old){wr(fb.F.deleteDoc(dref('trash',d.id)))}else l.push(x)});
+    l.sort((a,b)=>b.ts-a.ts);window._trash=l;
+    document.getElementById('tr-body').innerHTML=l.length?'<small style="color:var(--sub-text)">30 din baad khud saaf ho jata hai.</small>'+l.map((x,i)=>`<div class="list-item" style="margin-bottom:6px"><div>${x.kind==='product'?'📦':'👤'} <b>${esc(x.name)}</b><br><small>${new Date(x.ts).toLocaleDateString()}</small></div><button class="btn btn-sm" onclick="trashBack(${i})">↩️ Wapis</button></div>`).join(''):'Khali hai. Delete kiya hua maal ya customer yahan 30 din tak rehta hai.';
+  }catch(e){document.getElementById('tr-body').innerText='Nahi khul saka: '+e.message}
+}
+function trashBack(i){
+  const x=(window._trash||[])[i];if(!x)return;
+  const col=x.kind==='product'?'products':'customers';
+  if(x.kind==='product'&&inventoryStock[x.name])return alert('Is naam ka maal pehle se maujood hai.');
+  if(x.kind==='customer'&&customers[x.name])return alert('Is naam ka customer pehle se maujood hai.');
+  wr(fb.F.setDoc(dref(col,x.oid||newId(col)),x.data));
+  wr(fb.F.deleteDoc(dref('trash',x.id)));
+  audit('Recycle bin se wapis',x.name);toast('✅ '+x.name+' wapis aa gaya');openTrash();
+}
+(function(){
+  const _rq=renderQuick;
+  renderQuick=function(){_rq.apply(this,arguments);if(!can('Owner','Manager'))return;
+    try{const g=document.getElementById('quick-grid');if(!g||g.querySelector('.q-trash'))return;
+      const h='<button class="q-btn q-trash" onclick="openTrash()"><span class="q-ic" style="background:rgba(148,163,184,.25)">🗑</span><span>Recycle bin</span></button>';
+      const m=g.querySelector('.q-more');if(m)m.insertAdjacentHTML('beforebegin',h);else g.insertAdjacentHTML('beforeend',h)}catch(e){}};
+})();
+/* ---- Bluetooth thermal printer (ESC/POS, Android Chrome / APK) ---- */
+let _btp=null,_lastRc=null;
+(function(){const _f=fillReceipt;fillReceipt=function(r){_lastRc=r;return _f.apply(this,arguments)}})();
+const _asc=t=>String(t==null?'':t).normalize('NFKD').replace(/[^\x20-\x7e]/g,'?');
+async function btpConnect(){
+  if(!navigator.bluetooth)throw new Error('Is browser mein Bluetooth printer nahi chalta (Android Chrome ya APK use karein).');
+  const svc=['000018f0-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2','49535343-fe7d-4ae5-8fa9-9fafd205e455','0000ffe0-0000-1000-8000-00805f9b34fb'];
+  const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:svc});
+  const g=await d.gatt.connect();let ch=null;
+  for(const sv of await g.getPrimaryServices()){for(const c of await sv.getCharacteristics()){if(c.properties.write||c.properties.writeWithoutResponse){ch=c;break}}if(ch)break}
+  if(!ch)throw new Error('Is device mein likhne wali jagah nahi mili.');
+  _btp={d,ch};d.addEventListener('gattserverdisconnected',()=>{_btp=null});return _btp;
+}
+function btpBytes(r){
+  const W=32,line=(a,b)=>{a=_asc(a);b=_asc(b);return a.slice(0,Math.max(1,W-b.length-1)).padEnd(W-b.length)+b+'\n'};
+  let t='\x1b@\x1ba\x01\x1bE\x01'+_asc(storeName||'MultiShop')+'\n\x1bE\x00';
+  if(shopAddr||shopPhone)t+=_asc([shopAddr,shopPhone].filter(Boolean).join(' | ')).slice(0,W*2)+'\n';
+  t+='\x1ba\x00'+'-'.repeat(W)+'\n'+_asc('Bill '+(r.billNo||''))+'  '+_asc(r.time||'')+'\n'+'-'.repeat(W)+'\n';
+  (r.items||[]).forEach(i=>{t+=line((i.name||'')+' x'+(i.qty||0),String(fmt((i.price||0)*(i.qty||0))))});
+  t+='-'.repeat(W)+'\n';
+  if(r.discount)t+=line('Discount','-'+fmt(r.discount));
+  t+='\x1bE\x01'+line('TOTAL Rs',String(fmt(r.total||0)))+'\x1bE\x00'+line('Payment',String(r.method||''));
+  if(r.credit)t+=line('Udhaar',String(fmt(r.credit)));
+  t+='\x1ba\x01\nShukriya!\n\n\n\n';
+  return Uint8Array.from(Array.from(t).map(c=>c.charCodeAt(0)&255));
+}
+async function btpPrint(){
+  try{
+    if(!_lastRc)return toast('Pehle bill kholein');
+    if(!_btp||!_btp.d.gatt.connected)await btpConnect();
+    const b=btpBytes(_lastRc),c=_btp.ch;
+    for(let i=0;i<b.length;i+=100){const p=b.slice(i,i+100);if(c.properties.writeWithoutResponse)await c.writeValueWithoutResponse(p);else await c.writeValue(p);await new Promise(r=>setTimeout(r,40))}
+    toast('🖨 Print ho gaya');
+  }catch(e){if(e&&e.name==='NotFoundError')return;alert('Bluetooth print nahi hua: '+(e.message||e))}
+}
+(function(){
+  const go=()=>{const b=document.querySelector('#receipt-modal button[onclick="printReceipt()"]');
+    if(!b)return setTimeout(go,800);if(document.getElementById('btp-btn'))return;
+    b.insertAdjacentHTML('afterend','<button id="btp-btn" class="btn btn-sm" style="background:#2b2b2f;color:#fff" onclick="btpPrint()">📶 Bluetooth print</button>')};
+  go();
 })();
 </script>
 </body>
