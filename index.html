@@ -813,6 +813,20 @@ body.plain .navbar-left h2{font-size:20px!important;line-height:1.2}
 body.plain .navbar-left span{font-size:12px!important}
 body.plain .navbar .icon-btn{background:transparent!important;border:0!important}
 body.plain .list-item{padding:12px 14px}
+
+/* ===== p97: Light theme mein kali jagahen safed, un par text kala ===== */
+body.light-theme{--ac:#0b0b0c;--onac:#0b0b0c}
+body.light-theme .hero,body.light-theme #dashboard-screen .hero{background:#fff!important;color:#0b0b0c!important;border:1px solid #d4d4d8!important;box-shadow:0 1px 2px rgba(0,0,0,.04)!important}
+body.light-theme .hero *{color:#0b0b0c!important}
+body.light-theme .hero small,body.light-theme .hero .label{color:#6b6b73!important}
+body.light-theme .hero i,body.light-theme .hero .dot,body.light-theme .hero .dots span{background:#0b0b0c!important}
+body.light-theme .btn,body.light-theme .btn-sm,body.light-theme .btn-start,body.light-theme .btn-secondary,body.light-theme .edit-btn,body.light-theme .scan-btn,body.light-theme #ord-btn,body.light-theme #ord-pill,body.light-theme .tag,body.light-theme .pay-method-tab.active,body.light-theme #btn-exact.quick-cash-btn.active,body.light-theme .lang-chip.active,body.light-theme .on{background:#fff!important;color:#0b0b0c!important;border:1.5px solid #0b0b0c!important;box-shadow:none!important}
+body.light-theme .btn *,body.light-theme .btn-sm *,body.light-theme .scan-btn *,body.light-theme #ord-btn *,body.light-theme .edit-btn *{color:#0b0b0c!important}
+body.light-theme .btn-secondary{border-color:#c7c7cc!important}
+body.light-theme #toast,body.light-theme #floating-cart{background:#fff!important;color:#0b0b0c!important;border:1.5px solid #0b0b0c!important;box-shadow:0 6px 20px rgba(0,0,0,.14)!important}
+body.light-theme #toast *,body.light-theme #floating-cart *{color:#0b0b0c!important}
+body.light-theme .sec-avatar,body.light-theme #settings-profile-initial{background:#fff!important;color:#0b0b0c!important;border:1.5px solid #0b0b0c!important}
+body.light-theme .pos-cats button.active,body.light-theme .chip.active{background:#fff!important;color:#0b0b0c!important;border:1.5px solid #0b0b0c!important;font-weight:700}
 </style>
 </head>
 <body class="dark-theme">
@@ -3075,7 +3089,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2027-01-24';
+const APP_VER='2027-01-25';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
