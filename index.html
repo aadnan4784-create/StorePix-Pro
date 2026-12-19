@@ -796,6 +796,23 @@ body.plain .nav-pill{display:none!important}
  #login-screen .btn-start{padding:16px!important}
  #login-screen .lang-chip{padding:8px 14px!important}
 }
+
+/* ===== p96: Sada UI polish (body.plain): kam rang, saaf jagah, ek jaisa andaaz ===== */
+body.plain .stat-box::before,body.plain .stat-box::after{display:none!important}
+body.plain .sc .tile{background:rgba(120,120,128,.16)!important;color:var(--text-color)!important;box-shadow:none!important}
+body.plain .sc{box-shadow:none!important;border:1px solid var(--border-color)!important;border-radius:12px!important}
+body.plain .q-ic{background:rgba(120,120,128,.14)!important;box-shadow:none!important}
+body.plain .stat-box{background:var(--card-bg)!important;border:1px solid var(--border-color)!important;border-radius:12px!important;box-shadow:none!important}
+body.plain .stat-box .label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--sub-text)}
+body.plain .content{padding-left:14px!important;padding-right:14px!important}
+body.plain .card,body.plain .settings-card{margin-bottom:12px}
+body.plain h2,body.plain h3{letter-spacing:-.01em}
+body.plain .pos-cats button,body.plain .chip{box-shadow:none!important}
+body.plain .btn-sm{border-radius:10px!important;box-shadow:none!important}
+body.plain .navbar-left h2{font-size:20px!important;line-height:1.2}
+body.plain .navbar-left span{font-size:12px!important}
+body.plain .navbar .icon-btn{background:transparent!important;border:0!important}
+body.plain .list-item{padding:12px 14px}
 </style>
 </head>
 <body class="dark-theme">
@@ -3058,7 +3075,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2027-01-23';
+const APP_VER='2027-01-24';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
