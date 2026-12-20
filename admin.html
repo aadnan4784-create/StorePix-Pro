@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ur-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1100">
+<meta name="robots" content="noindex,nofollow">
+<title>MultiShop Admin</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#0b0b0c;--sub:#6b7280;--bd:#e5e7eb;--ac:#0b0b0c;--ok:#16a34a;--bad:#dc2626;--warn:#d97706}
+body.dark{--bg:#0b0b0c;--card:#141416;--tx:#f4f4f5;--sub:#9ca3af;--bd:#26262a;--ac:#fff}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);min-width:980px}
+button,input,select,textarea{font:inherit;color:inherit}
+.hide{display:none!important}
+/* block screen */
+#block{position:fixed;inset:0;background:#0b0b0c;color:#fff;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;z-index:9999}
+#block div{max-width:520px;font-size:22px;line-height:1.6}
+#block small{display:block;margin-top:14px;font-size:15px;color:#9ca3af}
+/* login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center}
+.lbox{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:32px;width:380px}
+.lbox h1{margin:0 0 4px;font-size:22px}
+.lbox p{margin:0 0 18px;color:var(--sub)}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);margin-bottom:10px}
+.btn{background:var(--ac);color:var(--bg);border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:600}
+body:not(.dark) .btn{color:#fff}
+.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:8px}
+.btn.o{background:transparent;color:var(--tx)!important;border:1px solid var(--bd)}
+.btn.g{background:var(--ok);color:#fff!important}.btn.r{background:var(--bad);color:#fff!important}.btn.w{background:var(--warn);color:#fff!important}
+.err{color:var(--bad);margin:6px 0}
+/* layout */
+#app{display:flex;min-height:100vh}
+#side{width:220px;background:var(--card);border-right:1px solid var(--bd);padding:18px 12px;position:sticky;top:0;height:100vh;flex-shrink:0}
+#side h2{margin:0 8px 16px;font-size:17px}
+#side a{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;cursor:pointer;color:var(--sub);margin-bottom:2px;font-weight:600}
+#side a.on{background:var(--ac);color:var(--bg)}
+body:not(.dark) #side a.on{color:#fff}
+#side .bd{background:var(--bad);color:#fff;border-radius:20px;font-size:11px;padding:1px 7px}
+#side .foot{position:absolute;bottom:16px;left:12px;right:12px;font-size:12px;color:var(--sub)}
+#main{flex:1;padding:24px 28px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.top h1{margin:0;font-size:22px}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:15px}
+.kpi small{color:var(--sub);font-size:12px;display:block}
+.kpi b{font-size:24px;display:block;margin-top:2px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--bd);font-size:13px;vertical-align:middle}
+th{color:var(--sub);font-weight:600;font-size:12px;position:sticky;top:0;background:var(--card);cursor:pointer;white-space:nowrap}
+tr.row:hover td{background:rgba(128,128,128,.07);cursor:pointer}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:700;border:1px solid var(--bd)}
+.p-ok{color:var(--ok);border-color:var(--ok)}.p-bad{color:var(--bad);border-color:var(--bad)}.p-w{color:var(--warn);border-color:var(--warn)}.p-n{color:var(--sub)}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.bar input,.bar select{width:auto;margin:0}
+.chips button{margin-right:6px}
+.chips button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+body:not(.dark) .chips button.on{color:#fff}
+.chart{display:flex;gap:10px;align-items:flex-end;height:130px}
+.chart div{flex:1;text-align:center;font-size:11px;color:var(--sub)}
+.chart i{display:block;background:var(--ok);border-radius:4px 4px 0 0;min-height:2px}
+/* modal */
+#md{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;padding:40px 0;overflow:auto;z-index:50}
+#md .box{background:var(--card);border:1px solid var(--bd);border-radius:16px;width:620px;max-width:94vw;padding:22px}
+#md .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#md .hd b{font-size:17px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:6px 10px;font-size:13px}.kv span{color:var(--sub)}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ac);color:var(--bg);padding:10px 18px;border-radius:30px;display:none;z-index:99;font-weight:600}
+body:not(.dark) #toast{color:#fff}
+.mut{color:var(--sub)}
+</style>
+</head>
+<body>
+
+<div id="block"><div>🖥 Admin Panel sirf computer / desktop view ke liye hai.<small>Phone par khol rahe hain to browser menu (⋮) me <b>"Desktop site"</b> ON karein aur page dobara load karein. Chhoti mobile screen par ye page nahi khulta.</small></div></div>
+
+<div id="login" class="hide">
+  <div class="lbox">
+    <h1>🛠 MultiShop Admin</h1><p>Sirf admin account se login karein.</p>
+    <input id="l-id" placeholder="Email ya phone number" autocomplete="username">
+    <input id="l-pw" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <div id="l-err" class="err"></div>
+    <button class="btn" style="width:100%" onclick="doLogin()">Login</button>
+  </div>
+</div>
+
+<div id="app" class="hide">
+  <div id="side">
+    <h2>🛠 MultiShop Admin</h2>
+    <a data-t="dash" onclick="tab('dash')">📊 Dashboard</a>
+    <a data-t="shops" onclick="tab('shops')">🏪 Dukaanein</a>
+    <a data-t="pay" onclick="tab('pay')">💳 Payments <span class="bd hide" id="bd-pay">0</span></a>
+    <a data-t="issues" onclick="tab('issues')">🐞 Masle / Requests <span class="bd hide" id="bd-iss">0</span></a>
+    <a data-t="set" onclick="tab('set')">⚙️ Setting</a>
+    <div class="foot"><div id="me" style="margin-bottom:8px;word-break:break-all"></div>
+      <button class="btn sm o" onclick="toggleTheme()">🌗 Theme</button>
+      <button class="btn sm o" onclick="doLogout()">Logout</button></div>
+  </div>
+  <div id="main">
+    <div class="top"><h1 id="ttl"></h1><button class="btn sm o" onclick="loadAll()">🔄 Refresh</button></div>
+    <div id="t-dash"></div><div id="t-shops" class="hide"></div><div id="t-pay" class="hide"></div><div id="t-issues" class="hide"></div><div id="t-set" class="hide"></div>
+  </div>
+</div>
+
+<div id="md"><div class="box"><div class="hd"><b id="md-t"></b><button class="btn sm o" onclick="closeMd()">✕</button></div><div id="md-b"></div></div></div>
+<div id="toast"></div>
+
+<script>
+/* ---- desktop-only guard (sirf rukawat; asli suraksha Firestore rules + admins doc me hai) ---- */
+function isSmall(){
+  var ua=navigator.userAgent||'',m=(navigator.userAgentData&&navigator.userAgentData.mobile)||/Android|iPhone|iPod|Mobile|Windows Phone/i.test(ua);
+  return m||window.innerWidth<900;
+}
+function guard(){var b=isSmall();document.getElementById('block').style.display=b?'flex':'none';return b}
+window.addEventListener('resize',guard);
+</script>
+<script type="module">
+import {initializeApp,deleteApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,createUserWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,collection,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,query,where,orderBy,limit,writeBatch,arrayUnion,documentId} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig={apiKey:"AIzaSyCgGzooDfSwb1sVLJrYG4UpYAArnzYa6eo",authDomain:"storepix-pro.firebaseapp.com",projectId:"storepix-pro",storageBucket:"storepix-pro.firebasestorage.app",messagingSenderId:"704826954131",appId:"1:704826954131:web:8af674800cf14f6b9b5866"};
+const PHONE_DOMAIN='phone.multishop.app',DAY=86400000,RECOVER_MAX=6;
+const PERIODS=[[1,30],[3,90],[6,180],[12,365]];
+const DEL_COLS=['products','customers','transactions','days','expenses','attendance','staffpay','installments','payables','ownerm','cashclose','committees','counters','fixedexp','tailor','gym','svc','audit','orders','meta','trash'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(Number(n)||0).toLocaleString('en-US');
+const num=v=>Number(String(v).replace(/[^\d.\-]/g,''))||0;
+const showId=e=>(e=e||'').endsWith('@'+PHONE_DOMAIN)?'+'+e.split('@')[0]:e;
+const waNum=t=>{let d=String(t||'').replace(/\D/g,'');if(d.length<10||/@/.test(String(t)))return '';if(d[0]==='0')d='92'+d.slice(1);return d};
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)}
+function ago(t){if(!t)return '-';const s=(Date.now()-t)/1000;if(s<90)return 'abhi';if(s<3600)return Math.floor(s/60)+' min pehle';if(s<86400)return Math.floor(s/3600)+' ghante pehle';return Math.floor(s/86400)+' din pehle'}
+function authErr(e){const m={'auth/invalid-credential':'Email/phone ya password ghalat hai.','auth/wrong-password':'Email/phone ya password ghalat hai.','auth/user-not-found':'Email/phone ya password ghalat hai.','auth/too-many-requests':'Bohat koshishein. Thori der baad try karein.','auth/network-request-failed':'Internet check karein.'};return m[e&&e.code]||(e&&e.message)||String(e)}
+
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+let LIC={},SUM={},PROOFS={},ERRS=[],REQS=[],ROWS=[],curTab='dash',filt='all',sortK='exp',sortD=1,q='';
+
+if(localStorage.getItem('ms_adm_theme')==='dark')document.body.classList.add('dark');
+window.toggleTheme=()=>{document.body.classList.toggle('dark');localStorage.setItem('ms_adm_theme',document.body.classList.contains('dark')?'dark':'light')};
+
+/* ---- login ---- */
+window.doLogin=async()=>{
+  if(guard())return;
+  let id=$('l-id').value.trim(),pw=$('l-pw').value;$('l-err').textContent='';
+  if(!id||!pw)return $('l-err').textContent='Dono likhein.';
+  if(!/@/.test(id)){let d=id.replace(/\D/g,'');if(d.startsWith('92'))d=d.slice(2);else if(d.startsWith('0'))d=d.slice(1);id=d+'@'+PHONE_DOMAIN}
+  try{await signInWithEmailAndPassword(auth,id,pw)}catch(e){$('l-err').textContent=authErr(e)}
+};
+window.doLogout=async()=>{await signOut(auth);location.reload()};
+onAuthStateChanged(auth,async u=>{
+  if(guard())return;
+  if(!u){$('app').classList.add('hide');$('login').classList.remove('hide');return}
+  let ok=false;try{ok=(await getDoc(doc(db,'admins',u.uid))).exists()}catch(e){}
+  if(!ok){await signOut(auth);$('l-err').textContent='Ye account admin nahi hai.';$('login').classList.remove('hide');$('app').classList.add('hide');return}
+  $('login').classList.add('hide');$('app').classList.remove('hide');$('me').textContent=showId(u.email);
+  tab(sessionStorage.getItem('ms_adm_t')||'dash');loadAll();
+});
+
+/* ---- tabs ---- */
+const TT={dash:'Dashboard',shops:'Saari dukaanein',pay:'Payment saboot',issues:'Masle aur password requests',set:'Setting'};
+window.tab=k=>{curTab=k;sessionStorage.setItem('ms_adm_t',k);$('ttl').textContent=TT[k];
+  document.querySelectorAll('#side a').forEach(a=>a.classList.toggle('on',a.dataset.t===k));
+  Object.keys(TT).forEach(x=>$('t-'+x).classList.toggle('hide',x!==k))};
+window.openMd=(t,h)=>{$('md-t').textContent=t;$('md-b').innerHTML=h;$('md').style.display='flex'};
+window.closeMd=()=>{$('md').style.display='none'};
+
+/* ---- load ---- */
+window.loadAll=async()=>{
+  try{
+    const ls=await getDocs(collection(db,'licenses'));LIC={};ls.forEach(d=>LIC[d.id]=d.data());
+    ROWS=Object.keys(LIC).map(u=>Object.assign({uid:u},LIC[u]));
+    const ps=await getDocs(query(collection(db,'payproofs'),where('status','==','pending')));PROOFS={};ps.forEach(d=>PROOFS[d.id]=d.data());
+    try{const e=await getDocs(query(collection(db,'errlog'),orderBy('ts','desc'),limit(150)));ERRS=e.docs.map(d=>Object.assign({_id:d.id},d.data()))}catch(e){ERRS=[]}
+    try{const r=await getDocs(query(collection(db,'resetreqs'),orderBy('ts','desc'),limit(50)));REQS=r.docs.map(d=>Object.assign({_id:d.id},d.data()))}catch(e){REQS=[]}
+    renderAll();
+    loadSums();
+  }catch(e){toast('Load nahi hua: '+(e.message||e))}
+};
+async function loadSums(){
+  const ids=Object.keys(LIC);
+  for(let i=0;i<ids.length;i+=15){
+    await Promise.all(ids.slice(i,i+15).map(async u=>{try{const s=await getDoc(doc(db,'stores',u,'meta','summary'));if(s.exists())SUM[u]=s.data()}catch(e){}}));
+    renderDash();renderShops();
+  }
+}
+const st=l=>l.plan==='pending'?'pending':l.plan==='blocked'?'blocked':(l.expiresAt>Date.now()?(l.plan==='trial'?'trial':'paid'):'expired');
+const stPill=l=>{const s=st(l);return {pending:'<span class="pill p-w">⏳ Approval</span>',blocked:'<span class="pill p-bad">Block</span>',trial:'<span class="pill p-w">Trial</span>',paid:'<span class="pill p-ok">'+(l.plan==='basic'?'Basic':'Pro')+'</span>',expired:'<span class="pill p-bad">Expire</span>'}[s]};
+function renderAll(){renderDash();renderShops();renderPay();renderIssues();renderSet()}
+
+/* ---- dashboard ---- */
+function renderDash(){
+  const now=Date.now(),L=ROWS,ms=new Date(new Date().getFullYear(),new Date().getMonth(),1).getTime();
+  let tMon=0,tAll=0;const mo={};
+  L.forEach(l=>(l.payments||[]).forEach(p=>{tAll+=p.amount||0;if(p.ts>=ms)tMon+=p.amount||0;const d=new Date(p.ts),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');mo[k]=(mo[k]||0)+(p.amount||0)}));
+  const cnt=s=>L.filter(l=>st(l)===s).length;
+  const act=cnt('trial')+cnt('paid');
+  let tS=0,mS=0,tB=0,live=0;Object.keys(SUM).forEach(u=>{const s=SUM[u];tS+=s.tS||0;mS+=s.mS||0;tB+=s.tB||0;if(now-(s.ts||0)<36e5*30)live++});
+  const keys=[];for(let i=5;i>=0;i--){const d=new Date();d.setMonth(d.getMonth()-i);keys.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}
+  const mx=Math.max(1,...keys.map(k=>mo[k]||0));
+  const soon=L.filter(l=>l.plan!=='pending'&&l.plan!=='blocked'&&l.expiresAt>now&&l.expiresAt<now+7*DAY).sort((a,b)=>a.expiresAt-b.expiresAt);
+  const k=(a,b,c)=>`<div class="card kpi"><small>${a}</small><b${c?` style="color:${c}"`:''}>${b}</b></div>`;
+  $('t-dash').innerHTML=`
+  <div class="grid g4">${k('Kul dukaanein',L.length)}${k('Chalu (trial + paid)',act,'var(--ok)')}${k('Approval baqi',cnt('pending'),'var(--warn)')}${k('Expire / Block',cnt('expired')+cnt('blocked'),'var(--bad)')}</div>
+  <div class="grid g4">${k('Is mahine ki wasooli','Rs '+fmt(tMon),'var(--ok)')}${k('Ab tak kul wasooli','Rs '+fmt(tAll))}${k('Aaj ki kul sale (sab dukaanein)','Rs '+fmt(tS))}${k('Is mahine ki kul sale','Rs '+fmt(mS))}</div>
+  <div class="grid g2">
+   <div class="card"><h3>Pichle 6 mahine ki wasooli</h3><div class="chart">${keys.map(x=>`<div><i style="height:${Math.round((mo[x]||0)/mx*100)}px"></i>${mo[x]?fmt(mo[x]):'-'}<br>${x.slice(2)}</div>`).join('')}</div></div>
+   <div class="card"><h3>⏰ 7 din me khatam hone wale (${soon.length})</h3>${soon.length?soon.slice(0,8).map(l=>{const dl=Math.ceil((l.expiresAt-now)/DAY),w=waNum(l.email);return `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--bd)"><span><b>${esc(l.store||showId(l.email))}</b> <span class="mut">· ${esc(l.plan)} · ${dl} din</span></span>${w?`<a href="https://wa.me/${w}?text=${encodeURIComponent('Assalam o Alaikum! Aap ka MultiShop plan '+dl+' din me khatam ho raha hai. Barae meherbani renew karwa lein. Shukriya!')}" target="_blank">💬</a>`:''}</div>`}).join(''):'<span class="mut">Koi nahi ✓</span>'}</div>
+  </div>
+  <p class="mut">Dukaanon ke sale/figures tab nazar aate hain jab dukandar nayi app kholta hai (har 30 min me summary update hoti hai). Abhi ${Object.keys(SUM).length} dukaanon ki summary aayi hai.</p>`;
+}
+
+/* ---- shops ---- */
+window.setF=f=>{filt=f;renderShops()};
+window.setQ=v=>{q=v;renderShops();const e=$('sq');e.focus();e.setSelectionRange(v.length,v.length)};
+window.setS=k=>{if(sortK===k)sortD=-sortD;else{sortK=k;sortD=1}renderShops()};
+function renderShops(){
+  const now=Date.now(),ql=q.trim().toLowerCase(),qd=q.replace(/\D/g,'').replace(/^(92|0)/,'');
+  let L=ROWS.filter(l=>filt==='all'||(filt==='active'?(st(l)==='trial'||st(l)==='paid'):st(l)===filt));
+  if(ql)L=L.filter(l=>(String(l.store||'')+' '+String(l.email||'')).toLowerCase().includes(ql)||(qd.length>=3&&String(l.email||'').replace(/\D/g,'').includes(qd)));
+  const val={exp:l=>l.expiresAt||0,name:l=>String(l.store||l.email||'').toLowerCase(),sale:l=>(SUM[l.uid]||{}).mS||0,seen:l=>(SUM[l.uid]||{}).ts||0,plan:l=>l.plan||''};
+  L.sort((a,b)=>{const x=val[sortK](a),y=val[sortK](b);return (x>y?1:x<y?-1:0)*sortD});
+  const chips=[['all','Sab'],['active','Chalu'],['pending','Approval'],['trial','Trial'],['paid','Paid'],['expired','Expire'],['blocked','Block']];
+  const keep=document.activeElement&&document.activeElement.id==='sq';
+  $('t-shops').innerHTML=`<div class="bar"><input id="sq" placeholder="Naam / number / email dhundhein" value="${esc(q)}" oninput="setQ(this.value)" style="width:280px"><span class="chips">${chips.map(c=>`<button class="btn sm o ${filt===c[0]?'on':''}" onclick="setF('${c[0]}')">${c[1]}</button>`).join('')}</span><span class="mut">${L.length} dukaanein</span></div>
+  <div class="card" style="padding:0;overflow:auto"><table><thead><tr><th onclick="setS('name')">Dukaan</th><th>Number / Email</th><th onclick="setS('plan')">Plan</th><th onclick="setS('exp')">Baqi din</th><th onclick="setS('sale')">Mahine ki sale</th><th>Aaj</th><th>Maal/Customer</th><th onclick="setS('seen')">Aakhri update</th></tr></thead><tbody>
+  ${L.map(l=>{const s=SUM[l.uid]||{},dl=Math.ceil((l.expiresAt-now)/DAY);return `<tr class="row" onclick="shopOpen('${esc(l.uid)}')"><td><b>${esc(l.store||'-')}</b></td><td>${esc(showId(l.email))}</td><td>${stPill(l)}</td><td>${l.plan==='pending'?'-':dl>0?dl+' din':'<span style="color:var(--bad)">khatam</span>'}</td><td>${s.mS!=null?'Rs '+fmt(s.mS):'<span class="mut">-</span>'}</td><td>${s.tS!=null?'Rs '+fmt(s.tS)+' <span class="mut">('+(s.tB||0)+')</span>':'-'}</td><td>${s.prod!=null?s.prod+' / '+(s.cust||0):'-'}</td><td class="mut">${s.ts?ago(s.ts):'-'}</td></tr>`}).join('')||'<tr><td colspan="8" class="mut">Koi dukaan nahi.</td></tr>'}
+  </tbody></table></div>`;
+  if(keep){const e=$('sq');e.focus();e.setSelectionRange(q.length,q.length)}
+}
+window.shopOpen=uid=>{
+  const l=LIC[uid]||{},s=SUM[uid]||{},now=Date.now(),dl=Math.ceil((l.expiresAt-now)/DAY),w=waNum(l.email);
+  const pays=(l.payments||[]).slice().sort((a,b)=>b.ts-a.ts),tot=pays.reduce((a,x)=>a+(x.amount||0),0);
+  const b=(t,c,f)=>`<button class="btn sm ${c}" onclick="${f}">${t}</button>`;
+  openMd(l.store||showId(l.email)||uid,`
+  <div class="kv"><span>Number / Email</span><div>${esc(showId(l.email))}</div><span>Status</span><div>${stPill(l)} ${l.plan!=='pending'?(dl>0?dl+' din baqi':'khatam'):''}</div><span>Bani</span><div>${l.createdAt?new Date(l.createdAt).toLocaleDateString('en-GB'):'-'}</div>
+  <span>Mahine ki sale</span><div>${s.mS!=null?'Rs '+fmt(s.mS)+' · munafa Rs '+fmt(s.mP||0)+' · '+(s.mB||0)+' bill':'-'}</div><span>Aaj</span><div>${s.tS!=null?'Rs '+fmt(s.tS)+' · '+(s.tB||0)+' bill':'-'}</div><span>Maal / Customers</span><div>${s.prod!=null?s.prod+' / '+(s.cust||0):'-'}</div><span>App version</span><div>${esc(s.ver||'-')} ${s.biz?'· '+esc(s.biz):''}</div>
+  <span>Kul payments</span><div>Rs ${fmt(tot)} (${pays.length})</div></div>
+  <div class="acts">
+   ${l.plan==='pending'?b('✓ Approve (14 din trial)','g',`aApprove('${esc(uid)}')`):''}
+   ${[30,90,180,365].map(d=>b('+'+d+' din','o',`aAdd('${esc(uid)}',${d})`)).join('')}
+  </div><div class="acts">
+   ${b('Basic plan','o',`aPlan('${esc(uid)}','basic')`)}${b('Pro plan','o',`aPlan('${esc(uid)}','pro')`)}
+   ${b('🕒 Aakhri baar','o',`aSeen('${esc(uid)}')`)}${b('🔓 Device lock reset','o',`aDev('${esc(uid)}')`)}${b('🔑 Naya password','w',`aRecover('${esc(uid)}')`)}
+   ${w?`<a class="btn sm o" style="text-decoration:none" target="_blank" href="https://wa.me/${w}">💬 WhatsApp</a>`:''}
+  </div><div class="acts">${b('⛔ Block','r',`aBlock('${esc(uid)}')`)}${b('🗑 Hamesha ke liye delete','r',`aDelete('${esc(uid)}')`)}</div>
+  ${pays.length?`<h3 style="margin:16px 0 6px">Payment history</h3><table>${pays.map(x=>`<tr><td>${new Date(x.ts).toLocaleDateString('en-GB')}</td><td>+${x.days||0} din</td><td>Rs ${fmt(x.amount||0)}</td><td>${esc(x.method||'')}</td></tr>`).join('')}</table>`:''}`);
+};
+const lic=(u,d)=>setDoc(doc(db,'licenses',u),d,{merge:true});
+window.aApprove=async u=>{try{await lic(u,{plan:'trial',expiresAt:Date.now()+14*DAY,approvedAt:Date.now()});toast('Approve ✓');closeMd();loadAll()}catch(e){toast(e.message)}};
+window.aPlan=async(u,t)=>{if(!confirm((LIC[u].store||u)+' ko '+t.toUpperCase()+' plan par karein? (din wahi rahenge)'))return;try{await lic(u,{plan:t});toast('Plan badal gaya ✓');closeMd();loadAll()}catch(e){toast(e.message)}};
+window.aAdd=async(u,days)=>{
+  const cur=LIC[u]||{},base=Math.max(Date.now(),cur.expiresAt||0);
+  const v=prompt((cur.store||showId(cur.email))+': +'+days+' din.\nKitne paise (Rs) mile? (free ho to 0)','');if(v===null)return;
+  const amount=Math.max(0,fmt(num(v)).toString().replace(/,/g,'')*1),method=amount>0?(prompt('Kis tarah mile? (JazzCash / Easypaisa / Cash)','JazzCash')||''):'Free';
+  try{await lic(u,{expiresAt:base+days*DAY,plan:(cur.plan==='basic'?'basic':'pro'),payments:arrayUnion({ts:Date.now(),days,amount,method:method.slice(0,20)})});toast('+'+days+' din ✓');closeMd();loadAll()}catch(e){toast(e.message)}
+};
+window.aBlock=async u=>{if(!confirm('Is dukaan ko block karein?'))return;try{await lic(u,{expiresAt:Date.now()-1000,plan:'blocked'});toast('Block ho gaya');closeMd();loadAll()}catch(e){toast(e.message)}};
+async function delCol(path){let n=0;for(;;){const sn=await getDocs(query(collection(db,...path),limit(400)));if(sn.empty)break;const b=writeBatch(db);sn.docs.forEach(d=>b.delete(d.ref));await b.commit();n+=sn.size;if(sn.size<400)break}return n}
+window.aDev=async u=>{
+  if(!confirm('Is dukaan ke saare device approvals hata dein? Agle login wala phone khud approve ho jayega.'))return;
+  try{await delCol(['users',u,'devices']);const q2=await getDocs(query(collection(db,'deviceReg'),where('uid','==',u)));for(const d of q2.docs)await deleteDoc(d.ref);toast('Device lock reset ✓')}catch(e){toast(e.message)}
+};
+window.aSeen=async u=>{
+  try{const sn=await getDocs(collection(db,'users',u,'devices'));let t=0,n=0,nm='';sn.forEach(d=>{const v=d.data()||{};n++;if((v.lastSeen||0)>t){t=v.lastSeen;nm=v.name||''}});
+  const l=LIC[u]||{};alert((l.store||showId(l.email))+'\n\n'+(t?'Aakhri baar app khuli: '+ago(t)+'\n('+new Date(t).toLocaleString()+')\nDevice: '+(nm||'-')+'\nKul devices: '+n:'Koi activity record nahi.'))}catch(e){toast(e.message)}
+};
+window.aRecover=async u=>{
+  const l=LIC[u]||{},id=String(l.email||'');
+  if(!confirm('⚠ PEHCHAN CHECK KAREIN\n\nNaya password dene se pehle dukandar se WhatsApp/call par poochhein:\n• Dukaan ka naam\n• Kisi purane bill ya customer ka naam\n• Registered number se hi rabta ho\n\nPehchan ho gayi to OK.'))return;
+  if(id.indexOf('@')>-1&&!id.endsWith('@'+PHONE_DOMAIN)){if(!confirm(id+' ko reset email bhejein?'))return;try{await sendPasswordResetEmail(auth,id);alert('Reset email bhej diya.')}catch(e){alert(authErr(e))}return}
+  const digits=id.replace(/\D/g,'');if(digits.length<7)return alert('License me phone number nahi mila.');
+  const pw=prompt('Dukaan: '+(l.store||id)+'\nNaya password (kam az kam 8 characters):');if(pw===null)return;
+  if(pw.length<8)return alert('Password kam az kam 8 characters ka ho!');
+  if(!confirm('Purana password band ho jayega, naya chalega. Data wahi rahega. Karein?'))return;
+  const sec=initializeApp(firebaseConfig,'rec'+Date.now()),sa=getAuth(sec);
+  try{
+    let old={};try{const o=await getDoc(doc(db,'users',u));if(o.exists())old=o.data()}catch(e){}
+    let nid=null,nuid=null;
+    for(let k=1;k<=RECOVER_MAX&&!nuid;k++){const em=digits+'r'+k+'@'+PHONE_DOMAIN;try{nuid=(await createUserWithEmailAndPassword(sa,em,pw)).user.uid;nid=em}catch(e){if(e.code!=='auth/email-already-in-use'){alert(authErr(e));return}}}
+    if(!nuid)return alert('Password bohat baar reset ho chuka. Firebase Console se purane r1..r6 users delete karein.');
+    await setDoc(doc(db,'users',nuid),{name:old.name||digits,email:nid,role:'Owner',ownerUid:u,phone:old.phone||'',recoveredFrom:u,createdAt:Date.now()});
+    alert('Ho gaya ✓\nDukandar ab apne number ('+showId(id)+') aur naye password se login kare:\n'+pw);
+  }catch(e){toast(e.message)}finally{try{await signOut(sa)}catch(x){}try{await deleteApp(sec)}catch(x){}}
+};
+window.aDelete=async u=>{
+  const l=LIC[u]||{},label=l.store||showId(l.email)||u;
+  if(auth.currentUser&&u===auth.currentUser.uid)return alert('Apna admin account yahan se delete nahi ho sakta.');
+  if(!confirm('⚠️ "'+label+'" ka POORA account hamesha ke liye delete hoga (products, sales, customers, staff, license, login). Wapas nahi aa sakta. Jaari rakhein?'))return;
+  if(prompt('Tasdeeq ke liye likhein: DELETE')!=='DELETE')return toast('Cancel');
+  openMd('🗑 Delete ho raha hai…','<div id="dl" style="line-height:1.8;font-size:13px"></div>');
+  const log=m=>{$('dl').innerHTML+=m+'<br>'};
+  try{
+    let ids=[u];try{const m=await getDoc(doc(db,'stores',u,'meta','store'));if(m.exists())(m.data().branches||[]).forEach(b=>{if(b&&b.id)ids.push(b.id)})}catch(e){}
+    log('Dukaanein: '+ids.length);
+    const users=new Set([u]);for(const sid of ids){const sn=await getDocs(query(collection(db,'users'),where('ownerUid','==',sid)));sn.forEach(d=>users.add(d.id))}
+    log('Login accounts: '+users.size);
+    for(const x of users){await setDoc(doc(db,'tombstones',x),{ts:Date.now(),store:String(label).slice(0,60)})}
+    log('✓ Delete ka nishan lag gaya');
+    for(const x of users){try{const q2=await getDocs(query(collection(db,'deviceReg'),where('uid','==',x)));for(const d of q2.docs)await deleteDoc(d.ref)}catch(e){}}
+    let tot=0;for(const sid of ids)for(const c of DEL_COLS)tot+=await delCol(['stores',sid,c]);
+    log('✓ Data delete: '+tot+' records');
+    for(const x of users){try{await delCol(['users',x,'devices'])}catch(e){}await deleteDoc(doc(db,'users',x))}
+    const pp=await getDocs(query(collection(db,'payproofs'),where('sid','==',u)));for(const d of pp.docs)await deleteDoc(d.ref);
+    await deleteDoc(doc(db,'licenses',u));
+    log('<b style="color:var(--ok)">Mukammal ✓</b>');log('<button class="btn sm" onclick="closeMd();loadAll()">Theek hai</button>');
+  }catch(e){log('<b style="color:var(--bad)">Ruk gaya: '+esc(e.message||e)+'</b>')}
+};
+
+/* ---- payments ---- */
+function renderPay(){
+  const ids=Object.keys(PROOFS).sort((a,b)=>PROOFS[a].ts-PROOFS[b].ts),n=ids.length,bd=$('bd-pay');bd.textContent=n;bd.classList.toggle('hide',!n);
+  $('t-pay').innerHTML=`<div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>Dukaan</th><th>Plan</th><th>Raqam</th><th>Tareeqa / Txn</th><th>Waqt</th><th></th></tr></thead><tbody>
+  ${ids.map(id=>{const x=PROOFS[id],diff=x.amount!==x.price?` <span class="pill p-w">qeemat Rs ${fmt(x.price)}</span>`:'';return `<tr><td><b>${esc(x.store||'-')}</b><br><span class="mut">${esc(showId(x.email))}</span></td><td>${x.plan==='basic'?'BASIC':'PRO'} · ${x.months} mahine</td><td>Rs ${fmt(x.amount)}${diff}</td><td>${esc(x.method)}<br><span class="mut">${esc(x.txn)}${x.note?' · '+esc(x.note):''}</span></td><td class="mut">${new Date(x.ts).toLocaleString('en-GB')}</td><td style="white-space:nowrap">${x.img?`<button class="btn sm o" onclick="pShow('${esc(id)}')">📷</button> `:''}<button class="btn sm g" onclick="pOk('${esc(id)}')">✓ Chalu</button> <button class="btn sm r" onclick="pNo('${esc(id)}')">✕</button></td></tr>`}).join('')||'<tr><td colspan="6" class="mut">Koi pending payment nahi ✓</td></tr>'}</tbody></table></div>`;
+}
+window.pShow=id=>{const x=PROOFS[id];if(x&&x.img)openMd('Screenshot','<img src="'+esc(x.img)+'" style="max-width:100%;border-radius:10px"><p>Txn: '+esc(x.txn)+' · Rs '+fmt(x.amount)+'</p>')};
+window.pOk=async id=>{
+  const x=PROOFS[id];if(!x)return;const days=(PERIODS.find(p=>p[0]===x.months)||[0,30])[1],cur=LIC[x.sid]||{},base=Math.max(Date.now(),cur.expiresAt||0);
+  if(!confirm((x.store||x.email)+'\n'+(x.plan==='basic'?'BASIC':'PRO')+' · '+x.months+' mahine (+'+days+' din)\nRs '+fmt(x.amount)+' ('+x.method+')\n\nTxn '+x.txn+' check kar liya? Plan chalu karein?'))return;
+  try{const b=writeBatch(db);b.set(doc(db,'licenses',x.sid),{plan:x.plan,expiresAt:base+days*DAY,payments:arrayUnion({ts:Date.now(),days,amount:x.amount,method:String(x.method).slice(0,20),plan:x.plan})},{merge:true});b.update(doc(db,'payproofs',id),{status:'approved',approvedAt:Date.now()});await b.commit();toast('Plan chalu ✓');loadAll()}catch(e){toast(e.message)}
+};
+window.pNo=async id=>{const r=prompt('Radd karne ki wajah (dukandar ko dikhegi):','Transaction number nahi mila');if(r===null)return;try{await updateDoc(doc(db,'payproofs',id),{status:'rejected',reason:r.slice(0,100),rejectedAt:Date.now()});toast('Radd kar diya');loadAll()}catch(e){toast(e.message)}};
+
+/* ---- issues ---- */
+function renderIssues(){
+  const bd=$('bd-iss');bd.textContent=REQS.length;bd.classList.toggle('hide',!REQS.length);
+  const G={};ERRS.forEach(x=>{const base=String(x.store||'?').split('_')[0],g=G[base]=G[base]||{last:0,m:{}};g.last=Math.max(g.last,x.ts||0);const m=g.m[x.msg]=g.m[x.msg]||{n:0,x};m.n++});
+  const kind=k=>k==='perm'?'🔒 ijazat':k==='save'?'💾 save':'🐞 app';
+  const req=REQS.map(x=>{const id=String(x.id||''),hit=Object.keys(LIC).find(u=>String(LIC[u].email||'').toLowerCase()===id.toLowerCase()),dg=id.replace(/\D/g,'');
+    return `<tr><td><b>${hit?esc(LIC[hit].store||id):esc(showId(id))}</b><br><span class="mut">${esc(showId(id))}${hit?'':' · ⚠ dukaan nahi mili'}</span></td><td class="mut">${new Date(x.ts).toLocaleString('en-GB')}</td><td>${hit?`<button class="btn sm w" onclick="aRecover('${esc(hit)}')">🔑 Naya password</button> `:''}${dg.length>=10?`<a class="btn sm o" style="text-decoration:none" target="_blank" href="https://wa.me/${waNum(dg)}">💬</a> `:''}<button class="btn sm o" onclick="rDel('${esc(x._id)}')">✕</button></td></tr>`}).join('');
+  $('t-issues').innerHTML=`<div class="card"><h3>🔑 Password bhoolne ki requests (${REQS.length})</h3><table><tbody>${req||'<tr><td class="mut">Koi request nahi ✓</td></tr>'}</tbody></table></div>
+  <div class="card"><div style="display:flex;justify-content:space-between"><h3>🐞 App ke masle (${ERRS.length})</h3>${ERRS.length?'<button class="btn sm r" onclick="eClear()">Sab saaf</button>':''}</div>
+  ${Object.keys(G).sort((a,b)=>G[b].last-G[a].last).map(base=>{const l=LIC[base]||{},g=G[base];return `<div style="margin-bottom:12px"><b>${esc(l.store||showId(l.email)||'ID '+base.slice(0,6))}</b> <span class="mut">· aakhri ${new Date(g.last).toLocaleString('en-GB')}</span>${Object.values(g.m).map(m=>`<div style="border-top:1px solid var(--bd);padding:5px 0"><span style="color:var(--bad)">${esc(m.x.msg)}</span> <b>×${m.n}</b> <span class="mut">${kind(m.x.kind)} · v${esc(m.x.ver||'')}</span></div>`).join('')}</div>`}).join('')||'<span class="mut">Koi masla record nahi hua ✓</span>'}</div>`;
+}
+window.rDel=async id=>{try{await deleteDoc(doc(db,'resetreqs',id));loadAll()}catch(e){toast(e.message)}};
+window.eClear=async()=>{if(!confirm('Sab errors saaf karein?'))return;try{for(const x of ERRS)await deleteDoc(doc(db,'errlog',x._id));toast('Saaf ✓');loadAll()}catch(e){toast(e.message)}};
+
+/* ---- settings ---- */
+async function renderSet(){
+  let c={},a={};
+  try{const s=await getDoc(doc(db,'app','contact'));if(s.exists())c=s.data()}catch(e){}
+  try{const s=await getDoc(doc(db,'app','announce'));if(s.exists())a=s.data()}catch(e){}
+  const f=(k,p)=>`<input id="c-${k}" placeholder="${p}" value="${esc(c[k]||'')}">`;
+  $('t-set').innerHTML=`<div class="grid g2"><div class="card"><h3>📞 Contact aur payment account</h3>
+   ${f('phone','Admin WhatsApp number')}${f('jazz','JazzCash number')}${f('easy','Easypaisa number')}${f('acc','Account title / naam')}
+   <h3 style="margin-top:8px">💰 Qeematein (Rs)</h3><div class="grid g2"><div><b>Basic</b>${['b1','b3','b6','b12'].map((k,i)=>f(k,[1,3,6,12][i]+' mahina')).join('')}</div><div><b>Pro</b>${['pr1','pr3','pr6','pr12'].map((k,i)=>f(k,[1,3,6,12][i]+' mahina')).join('')}</div></div>
+   <button class="btn" onclick="saveContact()">Save</button></div>
+  <div class="card"><h3>📣 Sab dukandaron ko elaan</h3><textarea id="a-msg" rows="4" placeholder="Message (khali = elaan nahi)">${esc(a.msg||'')}</textarea>
+   <label><input type="checkbox" id="a-maint" style="width:auto" ${a.maint?'checked':''}> Maintenance mode (app band dikhaye)</label>
+   <div style="margin-top:10px"><button class="btn" onclick="saveAnn()">Bhej dein</button></div></div></div>`;
+}
+window.saveContact=async()=>{
+  const g=k=>$('c-'+k).value.trim(),ph=g('phone').replace(/\D/g,'');if(!ph)return alert('Number likhein!');
+  const d={phone:ph,jazz:g('jazz'),easy:g('easy'),acc:g('acc')};['b1','b3','b6','b12','pr1','pr3','pr6','pr12'].forEach(k=>{const n=num(g(k));if(n>0)d[k]=n});
+  try{await setDoc(doc(db,'app','contact'),d,{merge:true});toast('Save ho gaya ✓')}catch(e){toast(e.message)}
+};
+window.saveAnn=async()=>{
+  const msg=$('a-msg').value.trim().slice(0,300),maint=$('a-maint').checked;
+  try{await setDoc(doc(db,'app','announce'),{msg,maint,id:msg?String(Date.now()):'',ts:Date.now()},{merge:true});toast('Bhej diya ✓')}catch(e){toast(e.message)}
+};
+guard();
+</script>
+</body>
+</html>

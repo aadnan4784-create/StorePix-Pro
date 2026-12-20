@@ -827,6 +827,33 @@ body.light-theme #toast,body.light-theme #floating-cart{background:#fff!importan
 body.light-theme #toast *,body.light-theme #floating-cart *{color:#0b0b0c!important}
 body.light-theme .sec-avatar,body.light-theme #settings-profile-initial{background:#fff!important;color:#0b0b0c!important;border:1.5px solid #0b0b0c!important}
 body.light-theme .pos-cats button.active,body.light-theme .chip.active{background:#fff!important;color:#0b0b0c!important;border:1.5px solid #0b0b0c!important;font-weight:700}
+
+/* p98: popup (info-modal) Light theme mein safed */
+body.light-theme #info-modal>div{background:#fff!important;color:#0b0b0c!important;border:1px solid #d4d4d8!important}
+body.light-theme #info-modal .cart-close-btn{color:#0b0b0c!important}
+body.light-theme #info-modal small{color:#6b6b73}
+#info-title{outline:none!important}
+
+/* ===== p99: Naya Admin ===== */
+#adm-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none;position:sticky;top:0;z-index:5;background:var(--bg-color)}
+#adm-tabs::-webkit-scrollbar{display:none}
+.adm-tab{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:68px;padding:8px 10px;border-radius:12px;border:1px solid var(--border-color);background:var(--card-bg);color:var(--sub-text);font-size:11px;font-weight:600;cursor:pointer}
+.adm-tab span{font-size:18px;line-height:1}
+.adm-tab.on{color:var(--text-color);border-color:var(--text-color);border-width:1.5px}
+#adm-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+#adm-chips::-webkit-scrollbar{display:none}
+.adm-chip{flex:none;white-space:nowrap;padding:7px 12px;border-radius:999px;border:1px solid var(--border-color);background:var(--card-bg);color:var(--text-color);font-size:12px;font-weight:600;cursor:pointer}
+.adm-chip.on{border-color:var(--text-color);border-width:1.5px}
+.adm-hide{display:none!important}
+.adm-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.adm-chip-st{display:inline-block;font-size:11px;font-weight:700;border:1px solid;border-radius:999px;padding:2px 8px;margin-bottom:6px}
+.adm-sum{margin-top:8px;font-size:13px}
+.adm-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.adm-kpi>div{background:rgba(120,120,128,.1);border-radius:10px;padding:7px 8px;display:flex;flex-direction:column;gap:1px}
+.adm-kpi small{font-size:9.5px;letter-spacing:.04em;color:var(--sub-text)}
+.adm-kpi b{font-size:14px}
+.adm-more{margin-top:8px!important;width:100%}
+.adm-row{box-shadow:none!important}
 </style>
 </head>
 <body class="dark-theme">
@@ -3089,7 +3116,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2027-01-25';
+const APP_VER='2027-01-29';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -10825,6 +10852,285 @@ async function btpPrint(){
     b.insertAdjacentHTML('afterend','<button id="btp-btn" class="btn btn-sm" style="background:#2b2b2f;color:#fff" onclick="btpPrint()">📶 Bluetooth print</button>')};
   go();
 })();
+/* ===== p98: Bill hold, aakhri sale undo, qeemat ek saath, CSV import, din band, favourites, A4 invoice ===== */
+const _lsj=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'')||d}catch(e){return d}};
+const _lss=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const _mgr=()=>can('Owner','Manager');
+/* ---- 2. Aakhri sale undo ---- */
+function lastUndo(){
+  if(!_mgr())return;
+  const t=transactionHistory.find(x=>x.type==='SELL'&&!x.returned);
+  if(!t)return openInfo('↩️ Aakhri sale undo','Koi sale nahi mili jo wapis ho sake.');
+  openInfo('↩️ Aakhri sale undo',`<div class="list-item" style="display:block"><b>Bill ${fmtBill?fmtBill(t.billNo):t.billNo}</b> · Rs ${fmt(t.price)}<br><small style="color:var(--sub-text)">${esc(t.date||t.day)}${t.customer?' · '+esc(t.customer):''}<br>${esc(String(t.itemName||'').slice(0,160))}</small></div><p style="font-size:13px;color:var(--sub-text)">Stock wapis aa jayega aur sale kam ho jayegi.</p><button class="btn" style="width:100%" onclick="closeInfo();returnSale('${t.id}')">↩️ Haan, wapis karein</button>`);
+}
+/* ---- 3. Sab maal ki qeemat ek saath ---- */
+function bulkPrice(){
+  if(!_mgr())return;
+  const cats=[...new Set(Object.values(inventoryStock).map(p=>(p.category||'').trim()).filter(Boolean))];
+  openInfo('💲 Sab qeemat ek saath',`<small style="color:var(--sub-text)">Sirf bechne ki qeemat badalti hai (cost nahi). Pehle dekh lein, phir lagayein.</small>
+  <label style="display:block;margin-top:10px;font-size:13px">Kin cheezon par?</label><select id="bp-cat" class="input-box"><option value="">Sab maal</option>${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select>
+  <label style="display:block;margin-top:8px;font-size:13px">Kitna?</label><div style="display:flex;gap:6px"><select id="bp-dir" class="input-box" style="max-width:110px"><option value="1">Barhao</option><option value="-1">Kam karo</option></select><input id="bp-val" type="number" class="input-box" placeholder="Maslan 5" inputmode="decimal"><select id="bp-mode" class="input-box" style="max-width:90px"><option value="p">%</option><option value="r">Rs</option></select></div>
+  <div id="bp-prev" style="margin:10px 0;font-size:13px"></div><button class="btn btn-sm" onclick="bpPreview()">👁 Pehle dekhein</button> <button class="btn btn-sm" onclick="bpApply()">✅ Lagayein</button><div id="bp-undo" style="margin-top:10px"></div>`);
+  bpUndoShow();
+}
+function bpCalc(){
+  const cat=document.getElementById('bp-cat').value,dir=+document.getElementById('bp-dir').value,v=parseFloat(document.getElementById('bp-val').value),m=document.getElementById('bp-mode').value;
+  if(!(v>0))return null;
+  const out=[];Object.values(inventoryStock).forEach(p=>{if(cat&&(p.category||'').trim()!==cat)return;if(!(p.sellPrice>0))return;
+    let n=m==='p'?p.sellPrice*(1+dir*v/100):p.sellPrice+dir*v;n=Math.max(0,Math.round(n));if(n!==p.sellPrice)out.push({id:p.id,name:p.name,old:p.sellPrice,n})});
+  return out;
+}
+function bpPreview(){const o=bpCalc();const e=document.getElementById('bp-prev');if(!o)return e.innerHTML='Pehle number likhein.';
+  e.innerHTML=o.length?`<b>${o.length} cheezon ki qeemat badlegi</b><br>`+o.slice(0,5).map(x=>`${esc(x.name)}: ${fmt(x.old)} → <b>${fmt(x.n)}</b>`).join('<br>')+(o.length>5?'<br>…':''):'Koi qeemat nahi badlegi.'}
+function bpApply(){
+  const o=bpCalc();if(!o||!o.length)return toast('Kuch badalne ko nahi');
+  if(!confirm(o.length+' cheezon ki qeemat badlein?'))return;
+  for(let i=0;i<o.length;i+=400){const b=newBatch();o.slice(i,i+400).forEach(x=>b.update(dref('products',x.id),{sellPrice:x.n}));commit(b)}
+  _lss('ms_bp_undo_'+activeOwnerUid,{t:Date.now(),l:o.map(x=>[x.id,x.old])});
+  audit('Qeemat ek saath badli',o.length+' cheezein');toast('✓ '+o.length+' qeematein badal gayin');bpUndoShow();
+}
+function bpUndoShow(){const u=_lsj('ms_bp_undo_'+activeOwnerUid,null),e=document.getElementById('bp-undo');if(!e)return;
+  e.innerHTML=u?`<button class="btn btn-sm btn-secondary" onclick="bpUndo()">↩️ Pichli tabdeeli wapis (${u.l.length} cheezein, ${new Date(u.t).toLocaleString()})</button>`:''}
+function bpUndo(){const u=_lsj('ms_bp_undo_'+activeOwnerUid,null);if(!u||!confirm('Pichli qeemat wapis karein?'))return;
+  for(let i=0;i<u.l.length;i+=400){const b=newBatch();u.l.slice(i,i+400).forEach(x=>b.update(dref('products',x[0]),{sellPrice:x[1]}));commit(b)}
+  try{localStorage.removeItem('ms_bp_undo_'+activeOwnerUid)}catch(e){}audit('Qeemat wapis ki',u.l.length+' cheezein');toast('✓ Qeematein wapis');bpUndoShow()}
+/* ---- 4. CSV / Excel se maal import ---- */
+function csvParse(t){const r=[];let row=[],c='',q=false;t=t.replace(/^\ufeff/,'');
+  for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;else if(ch===','||ch===';'||ch==='\t'){row.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(c);c='';if(row.some(x=>x.trim()))r.push(row);row=[]}else c+=ch}
+  row.push(c);if(row.some(x=>x.trim()))r.push(row);return r}
+function importProd(){
+  if(!_mgr())return;
+  openInfo('📥 Excel se maal daalein',`<ol style="font-size:13px;line-height:1.7;padding-left:18px;margin:0 0 10px"><li>Excel mein pehli line mein ye naam likhein: <b>name, code, cost, sell, qty, category</b></li><li>Excel mein "Save as → CSV" karein</li><li>Neeche file chunein</li></ol><input type="file" id="imp-file" accept=".csv,.txt,text/csv" class="input-box" onchange="importRead(this)"><div id="imp-prev" style="margin-top:10px;font-size:13px"></div>`);
+}
+let _imp=null;
+function importRead(inp){
+  const f=inp.files&&inp.files[0];if(!f)return;const fr=new FileReader();
+  fr.onload=()=>{
+    const rows=csvParse(String(fr.result||''));if(rows.length<2)return document.getElementById('imp-prev').innerText='File khali ya ghalat hai.';
+    const h=rows[0].map(x=>x.trim().toLowerCase());
+    const ix=(...ks)=>h.findIndex(x=>ks.some(k=>x===k||x.includes(k)));
+    const iN=ix('name','naam','item','product'),iC=ix('code','barcode'),iCo=ix('cost','purchase','kharid'),iS=ix('sell','price','rate','qeemat'),iQ=ix('qty','stock','quantity'),iCa=ix('category','cat');
+    if(iN<0||iS<0)return document.getElementById('imp-prev').innerText='"name" aur "sell" ka column nahi mila. Pehli line check karein.';
+    const num=v=>{const n=parseFloat(String(v||'').replace(/[^\d.\-]/g,''));return isFinite(n)?n:0};
+    const ok=[],dup=[],bad=[];const seen=new Set();
+    rows.slice(1).forEach(r=>{const name=String(r[iN]||'').trim().slice(0,100);if(!name){bad.push(1);return}
+      if(inventoryStock[name]||seen.has(name.toLowerCase())){dup.push(name);return}seen.add(name.toLowerCase());
+      ok.push({name,code:iC>=0?String(r[iC]||'').trim().slice(0,40):'',costPrice:iCo>=0?Math.max(0,num(r[iCo])):0,sellPrice:Math.max(0,num(r[iS])),wholesalePrice:0,qty:iQ>=0?num(r[iQ]):0,low:0,pack:1,category:iCa>=0?String(r[iCa]||'').trim().slice(0,30):'',attrs:{}})});
+    _imp=ok;
+    document.getElementById('imp-prev').innerHTML=`<b>${ok.length} naya maal</b> daala ja sakta hai.<br>${dup.length?dup.length+' pehle se maujood (chhor diye)<br>':''}${bad.length?bad.length+' khali line (chhor di)<br>':''}${ok.slice(0,4).map(x=>esc(x.name)+' · Rs '+fmt(x.sellPrice)+' · '+x.qty).join('<br>')}${ok.length>4?'<br>…':''}<br><br>${ok.length?'<button class="btn" style="width:100%" onclick="importGo()">✅ '+ok.length+' maal daalein</button>':''}`;
+  };fr.readAsText(f);
+}
+function importGo(){
+  const ok=_imp||[];if(!ok.length)return;
+  if(!checkProdLimit(ok.length))return;
+  if(ok.length>1500)return alert('Ek baar mein 1500 se zyada nahi. File chhoti karein.');
+  for(let i=0;i<ok.length;i+=400){const b=newBatch();ok.slice(i,i+400).forEach(x=>b.set(dref('products',newId('products')),x));commit(b)}
+  audit('CSV se maal import',ok.length+' cheezein');_imp=null;closeInfo();toast('✓ '+ok.length+' maal ban gaya');
+}
+/* ---- 5. Din band / mahine ka khulasa ---- */
+function dayClose(){
+  if(!_mgr())return;const d=dayKey(),s=daysData[d]||{sales:0,profit:0,cash:0,online:0,credit:0,count:0};
+  const ex=(expList||[]).filter(e=>e.day===d).reduce((a,e)=>a+(+e.amount||0),0);
+  const expCash=Math.max(0,(s.cash||0)-ex);
+  openInfo('🌙 Din band karein — '+d,`<div class="list-item"><span>Bills</span><b>${s.count||0}</b></div>
+  <div class="list-item"><span>Kul sale</span><b>Rs ${fmt(s.sales||0)}</b></div>
+  <div class="list-item"><span>Cash</span><b>Rs ${fmt(s.cash||0)}</b></div>
+  <div class="list-item"><span>Online</span><b>Rs ${fmt(s.online||0)}</b></div>
+  <div class="list-item"><span>Udhaar diya</span><b>Rs ${fmt(s.credit||0)}</b></div>
+  <div class="list-item"><span>Kharcha</span><b>Rs ${fmt(ex)}</b></div>
+  <div class="list-item"><span>Munafa (kharche ke baad)</span><b>Rs ${fmt((s.profit||0)-ex)}</b></div>
+  <div class="list-item"><span>Galla mein hona chahiye</span><b id="dc-exp">Rs ${fmt(expCash)}</b></div>
+  <label style="display:block;margin-top:10px;font-size:13px">Galla mein asli cash kitna hai?</label><input id="dc-real" type="number" inputmode="decimal" class="input-box" placeholder="Gin kar likhein" oninput="dcDiff(${expCash})"><div id="dc-diff" style="margin:8px 0;font-weight:700"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm" onclick="dcShare()">📲 WhatsApp par bhejein</button><button class="btn btn-sm btn-secondary" onclick="monthSum()">📅 Mahine ka khulasa</button></div>`);
+}
+function dcDiff(exp){const v=parseFloat(document.getElementById('dc-real').value),e=document.getElementById('dc-diff');if(!isFinite(v)){e.innerHTML='';return}const df=v-exp;
+  e.innerHTML=df===0?'✅ Hisaab barabar hai':(df>0?'🟢 Rs '+fmt(df)+' zyada':'🔴 Rs '+fmt(-df)+' kam');}
+function dcShare(){const v=parseFloat((document.getElementById('dc-real')||{}).value);let t=todayReport();if(isFinite(v))t+='\nGalla mein cash: Rs '+fmt(v);shareText(t)}
+function monthSum(){
+  const pre=dayKey().slice(0,7);let s=0,p=0,c=0,n=0,days=0;
+  Object.keys(daysData).filter(k=>k.startsWith(pre)).forEach(k=>{const x=daysData[k];s+=x.sales||0;p+=x.profit||0;c+=x.count||0;days++});
+  const ex=(expList||[]).filter(e=>String(e.day||'').startsWith(pre)).reduce((a,e)=>a+(+e.amount||0),0);
+  const cm={},im={};_sells().filter(t=>String(t.day||'').startsWith(pre)).forEach(t=>{if(t.customer)cm[t.customer]=(cm[t.customer]||0)+(t.price||0);(t.items||[]).forEach(i=>im[i.name]=(im[i.name]||0)+(i.price||0)*(i.qty||0))});
+  const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const txt=`📅 ${storeName||'Dukaan'} — ${pre}\nBills: ${c}\nKul sale: Rs ${fmt(s)}\nMunafa: Rs ${fmt(p)}\nKharcha: Rs ${fmt(ex)}\nAsli munafa: Rs ${fmt(p-ex)}`;
+  window._msum=txt;
+  openInfo('📅 Is mahine ka khulasa',`<small style="color:var(--sub-text)">${days} din ka record (jitna app mein load hai)</small><div class="list-item" style="margin-top:6px"><span>Bills</span><b>${c}</b></div><div class="list-item"><span>Kul sale</span><b>Rs ${fmt(s)}</b></div><div class="list-item"><span>Munafa</span><b>Rs ${fmt(p)}</b></div><div class="list-item"><span>Kharcha</span><b>Rs ${fmt(ex)}</b></div><div class="list-item"><span>Asli munafa</span><b>Rs ${fmt(p-ex)}</b></div>
+  <div style="font-weight:800;margin:12px 0 6px">⭐ Sab se achhe customer</div>${top(cm).map(e=>`<div class="list-item" style="margin-bottom:5px"><span>${esc(e[0])}</span><b>Rs ${fmt(e[1])}</b></div>`).join('')||'<small>Abhi nahi</small>'}
+  <div style="font-weight:800;margin:12px 0 6px">📦 Sab se zyada bikne wala maal</div>${top(im).map(e=>`<div class="list-item" style="margin-bottom:5px"><span>${esc(e[0])}</span><b>Rs ${fmt(e[1])}</b></div>`).join('')||'<small>Abhi nahi</small>'}
+  <small style="color:var(--sub-text)">Customer aur maal ki list pichle 200 bills se hai.</small><br><button class="btn btn-sm" style="margin-top:8px" onclick="shareText(window._msum)">📲 WhatsApp par bhejein</button>`);
+}
+/* ---- 6. Favourites patti ---- */
+function favNames(){const m={};_sells().forEach(t=>(t.items||[]).forEach(i=>m[i.name]=(m[i.name]||0)+(i.qty||0)));
+  return Object.entries(m).filter(e=>inventoryStock[e[0]]).sort((a,b)=>b[1]-a[1]).slice(0,8).map(e=>e[0])}
+function renderFav(){
+  const c=document.getElementById('pos-cats');if(!c)return;let f=document.getElementById('fav-strip');
+  const l=favNames();
+  if(!l.length){if(f)f.remove();return}
+  if(!f){f=document.createElement('div');f.id='fav-strip';f.style.cssText='display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none';c.parentNode.insertBefore(f,c)}
+  f.innerHTML='<span style="font-size:12px;color:var(--sub-text);align-self:center;white-space:nowrap">⭐</span>'+l.map(n=>`<button class="chip" style="white-space:nowrap;flex:none;padding:6px 12px;border-radius:20px;border:1px solid var(--border-color);background:var(--card-bg);color:var(--text-color)" data-n="${esc(n)}" onclick="addToCart(this.dataset.n,this)">${esc(n)}</button>`).join('');
+}
+(function(){const _r=renderPosProducts;renderPosProducts=function(){const r=_r.apply(this,arguments);try{renderFav()}catch(e){}return r}})();
+/* ---- 7. A4 invoice ---- */
+function a4Pick(){
+  const l=_sells().slice(0,25);
+  openInfo('📄 A4 invoice',l.length?l.map(t=>`<div class="list-item" style="margin-bottom:6px;cursor:pointer" onclick="a4Print('${t.id}')"><div><b>Bill ${fmtBill?fmtBill(t.billNo):t.billNo}</b><br><small style="color:var(--sub-text)">${esc(String(t.itemName||'').slice(0,40))}${t.customer?' · '+esc(t.customer):''}</small></div><b>Rs ${fmt(t.price)}</b></div>`).join(''):'Koi bill nahi.');
+}
+function a4Print(id){
+  const t=transactionHistory.find(x=>x.id===id)||_extraTx[id];if(!t)return;
+  const w=window.open('','_blank');if(!w)return toast('Popup allow karein');
+  const rows=(t.items||[]).map((i,n)=>`<tr><td>${n+1}</td><td>${esc(i.name)}</td><td style="text-align:right">${i.qty}</td><td style="text-align:right">${fmt(i.price)}</td><td style="text-align:right">${fmt(i.price*i.qty)}</td></tr>`).join('');
+  w.document.write(`<html><head><meta charset="utf-8"><title>Invoice ${t.billNo}</title><style>@page{size:A4;margin:16mm}body{font-family:Arial,sans-serif;color:#111}h1{margin:0;font-size:26px}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border-bottom:1px solid #ccc;padding:8px;font-size:14px;text-align:left}th{background:#f3f3f3}.r{text-align:right}.tot td{font-weight:700;font-size:16px;border-top:2px solid #111}</style></head><body>
+  <div style="display:flex;justify-content:space-between"><div><h1>${esc(storeName||'Dukaan')}</h1><div>${esc(shopAddr||'')}</div><div>${esc(shopPhone||'')}</div></div><div style="text-align:right"><h1>INVOICE</h1><div>No: ${fmtBill?fmtBill(t.billNo):t.billNo}</div><div>Date: ${esc(String(t.date||t.day))}</div></div></div>
+  <div style="margin-top:18px"><b>Customer:</b> ${esc(t.customer||t.buyer||'Walk-in')}</div>
+  <table><tr><th>#</th><th>Item</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr>${rows}
+  ${t.discount?`<tr><td colspan="4" class="r">Discount</td><td class="r">-${fmt(t.discount)}</td></tr>`:''}
+  <tr class="tot"><td colspan="4" class="r">Total (PKR)</td><td class="r">${fmt(t.price)}</td></tr></table>
+  <p>Payment: ${esc(t.method||'')}${t.credit?' · Udhaar: Rs '+fmt(t.credit):''}</p><p style="margin-top:40px;font-size:12px;color:#555">Shukriya! Computer se bana invoice.</p>
+  <script>setTimeout(()=>print(),400)<\/script></body></html>`);w.document.close();
+}
+/* ---- Quick buttons ---- */
+(function(){
+  const _rq2=renderQuick;
+  renderQuick=function(){_rq2.apply(this,arguments);
+    try{const g=document.getElementById('quick-grid');if(!g||g.querySelector('.q-undo')||!_mgr())return;
+      const B=(c,ic,tx,fn,bg)=>`<button class="q-btn ${c}" onclick="${fn}"><span class="q-ic" style="background:${bg||'rgba(120,120,128,.14)'}">${ic}</span><span>${tx}</span></button>`;
+      let h='';
+      if(_mgr())h+=B('q-undo','↩️','Aakhri sale undo','lastUndo()')+B('q-bulkp','💲','Sab qeemat','bulkPrice()')+B('q-imp','📥','Excel se maal','importProd()')+B('q-dc','🌙','Din band','dayClose()')+B('q-a4','📄','A4 invoice','a4Pick()');
+      const m=g.querySelector('.q-more');if(m)m.insertAdjacentHTML('beforebegin',h);else g.insertAdjacentHTML('beforeend',h)}catch(e){}};
+})();
+/* ===== p99: Naya Admin (mobile): tabs + Saari dukaanein ka khulasa (multi-tenant) ===== */
+/* --- A. Dukaan khud apna chhota khulasa likhti hai (sirf Owner, 30 min mein ek baar) --- */
+async function sumWrite(force){
+  try{
+    if(!fb||!fb.db||!fb.F||isAdmin||currentUserRole!=='Owner'||!currentUid||activeOwnerUid!==currentUid||typeof inventoryStock==='undefined')return;
+    const k='ms_sum_'+currentUid;let last=0;try{last=+(localStorage.getItem(k)||0)}catch(e){}
+    if(!force&&Date.now()-last<30*60*1000)return;
+    const d=dayKey(),pre=d.slice(0,7),t=daysData[d]||{};let ms=0,mp=0,mb=0;
+    Object.keys(daysData).forEach(x=>{if(x.startsWith(pre)){const v=daysData[x];ms+=v.sales||0;mp+=v.profit||0;mb+=v.count||0}});
+    await fb.F.setDoc(dref('meta','summary'),{ts:Date.now(),d,tS:Math.round(t.sales||0),tB:t.count||0,mS:Math.round(ms),mP:Math.round(mp),mB:mb,prod:Object.keys(inventoryStock).length,cust:Object.keys(customers||{}).length,biz:String(bizType||'').slice(0,20),ver:String(APP_VER||'').slice(0,20),store:String(storeName||'').slice(0,60)},{merge:true});
+    try{localStorage.setItem(k,String(Date.now()))}catch(e){}
+  }catch(e){console.warn('sumWrite',e)}
+}
+setInterval(()=>sumWrite(false),90*1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)sumWrite(false)});
+/* --- B. Admin screen: tabs --- */
+const ADM_TABS=[['dash','📊','Dashboard'],['shops','🏪','Dukaanein'],['pay','💳','Payment'],['err','🐞','Masle'],['set','⚙️','Setting']];
+function admPaneOf(card){
+  if(card.querySelector('#adm-analytics'))return 'dash';
+  if(card.querySelector('#adm-list'))return 'shops';
+  if(card.querySelector('#adm-proofs'))return 'pay';
+  if(card.querySelector('#adm-errs')||card.querySelector('#adm-reqs'))return 'err';
+  return 'set';
+}
+function admShowTab(k){
+  try{sessionStorage.setItem('ms_admtab',k)}catch(e){}
+  const s=document.getElementById('admin-sub-screen');if(!s)return;
+  [...s.children].filter(c=>c.dataset&&c.dataset.pane).forEach(c=>c.style.display=c.dataset.pane===k?'':'none');
+  s.querySelectorAll('#adm-tabs .adm-tab').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+}
+(function(){
+  const _o=openAdminScreen;
+  openAdminScreen=function(){
+    _o.apply(this,arguments);
+    const s=document.getElementById('admin-sub-screen');if(!s)return;
+    [...s.children].forEach(c=>{if(c.classList&&c.classList.contains('settings-card'))c.dataset.pane=admPaneOf(c)});
+    if(!document.getElementById('adm-tabs')){
+      const h=s.querySelector('.settings-header');
+      const bar=document.createElement('div');bar.id='adm-tabs';
+      bar.innerHTML=ADM_TABS.map(t=>`<button class="adm-tab" data-k="${t[0]}" onclick="admShowTab('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('');
+      (h?h.after(bar):s.prepend(bar));
+    }
+    let k='dash';try{k=sessionStorage.getItem('ms_admtab')||'dash'}catch(e){}
+    admShowTab(k);
+  };
+})();
+/* --- C. Dukaanein ki list: chhoti card, rang, khulasa, filter --- */
+const _admSum={};
+let _admFilter='all',_admSort='def';
+function admSt(uid){
+  const l=adminLic[uid]||{},now=Date.now(),sm=_admSum[uid];
+  if(l.plan==='pending')return 'pend';
+  if(!(l.expiresAt>now))return 'exp';
+  if(l.expiresAt<now+7*DAY)return 'soon';
+  if(l.plan==='trial')return 'trial';
+  return 'ok';
+}
+const ADM_ST={pend:['⏳ Approval baqi','#f59e0b'],exp:['❌ Expire / Block','#ef4444'],soon:['⚠️ 7 din mein khatam','#f97316'],trial:['🧪 Trial','#0ea5e9'],ok:['✅ Chalu','#22c55e']};
+function admRowUid(r){const b=r.querySelector('.adm-btns button[data-uid]');return b?b.dataset.uid:''}
+function admApplyFilter(){
+  const now=Date.now();let n=0;
+  document.querySelectorAll('#adm-list .adm-row').forEach(r=>{
+    const u=admRowUid(r),st=admSt(u),sm=_admSum[u],f=_admFilter;
+    let ok=f==='all'||(f==='pend'&&st==='pend')||(f==='ok'&&(st==='ok'||st==='trial'||st==='soon'))||(f==='trial'&&st==='trial')||(f==='soon'&&st==='soon')||(f==='exp'&&st==='exp')||(f==='idle'&&st!=='pend'&&st!=='exp'&&(!sm||!sm.ts||now-sm.ts>7*DAY));
+    r.classList.toggle('adm-hide',!ok);if(ok)n++;
+  });
+  document.querySelectorAll('#adm-chips .adm-chip').forEach(c=>c.classList.toggle('on',c.dataset.f===_admFilter));
+  const e=document.getElementById('adm-cnt');if(e)e.innerText=n+' dukaan';
+}
+function admSetFilter(f){_admFilter=f;admApplyFilter()}
+function admSortRows(){
+  const list=document.getElementById('adm-list');if(!list)return;
+  const rows=[...list.querySelectorAll('.adm-row')];
+  const key=r=>{const u=admRowUid(r),s=_admSum[u]||{};return _admSort==='sale'?-(s.tS||0):_admSort==='month'?-(s.mS||0):_admSort==='act'?-(s.ts||0):0};
+  if(_admSort==='def')rows.sort((a,b)=>(+a.dataset.i)-(+b.dataset.i));else rows.sort((a,b)=>key(a)-key(b));
+  rows.forEach(r=>list.appendChild(r));
+}
+function admSetSort(v){_admSort=v;admSortRows()}
+function admToggleBtns(b){const x=b.closest('.adm-row').querySelector('.adm-btns');const o=x.style.display==='flex';x.style.display=o?'none':'flex';b.textContent=o?'⚙️ Kaam / Tabdeeli':'▲ Band karein'}
+function admFillSum(u,row){
+  const s=_admSum[u],el=row.querySelector('.adm-sum');if(!el)return;
+  if(!s){el.innerHTML='<span style="color:var(--sub-text)">📭 Abhi khulasa nahi (dukandaar ne naya version nahi kholi)</span>';return}
+  const bt=(typeof BT!=='undefined'&&BT[s.biz])?(BT[s.biz].i+' '+BT[s.biz].l):(s.biz||'');
+  const idle=Date.now()-(s.ts||0)>7*DAY;
+  el.innerHTML=`<div>${esc(bt)}${s.store?' · '+esc(s.store):''}</div>
+  <div class="adm-kpi"><div><small>AAJ</small><b>Rs ${fmt(s.tS||0)}</b><small>${s.tB||0} bill</small></div><div><small>IS MAHINE</small><b>Rs ${fmt(s.mS||0)}</b><small>${s.mB||0} bill</small></div><div><small>MAAL / CUSTOMER</small><b>${s.prod||0} / ${s.cust||0}</b></div></div>
+  <div style="font-size:12px;margin-top:4px;color:${idle?'#ef4444':'var(--sub-text)'}">🕒 ${idle?'💤 ':''}Aakhri khulasa: ${esc(devAgo(s.ts))} · ${esc(s.ver||'')}</div>`;
+}
+async function admLoadSums(){
+  const rows=[...document.querySelectorAll('#adm-list .adm-row')],ids=rows.map(r=>[admRowUid(r),r]).filter(x=>x[0]);
+  const stat=document.getElementById('adm-sumstat');let done=0;
+  for(let i=0;i<ids.length;i+=15){
+    await Promise.all(ids.slice(i,i+15).map(async([u,r])=>{
+      try{const d=await fb.F.getDoc(fb.F.doc(fb.db,'stores',u,'meta','summary'));_admSum[u]=d.exists()?d.data():null}catch(e){_admSum[u]=null}
+      admFillSum(u,r);done++;
+    }));
+    if(stat)stat.innerText='Khulasa load: '+done+' / '+ids.length;
+  }
+  if(stat)stat.innerText='';
+  admTotals();admApplyFilter();
+}
+function admTotals(){
+  const v=Object.values(_admSum).filter(Boolean),now=Date.now(),sd=dayKey();
+  const tS=v.filter(s=>s.d===sd).reduce((a,s)=>a+(s.tS||0),0),mS=v.reduce((a,s)=>a+((s.d||'').slice(0,7)===sd.slice(0,7)?(s.mS||0):0),0),act=v.filter(s=>now-(s.ts||0)<=7*DAY).length;
+  const e=document.getElementById('adm-tot');if(e)e.innerHTML=`<div class="adm-kpi" style="margin:0"><div><small>SAB DUKAANON KI AAJ KI SALE</small><b>Rs ${fmt(tS)}</b></div><div><small>IS MAHINE</small><b>Rs ${fmt(mS)}</b></div><div><small>7 DIN MEIN ACTIVE</small><b>${act} / ${Object.keys(_admSum).length}</b></div></div>`;
+}
+function admEnhance(){
+  const list=document.getElementById('adm-list');if(!list||list.dataset.enh===String(list.children.length)&&list.querySelector('.adm-sum'))return;
+  if(!document.getElementById('adm-chips')){
+    const holder=document.createElement('div');
+    holder.innerHTML=`<div id="adm-tot" class="stat-box" style="margin-bottom:10px"></div><div id="adm-chips"><button class="adm-chip" data-f="all" onclick="admSetFilter('all')">Sab</button><button class="adm-chip" data-f="pend" onclick="admSetFilter('pend')">⏳ Approval</button><button class="adm-chip" data-f="ok" onclick="admSetFilter('ok')">✅ Chalu</button><button class="adm-chip" data-f="trial" onclick="admSetFilter('trial')">🧪 Trial</button><button class="adm-chip" data-f="soon" onclick="admSetFilter('soon')">⚠️ Khatam hone wale</button><button class="adm-chip" data-f="exp" onclick="admSetFilter('exp')">❌ Expire</button><button class="adm-chip" data-f="idle" onclick="admSetFilter('idle')">💤 7+ din band</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 2px"><span id="adm-cnt" style="font-size:12px;color:var(--sub-text)"></span><select class="input-box" style="width:auto;margin:0;padding:6px 10px;font-size:13px" onchange="admSetSort(this.value)"><option value="def">Tarteeb: approval pehle</option><option value="sale">Aaj ki sale (zyada)</option><option value="month">Mahine ki sale (zyada)</option><option value="act">Aakhri activity</option></select></div><div id="adm-sumstat" style="font-size:12px;color:var(--sub-text);margin:2px"></div>`;
+    list.before(holder);
+  }
+  [...list.querySelectorAll('.adm-row')].forEach((r,i)=>{
+    if(r.dataset.enh)return;r.dataset.enh='1';r.dataset.i=i;
+    const u=admRowUid(r),st=admSt(u),c=ADM_ST[st],btns=r.querySelector('.adm-btns');
+    const strong=r.querySelector('strong');
+    r.insertAdjacentHTML('afterbegin',`<span class="adm-dot" style="background:${c[1]}"></span><span class="adm-chip-st" style="color:${c[1]};border-color:${c[1]}">${c[0]}</span><br>`);
+    if(btns){btns.style.display='none';btns.insertAdjacentHTML('beforebegin','<div class="adm-sum"></div><button class="btn btn-sm btn-secondary adm-more" onclick="admToggleBtns(this)">⚙️ Kaam / Tabdeeli</button>')}
+  });
+  list.dataset.enh=String(list.children.length);
+  admApplyFilter();
+  admLoadSums();
+}
+(function(){
+  const _l=loadAdminData;
+  loadAdminData=async function(){await _l.apply(this,arguments);try{admEnhance()}catch(e){console.warn('admEnhance',e)}};
+})();
+
+/* ===== p100: Admin Panel ab naye page (admin.html) me khulta hai ===== */
+window.openAdminScreen=function(){window.open('admin.html','_blank')};
 </script>
 </body>
 </html>
