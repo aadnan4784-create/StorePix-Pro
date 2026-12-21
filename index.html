@@ -854,6 +854,27 @@ body.light-theme #info-modal small{color:#6b6b73}
 .adm-kpi b{font-size:14px}
 .adm-more{margin-top:8px!important;width:100%}
 .adm-row{box-shadow:none!important}
+/* p100: Accounts - hisaab ek nazar */
+#acv{margin:2px 0 14px}
+#acv .acv-h{display:flex;justify-content:space-between;align-items:center;margin:4px 4px 10px}
+#acv .acv-h b{font-size:16px}
+#acv .acv2{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+#acv .acv-box{background:var(--bg-color);border:1px solid var(--border-color);border-radius:16px;padding:12px 11px;min-width:0}
+#acv .acv-box>b.t{display:block;font-size:13.5px;margin-bottom:8px}
+#acv .r{display:flex;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--border-color);font-size:12px}
+#acv .r:first-of-type{border-top:0}
+#acv .r span{color:var(--sub-text);min-width:0}
+#acv .r b{white-space:nowrap;font-size:12.5px}
+#acv .r.big{flex-direction:column;gap:1px;font-size:12.5px}#acv .r.big b{font-size:15px}#acv .r span{flex:1;overflow-wrap:anywhere}#acv .r.big span{color:var(--text-color,inherit)}
+#acv .acv-sec{background:var(--bg-color);border:1px solid var(--border-color);border-radius:16px;padding:12px 13px;margin-top:10px}
+#acv .acv-sec>b.t{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:6px}
+#acv .li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--border-color);font-size:13px}
+#acv .li:first-of-type{border-top:0}
+#acv .li small{display:block;color:var(--sub-text);font-size:11.5px}
+#acv .ok{color:#16a34a}#acv .bad{color:#dc2626}#acv .wn{color:#d97706}
+#acv .acv-btns{display:flex;gap:8px;margin-top:10px}
+#acv .acv-btns button{flex:1}
+#acv .mut{color:var(--sub-text);font-size:12px;padding:4px 0}
 </style>
 </head>
 <body class="dark-theme">
@@ -3116,7 +3137,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2027-01-29';
+const APP_VER='2027-01-30';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -11131,6 +11152,86 @@ function admEnhance(){
 
 /* ===== p100: Admin Panel ab naye page (admin.html) me khulta hai ===== */
 window.openAdminScreen=function(){window.open('admin.html','_blank')};
+/* ===== p100: Accounts - "Hisaab ek nazar" (2 khane + staff/udhaar/supplier/fixed + PDF/CSV) ===== */
+(function(){
+const R=n=>Math.round(+n||0).toLocaleString('en-US');
+let _m={k:'',t:0,s:0,p:0,e:0,pur:0};
+async function loadM(){
+  const mk=dayKey().slice(0,7);
+  if(_m.k===mk&&Date.now()-_m.t<60000)return;
+  _m.k=mk;_m.t=Date.now();
+  try{
+    const f=fb.F,sn=await f.getDocs(f.query(ccol('days'),f.where(f.documentId(),'>=',mk+'-01'),f.where(f.documentId(),'<=',mk+'-31')));
+    let s=0,p=0,e=0,pur=0;sn.forEach(x=>{const d=x.data();s+=d.sales||0;p+=d.profit||0;e+=d.expenses||0;pur+=d.purchases||0});
+    _m={k:mk,t:Date.now(),s,p,e,pur};acvRender();
+  }catch(x){console.warn('acv',x)}
+}
+function ownMonth(){
+  const m=dayKey().slice(0,7),mo=ownList.filter(x=>String(x.day).slice(0,7)===m);
+  return {out:mo.filter(x=>x.type==='out').reduce((a,x)=>a+x.amount,0),inn:mo.filter(x=>x.type==='in').reduce((a,x)=>a+x.amount,0)};
+}
+function data(){
+  const t=getToday(),ow=ownMonth(),real=_m.p-_m.e;
+  const cash=(t.cash||0)+(t.recovered||0)-(t.expenses||0)-(t.supPaid||0);
+  const owe=Object.values(customers).filter(c=>(c.balance||0)>0).sort((a,b)=>b.balance-a.balance);
+  const sup=supList.filter(x=>(x.amount||0)-(x.paid||0)>0).sort((a,b)=>String(a.due).localeCompare(String(b.due)));
+  const mk=dayKey().slice(0,7),today=dayKey();
+  const staff=can('Owner')?staffMembers.map(m=>{const c=salaryCalc(m);return {name:m.name,S:c.S,paid:c.paid+c.adv,net:c.net,done:c.S>0&&c.net<=0}}):[];
+  const fx=fixedList.slice().sort((a,b)=>a.day-b.day).map(x=>({name:x.name,amount:x.amount,day:x.day,paid:x.lastPaid===mk}));
+  return {t,ow,real,cash,owe,sup,staff,fx,today,
+    owed:owe.reduce((a,c)=>a+c.balance,0),supTot:sup.reduce((a,x)=>a+(x.amount-(x.paid||0)),0),last:closeList[0]};
+}
+window.acvRender=function(){
+  const sec=document.getElementById('section-accounts');if(!sec||sec.style.display==='none')return;
+  if(!can('Owner','Manager')){const o=document.getElementById('acv');if(o)o.remove();return}
+  let box=document.getElementById('acv');
+  if(!box){box=document.createElement('div');box.id='acv';const h=sec.querySelector('h3');h.parentNode.insertBefore(box,h)}
+  loadM();
+  const d=data(),r=(a,b,c)=>`<div class="r"><span>${a}</span><b${c?` class="${c}"`:''}>${b}</b></div>`;
+  const left=`<div class="acv-box"><b class="t">📅 Is mahine ka hisaab</b>
+    ${r('Sale','Rs '+R(_m.s))}${r('Maal ki qeemat','Rs '+R(_m.s-_m.p))}${r('Munafa','Rs '+R(_m.p))}${r('Kharcha','- Rs '+R(_m.e),'bad')}
+    <div class="r big"><span><b>Asli munafa</b></span><b class="${d.real<0?'bad':'ok'}">Rs ${R(d.real)}</b></div>
+    <b class="t" style="margin-top:10px">👤 Malik ki raqam</b>
+    ${r('Ghar ke liye nikala','- Rs '+R(d.ow.out),'bad')}${r('Apni jaib se lagaya','Rs '+R(d.ow.inn))}
+    <div class="r big"><span><b>Dukaan ke paas bacha</b></span><b class="${d.real-d.ow.out<0?'bad':'ok'}">Rs ${R(d.real-d.ow.out)}</b></div></div>`;
+  const right=`<div class="acv-box"><b class="t">🏦 Cash aur bank (aaj)</b>
+    ${r('Cash haath me','Rs '+R(d.cash))}${r('Bank / Online','Rs '+R(d.t.online))}${r('Aaj ki sale','Rs '+R(d.t.sales))}
+    ${d.last?r('Aakhri cash close',d.last.day.slice(5)+(d.last.diff?(d.last.diff>0?' +':' ')+R(d.last.diff):' ✓'),d.last.diff?'wn':'ok'):''}
+    <b class="t" style="margin-top:10px">📒 Udhaar</b>
+    ${r('Customers se lena','Rs '+R(d.owed),'wn')}${r('Supplier ko dena','Rs '+R(d.supTot),'bad')}
+    <div class="r big"><span><b>Farq (lena − dena)</b></span><b class="${d.owed-d.supTot<0?'bad':'ok'}">Rs ${R(d.owed-d.supTot)}</b></div></div>`;
+  const li=(a,sub,b,c)=>`<div class="li"><span>${a}${sub?`<small>${sub}</small>`:''}</span><b${c?` class="${c}"`:''}>${b}</b></div>`;
+  const staff=can('Owner')?`<div class="acv-sec"><b class="t"><span>👥 Staff ki tankhwah (${esc(salMonth())})</span><span class="mut">${R(d.staff.reduce((a,x)=>a+x.S,0))} kul</span></b>
+    ${d.staff.map(x=>li(esc(x.name),'Tankhwah Rs '+R(x.S)+' · di/advance Rs '+R(x.paid),x.S?(x.done?'✓ Mil gayi':'⏳ Baqi Rs '+R(x.net)):'tankhwah set nahi',x.done?'ok':(x.S?'wn':'mut'))).join('')||'<div class="mut">Abhi staff nahi.</div>'}</div>`:'';
+  const owe=`<div class="acv-sec"><b class="t"><span>💵 Customers se lena (${d.owe.length})</span><button class="edit-btn" onclick="showTab('udhaar')">Sab ›</button></b>
+    ${d.owe.slice(0,5).map(c=>li(esc(c.name),c.last?'aakhri: '+esc(String(c.last)):'','Rs '+R(c.balance),'wn')).join('')||'<div class="mut">Koi udhaar nahi ✓</div>'}</div>`;
+  const sup=`<div class="acv-sec"><b class="t"><span>🚚 Supplier ko dena (${d.sup.length})</span><button class="edit-btn" onclick="showTab('hisab')">Sab ›</button></b>
+    ${d.sup.slice(0,5).map(x=>{const late=x.due&&String(x.due)<d.today;return li(esc(x.supplier),'ada karna: '+esc(String(x.due||'-'))+(late?' · ⏰ der ho gayi':''),'Rs '+R(x.amount-(x.paid||0)),late?'bad':'')}).join('')||'<div class="mut">Koi baqi nahi ✓</div>'}</div>`;
+  const fx=`<div class="acv-sec"><b class="t"><span>🧾 Is mahine ke fixed kharche</span><button class="edit-btn" onclick="showTab('expense')">Likhein ›</button></b>
+    ${d.fx.map(x=>li(esc(x.name),'har mahine '+x.day+' tareekh',(x.paid?'✓ ':'⏳ ')+'Rs '+R(x.amount),x.paid?'ok':'wn')).join('')||'<div class="mut">Koi fixed kharcha nahi (Kharcha screen me add karein).</div>'}</div>`;
+  box.innerHTML=`<div class="acv-h"><b>Hisaab ek nazar</b></div><div class="acv2">${left}${right}</div>${staff}${owe}${sup}${fx}
+    <div class="acv-btns"><button class="btn-sm" onclick="acvPrint()">📄 PDF / Print</button><button class="btn-sm" onclick="acvCSV()">📊 Excel (CSV)</button></div>`;
+};
+function rows(){
+  const d=data(),L=[['Accounts hisaab',(storeName||'')+' - '+d.today],[],['IS MAHINE'],['Sale',_m.s],['Maal ki qeemat',_m.s-_m.p],['Munafa',_m.p],['Kharcha',_m.e],['Asli munafa',d.real],
+  ['Malik ne nikala',d.ow.out],['Malik ne lagaya',d.ow.inn],['Dukaan ke paas bacha',d.real-d.ow.out],[],['AAJ'],['Cash haath me',d.cash],['Bank/Online',d.t.online],['Customers se lena',d.owed],['Supplier ko dena',d.supTot],[],['STAFF TANKHWAH','Tankhwah','Di/Advance','Baqi']];
+  d.staff.forEach(x=>L.push([x.name,x.S,x.paid,x.net]));L.push([],['CUSTOMERS SE LENA','Raqam']);d.owe.forEach(c=>L.push([c.name,c.balance]));
+  L.push([],['SUPPLIER KO DENA','Raqam','Due']);d.sup.forEach(x=>L.push([x.supplier,x.amount-(x.paid||0),x.due]));
+  L.push([],['FIXED KHARCHE','Raqam','Ho gaya?']);d.fx.forEach(x=>L.push([x.name,x.amount,x.paid?'Haan':'Nahi']));return L;
+}
+window.acvCSV=function(){download('accounts_'+dayKey()+'.csv','\ufeff'+rows().map(r=>r.map(_csv).join(',')).join('\n'),'text/csv')};
+window.acvPrint=function(){
+  const h='<h2 style="margin:0">'+esc(storeName||'Accounts')+'</h2><p style="margin:2px 0 10px;color:#555">Accounts hisaab · '+esc(dayKey())+'</p><table style="width:100%;border-collapse:collapse;font-size:13px">'+
+   rows().slice(1).map(r=>!r.length?'<tr><td colspan="4" style="height:10px"></td></tr>':(r.length>1&&typeof r[1]==='number'&&r.length===2?'<tr><td style="padding:4px 6px;border-bottom:1px solid #ddd">'+esc(r[0])+'</td><td style="padding:4px 6px;border-bottom:1px solid #ddd;text-align:right"><b>'+R(r[1])+'</b></td></tr>':
+     '<tr>'+r.map((c,i)=>'<td style="padding:4px 6px;border-bottom:1px solid #ddd;'+(r.length===1?'font-weight:700;background:#eee':'')+(i&&typeof c==='number'?';text-align:right':'')+'">'+esc(typeof c==='number'?R(c):c)+'</td>').join('')+'</tr>')).join('')+'</table>';
+  const fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);
+  fr.contentDocument.open();fr.contentDocument.write('<html><body style="font-family:Arial;padding:16px">'+h+'</body></html>');fr.contentDocument.close();
+  setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){toast('Print nahi hua')}setTimeout(()=>fr.remove(),4000)},300);
+};
+const _ra=renderAccounts;
+renderAccounts=function(){_ra.apply(this,arguments);try{acvRender()}catch(e){console.warn(e)}};
+setInterval(()=>{try{acvRender()}catch(e){}},4000);
+})();
 </script>
 </body>
 </html>
