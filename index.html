@@ -3168,7 +3168,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2027-02-05';
+const APP_VER='2027-02-06';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -4841,7 +4841,7 @@ async function _registerNewOwner(){
     try{await fb.F.setDoc(fb.F.doc(fb.db,'deviceReg',devId()),{uid,ts:Date.now()})}catch(de){console.warn('deviceReg set',de)}
     await fb.F.setDoc(fb.F.doc(fb.db,'users',uid),Object.assign({name:rname,email,role:'Owner',ownerUid:uid,createdAt:Date.now()},mail2?{contactEmail:mail2,emailVerified:true}:{}));
     await fb.F.setDoc(fb.F.doc(fb.db,'stores',uid,'meta','store'),{storeName:rstore,bizType:regType});
-    try{await fb.F.setDoc(fb.F.doc(fb.db,'licenses',uid),{email:showId(email),store:rstore,plan:'trial',createdAt:nowS(),expiresAt:nowS()+14*86400000})}catch(le){console.warn('license',le)}
+    try{await fb.F.setDoc(fb.F.doc(fb.db,'licenses',uid),{email:showId(email),store:rstore,plan:'trial',createdAt:nowS(),expiresAt:nowS()+14*86400000,ref:(function(){try{return localStorage.getItem('ms_ref')||''}catch(e){return ''}})()})}catch(le){console.warn('license',le)}
   }catch(e){
     registering=false;
     if(cred&&cred.user){try{await fb.Au.deleteUser(cred.user)}catch(x){try{await fb.Au.signOut(fb.auth)}catch(y){}}}
@@ -5839,7 +5839,7 @@ async function sendPaid(){
 }
 async function ensureLicense(){
   if(_licMade||currentUid!==homeStore||activeOwnerUid!==homeStore)return;_licMade=true;
-  try{await fb.F.setDoc(fb.F.doc(fb.db,'licenses',currentUid),{email:showId(currentEmail),store:storeName,plan:'trial',createdAt:nowS(),expiresAt:nowS()+14*86400000})}
+  try{await fb.F.setDoc(fb.F.doc(fb.db,'licenses',currentUid),{email:showId(currentEmail),store:storeName,plan:'trial',createdAt:nowS(),expiresAt:nowS()+14*86400000,ref:(function(){try{return localStorage.getItem('ms_ref')||''}catch(e){return ''}})()})}
   catch(e){console.warn('license',e);_licMade=false}
 }
 async function checkAdmin(){
@@ -11820,6 +11820,52 @@ function show(){
 }
 function init(){if(inApp()||done())return;show()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+/* ===== p106: Rupay se wazan, WhatsApp summary + udhaar yaad-dihani, Dost ko bulayein (referral) ===== */
+(function(){
+const R=n=>Math.round(+n||0).toLocaleString('en-US');
+const mgr=()=>can('Owner','Manager');
+const li=(a,sub,b,c)=>`<div class="list-item" style="margin-bottom:6px"><span>${a}${sub?`<br><small style="color:var(--sub-text)">${sub}</small>`:''}</span><b${c?` style="color:${c}"`:''}>${b}</b></div>`;
+try{const r=new URLSearchParams(location.search).get('ref');if(r&&/^[A-Za-z0-9]{4,12}$/.test(r))localStorage.setItem('ms_ref',r.toLowerCase())}catch(e){}
+/* 1: Rupay se quantity (jaise Rs 100 ki cheeni) */
+window.cartByAmt=function(name){
+  const o=cartItems[name],it=inventoryStock[name];if(!o||!it)return;
+  const v=prompt('Kitne rupay ka "'+name+'" dena hai?\n(1 '+(((it.attrs||{}).unit)||'unit')+' = Rs '+R(o.price)+')','');if(v===null)return;
+  const amt=Math.round(+String(v).replace(/[^\d.]/g,'')||0);if(amt<=0)return;
+  const av=stockOfIt(it),q=Math.round(amt/o.price*1000)/1000;
+  if(q>av)return toast('Itna stock nahi (sirf '+av+' bacha)');
+  o.qty=q;updateFloatingCart();openCartModal();toast('Rs '+R(amt)+' = '+q+' '+(((it.attrs||{}).unit)||''));
+};
+{const _oc=openCartModal;openCartModal=function(){
+  const r=_oc.apply(this,arguments);
+  try{document.querySelectorAll('#cart-items-container .cart-item-card').forEach(card=>{
+    const t=card.querySelector('[onclick^="typeCartQty"]');if(!t||card.querySelector('.by-amt'))return;
+    const b=document.createElement('button');b.className='qty-btn-circle by-amt';b.style.cssText='width:auto;padding:0 8px;font-size:12px';b.textContent='₨ Rs se';b.dataset.name=t.dataset.name;b.onclick=function(){cartByAmt(this.dataset.name)};t.after(b)})}catch(e){}
+  return r}}
+/* 2: Aaj ki summary WhatsApp par */
+window.waSummary=function(){
+  if(!mgr())return;const t=getToday(),cash=Math.round((t.cash||0)+(t.recovered||0)-(t.expenses||0)-(t.supPaid||0));
+  const txt='📒 '+(storeName||'Dukaan')+' — '+dayKey()+'\nSale: Rs '+R(t.sales)+'\nMunafa: Rs '+R(t.profit)+'\nKharcha: Rs '+R(t.expenses)+'\nCash haath me: Rs '+R(cash)+'\nOnline: Rs '+R(t.online)+'\nUdhaar baqi (customers): Rs '+R(outstandingUdhaar())+'\nBill: '+(t.count||0);
+  window._waSum=txt;
+  openInfo('📲 Aaj ki summary',`<pre style="white-space:pre-wrap;font:13px/1.6 inherit;background:var(--border-color);padding:10px;border-radius:12px">${esc(txt)}</pre><div style="display:grid;gap:8px;margin-top:10px"><button class="btn" onclick="shareText(window._waSum)">💬 WhatsApp / Share</button></div><p style="font-size:11.5px;color:var(--sub-text);margin-top:10px">Ye ek click ka kaam hai. Khud ba khud raat ko bhejne ke liye server chahiye, jo abhi free plan mein nahi.</p>`);
+};
+/* 3: Sab udhaar walon ko yaad-dihani */
+window.dueAll=function(){
+  if(!mgr())return;const L=Object.values(customers).filter(c=>(c.balance||0)>0).sort((a,b)=>b.balance-a.balance);
+  openInfo('🔔 Udhaar yaad-dihani ('+L.length+')',`<p style="font-size:12.5px;color:var(--sub-text);margin:0 0 8px">Har customer ke saamne 💬 dabayein, message tayyar khulega.</p>${L.map(c=>{const w=waNum(c.phone);return `<div class="list-item" style="margin-bottom:6px"><span>${esc(c.name)}<br><small style="color:var(--sub-text)">aakhri: ${esc(String(c.last||'-'))}</small></span><span style="text-align:right"><b style="color:#d97706">Rs ${R(c.balance)}</b><br>${w?`<a class="ok-btn" style="text-decoration:none" target="_blank" href="https://wa.me/${w}?text=${encodeURIComponent('Assalam o Alaikum '+c.name+'! '+(storeName||'')+' se yaad-dihani: aap ka Rs '+R(c.balance)+' baqi hai. Meherbani karke ada kar dein. Shukriya!')}">💬</a>`:'<small>number nahi</small>'}</span></div>`}).join('')||'<p style="color:var(--sub-text)">Koi udhaar nahi ✓</p>'}`);
+};
+setTimeout(()=>{try{if(!mgr())return;const d=new Date();if(d.getDate()!==1)return;const k='ms_dn_'+dayKey();if(localStorage.getItem(k))return;localStorage.setItem(k,'1');if(Object.values(customers).some(c=>(c.balance||0)>0))toast('📅 Naya mahina! Accounts → "Udhaar yaad-dihani" se customers ko yaad karwayein')}catch(e){}},12000);
+/* 4: Dost ko bulayein */
+window.inviteFriend=function(){
+  if(!can('Owner'))return;const code=String(currentUid||'').slice(0,8).toLowerCase(),link=location.origin+location.pathname.replace(/[^\/]*$/,'')+'?ref='+code;
+  const txt='Assalam o Alaikum! Main apni dukaan ka hisaab MultiShop app se rakhta hoon — bill, udhaar, stock sab phone par. 14 din free try karein:\n'+link;window._inv=txt;
+  openInfo('🤝 Dost ko bulayein',`<p style="margin:0 0 10px">Jo dukandar aap ke link se register karega, uska aap ke naam ka record admin ko nazar aayega.</p><pre style="white-space:pre-wrap;font:13px/1.6 inherit;background:var(--border-color);padding:10px;border-radius:12px">${esc(txt)}</pre><div style="display:grid;gap:8px;margin-top:10px"><button class="btn" onclick="shareText(window._inv)">💬 WhatsApp par bhejein</button></div><p style="font-size:11.5px;color:var(--sub-text);margin-top:10px">Inaam (jaise 1 mahina free) admin ki marzi se milta hai.</p>`);
+};
+const _ra=renderAccounts;
+renderAccounts=function(){_ra.apply(this,arguments);
+  try{const q=document.querySelector('#ac-secs3 .quick');if(!q||q.querySelector('.q-wa')||!mgr())return;
+    const B=(i,t,f,c)=>`<button class="q-btn ${c||''}" onclick="${f}"><span class="q-ic" style="background:rgba(14,165,233,.22)">${i}</span><span>${t}</span></button>`;
+    q.insertAdjacentHTML('beforeend',B('📲','Aaj ki summary','waSummary()','q-wa')+B('🔔','Udhaar yaad-dihani','dueAll()')+(can('Owner')?B('🤝','Dost ko bulayein','inviteFriend()'):''))}catch(e){}};
 })();
 </script>
 </body>
