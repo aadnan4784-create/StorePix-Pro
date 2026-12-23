@@ -3168,7 +3168,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2027-02-04';
+const APP_VER='2027-02-05';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -11807,15 +11807,15 @@ function show(){
   d.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;padding:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif';
   d.innerHTML=`<div style="background:#fff;color:#111;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 20px 20px;box-sizing:border-box;max-height:92vh;overflow:auto;text-align:left">
    <div style="font-size:34px;line-height:1">🍪</div>
-   <h2 style="margin:8px 0 6px;font-size:20px">Cookies aur data ki ijazat</h2>
-   <p style="margin:0 0 10px;font-size:14px;line-height:1.6;color:#374151">MultiShop website chalane ke liye aap ke browser mein kuch chhoti files (cookies / local storage) aur Google Firebase ka istemal karti hai.</p>
+   <h2 style="margin:8px 0 6px;font-size:20px">Cookies &amp; data consent</h2>
+   <p style="margin:0 0 10px;font-size:14px;line-height:1.6;color:#374151">MultiShop uses small files in your browser (cookies / local storage) and Google Firebase to run this website.</p>
    <div style="font-size:13px;line-height:1.6;color:#374151;background:#f3f4f6;border-radius:12px;padding:10px 12px;margin-bottom:10px">
-    <b>✅ Zaroori:</b> login aur session, aap ka data cloud mein mehfooz rakhna, offline chalne ke liye cache.<br>
-    <b>⚙️ Pasand ki settings:</b> theme, zubaan, filters, aur is device ki yaaddasht.<br>
-    <b>🚫 Hum nahi karte:</b> ads, aap ko doosri websites par track karna, ya aap ka data bechna.</div>
-   <p style="margin:0 0 14px;font-size:12.5px;color:#6b7280;line-height:1.5">"Sab accept karein" dabane se aap hamari <a href="#" onclick="openLegal('privacy');return false" style="color:#111;font-weight:700">Privacy Policy</a> aur <a href="#" onclick="openLegal('terms');return false" style="color:#111;font-weight:700">Terms</a> aur upar likhi cookies ki ijazat dete hain. Ye ijazat is device par yaad rakhi jati hai.</p>
-   <button onclick="consentSet(true)" style="width:100%;padding:14px;border:0;border-radius:14px;background:#111;color:#fff;font-size:16px;font-weight:700;margin-bottom:8px;cursor:pointer">✅ Sab accept karein</button>
-   <button onclick="consentSet(false)" style="width:100%;padding:13px;border:1.5px solid #111;border-radius:14px;background:#fff;color:#111;font-size:15px;font-weight:600;cursor:pointer">Sirf zaroori</button></div>`;
+    <b>✅ Necessary:</b> sign-in and session, keeping your data safely in the cloud, and offline cache.<br>
+    <b>⚙️ Preferences:</b> theme, language, filters, and notes saved on this device.<br>
+    <b>🚫 We do not:</b> show ads, track you on other websites, or sell your data.</div>
+   <p style="margin:0 0 14px;font-size:12.5px;color:#6b7280;line-height:1.5">By tapping "Accept all" you agree to our <a href="#" onclick="openLegal('privacy');return false" style="color:#111;font-weight:700">Privacy Policy</a>, our <a href="#" onclick="openLegal('terms');return false" style="color:#111;font-weight:700">Terms</a> and the cookies described above. Your choice is remembered on this device.</p>
+   <button onclick="consentSet(true)" style="width:100%;padding:14px;border:0;border-radius:14px;background:#111;color:#fff;font-size:16px;font-weight:700;margin-bottom:8px;cursor:pointer">✅ Accept all</button>
+   <button onclick="consentSet(false)" style="width:100%;padding:13px;border:1.5px solid #111;border-radius:14px;background:#fff;color:#111;font-size:15px;font-weight:600;cursor:pointer">Necessary only</button></div>`;
   document.body.appendChild(d);document.body.classList.add('consent-open');
 }
 function init(){if(inApp()||done())return;show()}
