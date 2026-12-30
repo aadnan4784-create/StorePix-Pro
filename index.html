@@ -7,7 +7,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js">
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <script>
 /* Pehle se login hai to refresh par login/logo wali screen na dikhaye, sirf upar chota gol ghoomne wala */
 try{var cold=false;try{cold=!sessionStorage.getItem('ms_sess');sessionStorage.setItem('ms_sess','1')}catch(e){}
@@ -973,31 +973,49 @@ body.poslook.plain .bottom-nav button.active{color:#e8453c!important;background:
  #login-screen .brand-mark{width:130px!important;height:130px!important}
  #login-screen .logo h1{font-size:40px!important}
 }
-/* ===== p109: Laptop par POORI SCREEN Get Started / Login / Create Account (mobile jaisa ka jaisa) ===== */
+/* ===== p109 (C): Laptop par poori screen, bina card ke, beech mein logo + form ===== */
 @media (min-width:900px){
- #login-screen{padding:0!important;align-items:stretch!important;background:#0b0b0c!important}
- #login-screen>.container,#login-screen #auth-card{width:100%!important;max-width:none!important;min-height:100vh;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;position:relative;display:flex!important;flex-direction:column;justify-content:center;align-items:flex-end;padding-right:calc(26% - 240px)!important}
- /* left: bada brand hissa */
- #login-screen #auth-card>.logo{position:absolute!important;left:0;top:0;bottom:0;width:48%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;margin:0!important;padding:60px!important;border:0!important;min-height:100vh;
-   background:radial-gradient(900px 600px at 30% 20%,rgba(180,220,44,.22),transparent 60%),radial-gradient(700px 500px at 80% 90%,rgba(124,58,237,.25),transparent 60%),linear-gradient(160deg,#14160a,#0b0b0c 70%)}
- #login-screen .brand-mark{width:230px!important;height:230px!important;margin:0 auto 30px!important}
- #login-screen .logo h1{font-size:76px!important;letter-spacing:.5px;line-height:1.05}
- #login-screen .logo p{font-size:24px!important;margin-top:12px!important;opacity:.85}
- #login-screen .logo::after{content:"📦 Stock  ·  🧾 Billing  ·  📊 Reports  ·  💰 Hisaab";margin-top:38px;font-size:20px;font-weight:600;color:#cfe86a;letter-spacing:.3px}
- /* right: form */
- #login-screen #auth-card>:not(.logo){width:min(480px,44vw);margin-right:0;min-width:0;position:relative;z-index:1}
- #login-screen .tagline{font-size:30px!important;font-weight:700;margin:0 0 22px!important;text-align:left!important;line-height:1.3!important}
- #login-screen .feat-row{display:none!important}
- #login-screen .btn-start{padding:24px!important;font-size:22px!important;border-radius:20px!important}
- #login-screen #auth-pane .btn,#login-screen #auth-pane button.btn{font-size:18px!important;padding:17px!important}
- #login-screen #auth-pane input{font-size:17px!important;padding:16px!important}
- #login-screen .lang-box{margin-top:30px}
- #login-screen .orbs{display:none}
+ #login-screen{padding:0!important;align-items:stretch!important;background:linear-gradient(135deg,#0b0b0c 0%,#1a2008 45%,#241046 100%)!important}
+ #login-screen>.container,#login-screen #auth-card{position:static!important;display:flex!important;flex-direction:column;align-items:center!important;justify-content:center;width:100%!important;max-width:none!important;min-height:100vh;margin:0!important;padding:36px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+ #login-screen #auth-card>.logo{position:static!important;width:auto!important;min-height:0!important;padding:0!important;background:none!important;border:0!important;margin:0 auto 10px!important;display:flex!important;flex-direction:column;align-items:center;text-align:center}
+ #login-screen #auth-card>.logo::after{content:none!important}
+ #login-screen #auth-card>:not(.logo){width:min(560px,90vw)!important;min-width:0}
+ #login-screen .brand-mark{width:150px!important;height:150px!important;margin:0 auto 14px!important}
+ #login-screen .logo h1{font-size:64px!important;line-height:1.05;text-align:center}
+ #login-screen .logo p{font-size:20px!important;text-align:center}
+ #login-screen .tagline{text-align:center!important;font-size:26px!important;margin:0 0 20px!important}
+ #login-screen .feat-row{display:flex!important;justify-content:center}
+ #login-screen .btn-start{padding:22px!important;font-size:21px!important;border-radius:18px!important}
+ #login-screen #auth-pane .btn,#login-screen #auth-pane button.btn{font-size:18px!important;padding:16px!important}
+ #login-screen #auth-pane input{font-size:17px!important;padding:15px!important}
 }
-@media (min-width:900px) and (max-height:720px){
- #login-screen .brand-mark{width:160px!important;height:160px!important}
- #login-screen .logo h1{font-size:54px!important}
+@media (min-width:900px) and (max-height:760px){
+ #login-screen .brand-mark{width:110px!important;height:110px!important}
+ #login-screen .logo h1{font-size:46px!important}
+ #login-screen .tagline{font-size:21px!important}
 }
+/* ===== p111: Saaf look (10 design tips) — body.polish ===== */
+/* 4. Har section ke beech ek jaisi 24px jagah */
+body.polish .card{margin-bottom:24px}
+body.polish #ac-secs h3,body.polish #ac-secs3 h3{margin:24px 4px 12px!important;font-size:18px!important;font-weight:700}
+/* 3. Heading chhoti aur seedhi */
+body.polish .card>h3,body.polish .card>h2,body.polish .card-title{font-size:19px;font-weight:700;letter-spacing:0;line-height:1.25}
+/* 5. Card ke andar card nahi: andar wale dabbe patli line se alag */
+body.polish .card .card{background:transparent!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
+body.polish .card .list-item,body.polish #info-modal .list-item{background:transparent!important;border:0!important;border-bottom:1px solid var(--border-color)!important;border-radius:0!important;box-shadow:none!important;padding-left:2px!important;padding-right:2px!important}
+body.polish .card .list-item:last-child,body.polish #info-modal .list-item:last-child{border-bottom:0!important}
+/* 2. Kam rang: saare icon tile ek hi halke rang mein */
+body.polish .q-ic{background:rgba(120,120,140,.14)!important}
+body.polish.dark-theme .q-ic{background:rgba(255,255,255,.09)!important}
+/* 8. Tasveerein ek jaisi (barabar chorai-lambai) */
+body.polish .sc img,body.polish .pos-card img{aspect-ratio:1/1;object-fit:cover;width:100%}
+/* Orders wala tairta button icons ko na dhake */
+body.polish .ord-pill{padding:7px 12px!important;font-size:12px!important;right:10px!important;left:auto!important;opacity:.96}
+body.polish .tab-content{padding-bottom:96px}
+/* 10. Har tap ka jawab */
+body.polish .btn,body.polish .q-btn,body.polish .chip,body.polish .complete-sale-green-btn,body.polish .scan-btn,body.polish .sc .ad{transition:transform .12s ease,opacity .12s ease}
+body.polish .btn:active,body.polish .q-btn:active,body.polish .chip:active,body.polish .complete-sale-green-btn:active,body.polish .scan-btn:active,body.polish .sc .ad:active{transform:scale(.96);opacity:.85}
+body.polish .is-busy{opacity:.55;pointer-events:none}
 </style>
 </head>
 <body class="dark-theme">
@@ -3260,7 +3278,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2027-02-09';
+const APP_VER='2027-02-12';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -11973,6 +11991,164 @@ function addSwitch(){
   card.after(d);
 }
 setInterval(addSwitch,1500);
+})();
+/* ===== p110: Alag Invoice (bina sale ke, customer ke naam khud banao) ===== */
+(function(){
+const R=n=>Math.round(+n||0).toLocaleString('en-US');
+const RN=n=>Math.round((+n||0)*100)/100;
+const IB='class="input-box" style="margin-bottom:8px"';
+let _iv=[],_seq=0;
+const mG=async k=>{try{const s=await fb.F.getDoc(dref('meta',k));return s.exists()?s.data():{}}catch(e){return {}}};
+const mS=(k,d)=>fb.F.setDoc(dref('meta',k),d,{merge:true}).catch(showErr);
+async function ivLoad(){const d=await mG('invoices');_iv=Array.isArray(d.list)?d.list:[];_seq=+d.seq||_iv.reduce((a,x)=>Math.max(a,x.n||0),0)}
+const ones=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],tens=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+function w2(n){return n<20?ones[n]:tens[Math.floor(n/10)]+(n%10?' '+ones[n%10]:'')}
+function w3(n){return (n>=100?ones[Math.floor(n/100)]+' Hundred'+(n%100?' ':''):'')+(n%100?w2(n%100):'')}
+function words(n){n=Math.round(+n||0);if(n<=0)return 'Zero';let o=[];const cr=Math.floor(n/1e7);n%=1e7;const lk=Math.floor(n/1e5);n%=1e5;const th=Math.floor(n/1e3);n%=1e3;
+ if(cr)o.push(w3(cr)+' Crore');if(lk)o.push(w2(lk)+' Lakh');if(th)o.push(w2(th)+' Thousand');if(n)o.push(w3(n));return o.join(' ')}
+const pad=n=>'INV-'+String(n).padStart(4,'0');
+function calc(o){const sub=o.items.reduce((a,i)=>a+i.q*i.r,0),disc=Math.min(+o.disc||0,sub),tx=RN((sub-disc)*(+o.taxp||0)/100),tot=RN(sub-disc+tx),adv=Math.min(+o.adv||0,tot);return{sub:RN(sub),disc:RN(disc),tax:tx,total:tot,adv:RN(adv),bal:RN(tot-adv)}}
+/* ---- form ---- */
+let _ed=null;
+window.invNew=async function(copy){
+  if(!can('Owner'))return alert('Invoice sirf Owner bana sakta hai.');
+  await ivLoad();_ed=copy||null;const c=copy||{};
+  openInfo('🧾 Naya invoice',`<div style="text-align:left">
+   <p style="font-size:12px;color:var(--sub-text);margin:0 0 8px">Ye sirf kaghaz (invoice) hai. Is se stock ya sale ka hisaab nahi badalta.</p>
+   <input id="iv-c" ${IB} list="customer-datalist" placeholder="Customer / company ka naam *" value="${esc(c.cust||'')}" maxlength="60">
+   <input id="iv-p" ${IB} placeholder="Customer ka phone (WhatsApp ke liye)" value="${esc(c.phone||'')}" maxlength="20" inputmode="tel">
+   <input id="iv-a" ${IB} placeholder="Customer ka pata (optional)" value="${esc(c.addr||'')}" maxlength="90">
+   <div style="display:flex;gap:8px"><input id="iv-n" ${IB} placeholder="NTN / CNIC (optional)" value="${esc(c.ntn||'')}" maxlength="20"><input id="iv-d" type="date" ${IB} value="${esc(c.date||dayKey())}"></div>
+   <p style="font-weight:700;margin:8px 0 6px">Items</p><div id="iv-rows"></div>
+   <button class="btn btn-sm" style="margin:0 0 10px;background:#2b2b2f;color:#fff" onclick="invAdd()">➕ Aur item</button>
+   <datalist id="iv-dl">${Object.keys(inventoryStock||{}).slice(0,400).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+   <div style="display:flex;gap:8px"><input id="iv-ds" type="number" ${IB} placeholder="Discount (Rs)" value="${c.disc||''}" oninput="invCalc()"><input id="iv-t" type="number" ${IB} placeholder="Tax / GST %" value="${c.taxp||''}" oninput="invCalc()"></div>
+   <input id="iv-ad" type="number" ${IB} placeholder="Advance mila (Rs) — optional" value="${c.adv||''}" oninput="invCalc()">
+   <input id="iv-no" ${IB} placeholder="Note / shartein (jaise: payment 15 din mein)" value="${esc(c.note||'')}" maxlength="120">
+   <div id="iv-tot" style="border:1px solid var(--border-color);border-radius:12px;padding:10px;margin-bottom:10px"></div>
+   <button class="btn" onclick="invSave(true)">🖨 Save karein aur A4 print</button>
+   <button class="btn btn-sm" style="background:#25d366;color:#fff" onclick="invSave('wa')">📲 Save + WhatsApp</button>
+   <button class="btn btn-sm" style="background:#2b2b2f;color:#fff" onclick="invSave(false)">Sirf save karein</button></div>`);
+  const its=(c.items&&c.items.length)?c.items:[{n:'',q:1,r:''}];its.forEach(i=>invAdd(i));invCalc();
+};
+window.invAdd=function(i){
+  const b=document.getElementById('iv-rows');if(!b)return;i=(i&&i.n!==undefined)?i:{n:'',q:1,r:''};
+  const d=document.createElement('div');d.className='iv-row';d.style.cssText='display:flex;gap:6px;margin-bottom:6px;align-items:center';
+  d.innerHTML=`<input class="input-box iv-n" list="iv-dl" placeholder="Item ka naam" style="flex:3;margin:0;min-width:0" value="${esc(i.n)}" maxlength="80"><input class="input-box iv-q" type="number" placeholder="Qty" style="flex:1;margin:0;min-width:0" value="${i.q}"><input class="input-box iv-r" type="number" placeholder="Rate" style="flex:1.3;margin:0;min-width:0" value="${i.r}"><button class="del-btn" style="flex:none" onclick="this.parentNode.remove();invCalc()">✕</button>`;
+  b.appendChild(d);
+  const nm=d.querySelector('.iv-n'),rt=d.querySelector('.iv-r');
+  nm.addEventListener('change',()=>{const p=inventoryStock[nm.value];if(p&&!rt.value){rt.value=p.sellPrice||p.price||'';invCalc()}});
+  d.querySelectorAll('input').forEach(e=>e.addEventListener('input',invCalc));
+};
+function read(){
+  const g=i=>((document.getElementById(i)||{}).value||'').trim();
+  const items=[...document.querySelectorAll('#iv-rows .iv-row')].map(r=>({n:r.querySelector('.iv-n').value.trim().slice(0,80),q:+r.querySelector('.iv-q').value||0,r:+r.querySelector('.iv-r').value||0})).filter(i=>i.n&&i.q>0&&i.r>0);
+  return{cust:g('iv-c').slice(0,60),phone:g('iv-p').slice(0,20),addr:g('iv-a').slice(0,90),ntn:g('iv-n').slice(0,20),date:g('iv-d')||dayKey(),items,disc:+g('iv-ds')||0,taxp:+g('iv-t')||0,adv:+g('iv-ad')||0,note:g('iv-no').slice(0,120)};
+}
+window.invCalc=function(){const e=document.getElementById('iv-tot');if(!e)return;const o=read(),c=calc(o);
+  const L=(a,b,s)=>`<div style="display:flex;justify-content:space-between;${s||''}"><span>${a}</span><b>${b}</b></div>`;
+  e.innerHTML=L('Subtotal','Rs '+R(c.sub))+(c.disc?L('Discount','− Rs '+R(c.disc)):'')+(c.tax?L('Tax ('+o.taxp+'%)','Rs '+R(c.tax)):'')+L('Total','Rs '+R(c.total),'font-size:18px;margin-top:4px')+(c.adv?L('Advance','− Rs '+R(c.adv))+L('Baqi','Rs '+R(c.bal),'color:#dc2626'):'')};
+window.invSave=async function(then){
+  if(!can('Owner'))return;const o=read();
+  if(!o.cust)return alert('Customer ka naam likhein!');if(!o.items.length)return alert('Kam az kam ek item likhein, us ka naam, qty aur rate (0 se zyada) zaroor ho!');
+  const c=calc(o);let inv;
+  if(_ed&&_ed.id&&_ed.edit){inv=Object.assign(_ed,o,c)}else{_seq=Math.max(_seq,_iv.reduce((a,x)=>Math.max(a,x.n||0),0))+1;inv=Object.assign({id:Date.now(),n:_seq,no:pad(_seq),ts:Date.now()},o,c)}
+  if(!_iv.find(x=>x.id===inv.id))_iv.unshift(inv);_iv=_iv.slice(0,300);
+  await mS('invoices',{list:_iv,seq:_seq});try{audit&&audit('Invoice '+inv.no+' · '+inv.cust+' · Rs '+inv.total)}catch(e){}
+  toast('Invoice '+inv.no+' save ho gaya ✓');
+  if(then==='wa'){invWA(inv.id)}else if(then){invPrint(inv.id)}
+  invView(inv.id);
+};
+/* ---- print ---- */
+function html(v){
+  const rows=v.items.map((i,k)=>`<tr><td>${k+1}</td><td>${esc(i.n)}</td><td class="r">${i.q}</td><td class="r">${R(i.r)}</td><td class="r">${R(i.q*i.r)}</td></tr>`).join('');
+  const pay=(payInfo&&payInfo.num)?`<div style="margin-top:10px;font-size:12px"><b>Payment:</b> ${esc(payInfo.label||'')} ${esc(payInfo.num)} ${esc(payInfo.name||'')}</div>`:'';
+  return `<html><head><meta charset="utf-8"><title>${esc(v.no)}</title><style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0;font-size:13px}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #1f2a5a;padding-bottom:12px}h1{margin:0;font-size:24px;color:#1f2a5a}.inv{font-size:30px;font-weight:800;color:#1f2a5a;text-align:right;letter-spacing:2px}
+  .box{background:#f3f5fb;border-radius:8px;padding:10px 12px;margin-top:14px;display:flex;justify-content:space-between;gap:20px}table{width:100%;border-collapse:collapse;margin-top:16px}th{background:#1f2a5a;color:#fff;padding:8px;text-align:left;font-size:12px}td{padding:8px;border-bottom:1px solid #ddd}.r{text-align:right}
+  .tt{width:260px;margin-left:auto;margin-top:12px}.tt div{display:flex;justify-content:space-between;padding:4px 0}.tt .g{border-top:2px solid #1f2a5a;font-size:16px;font-weight:800;margin-top:4px;padding-top:8px}.sig{display:flex;justify-content:space-between;margin-top:60px;font-size:12px}.sig div{border-top:1px solid #333;width:170px;text-align:center;padding-top:4px}</style></head><body>
+  <div class="top"><div>${shopLogo?`<img src="${shopLogo}" style="max-height:60px;max-width:140px;display:block;margin-bottom:6px">`:''}<h1>${esc(storeName||'Dukaan')}</h1><div>${esc(shopAddr||'')}</div><div>${shopPhone?'Tel: '+esc(shopPhone):''}</div></div>
+  <div><div class="inv">INVOICE</div><div style="text-align:right;margin-top:6px"><b>${esc(v.no)}</b><br>Date: ${esc(v.date)}</div></div></div>
+  <div class="box"><div><small style="color:#555">BILL TO</small><br><b style="font-size:15px">${esc(v.cust)}</b>${v.addr?'<br>'+esc(v.addr):''}${v.phone?'<br>Tel: '+esc(v.phone):''}${v.ntn?'<br>NTN/CNIC: '+esc(v.ntn):''}</div></div>
+  <table><tr><th style="width:34px">#</th><th>Description</th><th class="r" style="width:60px">Qty</th><th class="r" style="width:90px">Rate</th><th class="r" style="width:100px">Amount</th></tr>${rows}</table>
+  <div class="tt"><div><span>Subtotal</span><span>${R(v.sub)}</span></div>${v.disc?`<div><span>Discount</span><span>− ${R(v.disc)}</span></div>`:''}${v.tax?`<div><span>Tax (${v.taxp}%)</span><span>${R(v.tax)}</span></div>`:''}<div class="g"><span>Total (PKR)</span><span>${R(v.total)}</span></div>${v.adv?`<div><span>Advance</span><span>− ${R(v.adv)}</span></div><div style="font-weight:800;color:#b91c1c"><span>Balance due</span><span>${R(v.bal)}</span></div>`:''}</div>
+  <p style="margin-top:12px"><b>Amount in words:</b> Rupees ${words(v.total)} only.</p>${v.note?`<p><b>Note:</b> ${esc(v.note)}</p>`:''}${pay}
+  <div class="sig"><div>Customer signature</div><div>Authorised signature</div></div>
+  <p style="text-align:center;margin-top:28px;color:#555;font-size:12px">${esc((payInfo&&payInfo.thanks)||'Shukriya! Computer se bana invoice.')}</p></body></html>`;
+}
+function doPrint(h){
+  const fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);
+  fr.contentDocument.open();fr.contentDocument.write(h);fr.contentDocument.close();
+  setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){toast('Print nahi hua')}setTimeout(()=>fr.remove(),4000)},400);
+}
+window.invPrint=function(id){const v=_iv.find(x=>x.id===id);if(v)doPrint(html(v))};
+window.invWA=function(id){const v=_iv.find(x=>x.id===id);if(!v)return;
+  const t=`*${storeName||'Invoice'}*\nInvoice: ${v.no}\nTareekh: ${v.date}\nCustomer: ${v.cust}\n\n`+v.items.map(i=>`• ${i.n} × ${i.q} = Rs ${R(i.q*i.r)}`).join('\n')+`\n\n`+(v.disc?`Discount: Rs ${R(v.disc)}\n`:'')+(v.tax?`Tax (${v.taxp}%): Rs ${R(v.tax)}\n`:'')+`*Total: Rs ${R(v.total)}*`+(v.adv?`\nAdvance: Rs ${R(v.adv)}\n*Baqi: Rs ${R(v.bal)}*`:'')+(v.note?`\n\n${v.note}`:'')+`\n\n${(payInfo&&payInfo.thanks)||'Shukriya!'}`;
+  const n=(()=>{try{return waNum(v.phone)}catch(e){return ''}})();window.open('https://wa.me/'+(n||'')+'?text='+encodeURIComponent(t),'_blank')};
+/* ---- view / list ---- */
+window.invView=function(id){
+  const v=_iv.find(x=>x.id===id);if(!v)return invList();
+  openInfo('🧾 '+v.no,`<div style="text-align:left"><div class="list-item" style="margin-bottom:6px"><span><b>${esc(v.cust)}</b><br><small style="color:var(--sub-text)">${esc(v.date)}${v.phone?' · '+esc(v.phone):''}</small></span><b>Rs ${R(v.total)}</b></div>
+   ${v.items.map(i=>`<div style="display:flex;justify-content:space-between;padding:3px 4px;font-size:13px"><span>${esc(i.n)} × ${i.q}</span><span>Rs ${R(i.q*i.r)}</span></div>`).join('')}
+   ${v.adv?`<p style="margin:8px 4px;color:#dc2626"><b>Baqi: Rs ${R(v.bal)}</b> (advance Rs ${R(v.adv)})</p>`:''}
+   <button class="btn" onclick="invPrint(${v.id})">🖨 A4 print / PDF</button>
+   <button class="btn btn-sm" style="background:#25d366;color:#fff" onclick="invWA(${v.id})">📲 WhatsApp par bhejein</button>
+   <div style="display:flex;gap:8px"><button class="btn btn-sm" style="background:#2b2b2f;color:#fff;flex:1" onclick="invCopy(${v.id})">📋 Isi jaisa naya</button><button class="btn btn-sm" style="background:#2b2b2f;color:#fff;flex:1" onclick="invList()">📚 List</button></div>
+   ${can('Owner')?`<button class="del-btn" style="width:100%;margin-top:6px" onclick="invDel(${v.id})">🗑 Ye invoice hataein</button>`:''}</div>`);
+};
+window.invCopy=function(id){const v=_iv.find(x=>x.id===id);if(v){const c=JSON.parse(JSON.stringify(v));delete c.id;delete c.no;c.date=dayKey();invNew(c)}};
+window.invDel=async function(id){if(!can('Owner')||!confirm('Ye invoice hamesha ke liye hataein?'))return;_iv=_iv.filter(x=>x.id!==id);await mS('invoices',{list:_iv,seq:_seq});toast('Hat gaya');invList()};
+window.invList=async function(q){
+  if(!can('Owner','Manager'))return;await ivLoad();q=(typeof q==='string'?q:'').toLowerCase();
+  const L=_iv.filter(v=>!q||(v.cust+' '+v.no+' '+v.date).toLowerCase().includes(q));
+  const tot=_iv.reduce((a,v)=>a+v.total,0),due=_iv.reduce((a,v)=>a+(v.bal||0),0);
+  openInfo('📚 Invoices ('+_iv.length+')',`<div style="text-align:left"><div style="display:flex;gap:8px;margin-bottom:8px"><div class="list-item" style="flex:1;margin:0"><span><small>Kul invoices</small><br><b>Rs ${R(tot)}</b></span></div><div class="list-item" style="flex:1;margin:0"><span><small>Baqi (advance ke baad)</small><br><b style="color:#dc2626">Rs ${R(due)}</b></span></div></div>
+   <input class="input-box" id="iv-q" placeholder="Naam / number / tareekh se dhundein" value="${esc(q)}" oninput="invList(this.value)" style="margin-bottom:8px">
+   ${L.map(v=>`<div class="list-item" style="margin-bottom:6px;cursor:pointer" onclick="invView(${v.id})"><span><b>${esc(v.no)}</b> · ${esc(v.cust)}<br><small style="color:var(--sub-text)">${esc(v.date)}${v.bal?' · baqi Rs '+R(v.bal):''}</small></span><b>Rs ${R(v.total)}</b></div>`).join('')||'<p style="color:var(--sub-text);text-align:center">Abhi koi invoice nahi</p>'}
+   ${can('Owner')?`<button class="btn" onclick="invNew()">➕ Naya invoice</button>`:''}</div>`);
+  const e=document.getElementById('iv-q');if(e&&q){e.focus();e.setSelectionRange(q.length,q.length)}
+};
+/* ---- icons ---- */
+const _ra=renderAccounts;
+renderAccounts=function(){_ra.apply(this,arguments);
+  try{const q=document.querySelector('#ac-secs3 .quick');if(!q||q.querySelector('.q-inv')||!can('Owner','Manager'))return;
+    q.insertAdjacentHTML('beforeend',`<button class="q-btn q-inv" onclick="invNew()"><span class="q-ic" style="background:rgba(14,165,233,.22)">🧾</span><span>Naya invoice</span></button><button class="q-btn q-invl" onclick="invList()"><span class="q-ic" style="background:rgba(14,165,233,.22)">📚</span><span>Invoice list</span></button>`)}catch(e){}};
+const _rq=renderQuick;
+renderQuick=function(){_rq.apply(this,arguments);
+  try{const g=document.getElementById('quick-grid');if(!g||g.querySelector('.q-inv2')||!can('Owner'))return;
+    const b=`<button class="q-btn q-inv2" onclick="invNew()"><span class="q-ic" style="background:rgba(14,165,233,.22)">🧾</span><span>Naya invoice</span></button>`;const m=g.querySelector('.q-more');if(m)m.insertAdjacentHTML('beforebegin',b);else g.insertAdjacentHTML('beforeend',b)}catch(e){}};
+})();
+/* ===== p111: Saaf look pass: on/off, chhoti headings, tap guard, keyboard ===== */
+(function(){
+const on=()=>{try{return localStorage.getItem('ms_polish')!=='0'}catch(e){return true}};
+window.setPolish=function(v){try{localStorage.setItem('ms_polish',v?'1':'0')}catch(e){}document.body.classList.toggle('polish',!!v);const c=document.getElementById('polish-chk');if(c)c.checked=!!v};
+setPolish(on());
+/* Appearance me switch */
+function addSwitch(){
+  if(document.getElementById('polish-chk'))return;
+  const ref=document.getElementById('poslook-chk')||document.getElementById('ios-chk');if(!ref)return;
+  const card=ref.closest('.settings-card');if(!card)return;
+  const d=document.createElement('div');d.className='settings-card';d.style.marginTop='12px';
+  d.innerHTML='<label style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0"><span><b>Saaf look</b><br><small style="color:var(--sub-text)">Kam rang, ek jaisi jagah, card ke andar card nahi</small></span><input type="checkbox" id="polish-chk" style="width:auto" '+(on()?'checked':'')+' onchange="setPolish(this.checked)"></label>';
+  card.after(d);
+}
+setInterval(addSwitch,1500);
+/* 3. Accounts ki lambi headings chhoti */
+const H={'🧩 Maal, Customer aur Staff ke naye kaam':'🧩 Maal aur Customer','💰 Paisa, Tax aur Hisaab':'💰 Paisa aur Tax','📦 Maal aur Customer':'📦 Maal','📊 Muqabla aur Report':'📊 Report','📒 Rozana kaam':'📒 Rozana'};
+function shorten(){if(!document.body.classList.contains('polish'))return;document.querySelectorAll('#ac-secs h3,#ac-secs3 h3').forEach(h=>{const t=h.textContent.trim();if(H[t])h.textContent=H[t]})}
+const _ra=renderAccounts;renderAccounts=function(){_ra.apply(this,arguments);try{shorten()}catch(e){}};
+/* 10. Double-tap se bachao + foran jawab (700ms) */
+document.addEventListener('click',function(e){
+  if(!document.body.classList.contains('polish'))return;
+  const b=e.target.closest&&e.target.closest('button.btn,.complete-sale-green-btn');if(!b)return;
+  if(b._busy){e.preventDefault();e.stopImmediatePropagation();return}
+  b._busy=true;b.classList.add('is-busy');setTimeout(()=>{b._busy=false;b.classList.remove('is-busy')},700);
+},true);
+/* 9. Keyboard ke upar: jis box mein likh rahe hon wo dikhta rahe */
+document.addEventListener('focusin',function(e){
+  const t=e.target;if(!t||!t.matches||!t.matches('input,select,textarea'))return;
+  setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}},280);
+});
 })();
 </script>
 </body>
