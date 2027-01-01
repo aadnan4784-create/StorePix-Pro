@@ -1,4 +1,4 @@
-const VER='multishop-v87';
+const VER='multishop-v88';
 const SHELL=['./','./index.html','./landing.html','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(VER).then(c=>Promise.all(SHELL.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));

@@ -1018,6 +1018,10 @@ body.polish .tab-content{padding-bottom:96px}
 body.polish .btn,body.polish .q-btn,body.polish .chip,body.polish .complete-sale-green-btn,body.polish .scan-btn,body.polish .sc .ad{transition:transform .12s ease,opacity .12s ease}
 body.polish .btn:active,body.polish .q-btn:active,body.polish .chip:active,body.polish .complete-sale-green-btn:active,body.polish .scan-btn:active,body.polish .sc .ad:active{transform:scale(.96);opacity:.85}
 body.polish .is-busy{opacity:.55;pointer-events:none}
+/* ===== p113: light + iOS me upar ki patti aur staff dashboard ka "Rs" chhup jata tha — theek ===== */
+body.poslook.ios #dashboard-screen .navbar,body.poslook.ios.light-theme #dashboard-screen .navbar,body.poslook.ios.dark-theme #dashboard-screen .navbar,body.poslook.ios .navbar{background:#272b57!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom:0!important}
+body.poslook .navbar select,body.poslook .navbar .store-pick,body.poslook .navbar [id*="store-sw"]{color:#fff!important}
+.sd-hero .sd-big{color:#fff!important}
 </style>
 </head>
 <body class="dark-theme">
@@ -3280,7 +3284,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2027-02-14';
+const APP_VER='2027-02-15';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
