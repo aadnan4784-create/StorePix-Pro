@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* p113: laptop par website khulne par pehle landing page. App/phone/APK par kuch nahi badalta */(function(){try{var q=location.search;if(/[?&]app=1/.test(q)){sessionStorage.setItem('ms_app','1');return}if(sessionStorage.getItem('ms_app')||sessionStorage.getItem('ms_lp'))return;if(window.innerWidth<900)return;var m=matchMedia;if(m('(display-mode: standalone)').matches||m('(display-mode: fullscreen)').matches||m('(display-mode: minimal-ui)').matches||navigator.standalone)return;if((document.referrer||'').indexOf('android-app://')===0)return;for(var k in localStorage){if(k.indexOf('firebase:authUser')===0)return}sessionStorage.setItem('ms_lp','1');location.replace('landing.html'+q)}catch(e){}})();</script>
+
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js">
@@ -3278,7 +3280,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2027-02-12';
+const APP_VER='2027-02-14';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -12149,6 +12151,50 @@ document.addEventListener('focusin',function(e){
   const t=e.target;if(!t||!t.matches||!t.matches('input,select,textarea'))return;
   setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}},280);
 });
+})();
+/* ===== p112: Bill number kahin se bhi shuru + sale ke baad sync ka jawab ===== */
+(function(){
+/* 1. Agla bill number set karein */
+window.billNoSet=function(){
+  if(!can('Owner'))return alert('Ye sirf Owner kar sakta hai.');
+  const nxt=(typeof billSeq==='number'?billSeq:0)+1;
+  openInfo('🔢 Bill number',`<div style="text-align:left">
+   <p style="margin:0 0 8px">Agla bill number abhi: <b style="font-size:20px">${fmtBill(nxt)}</b></p>
+   <p style="font-size:12px;color:var(--sub-text);margin:0 0 10px">Agar aap purani copy ya dusre software se aa rahe hain (jaise aakhri bill 3949 tha), to yahan <b>3950</b> likhein. Uske baad har naya bill khud 3951, 3952, 3953 ... aage chalega.</p>
+   <input id="bn-v" type="number" inputmode="numeric" class="input-box" placeholder="Agla bill number (jaise 3950)" value="${nxt}" style="margin-bottom:10px">
+   <button class="btn" onclick="billNoSave()">Save karein</button></div>`);
+};
+window.billNoSave=async function(){
+  const v=parseInt((document.getElementById('bn-v')||{}).value,10),cur=(typeof billSeq==='number'?billSeq:0);
+  if(!(v>=1&&v<=9999999))return alert('1 se 9999999 ke beech ka number likhein.');
+  if(v<=cur&&!confirm('Aap ne '+v+' likha, jabke bill '+fmtBill(cur)+' tak ban chuke hain. Purane number dobara ban sakte hain (duplicate). Phir bhi karein?'))return;
+  try{await fb.F.setDoc(dref('counters','bill'),{n:v-1},{merge:true});billSeq=v-1;audit&&audit('Bill number set: agla '+fmtBill(v));toast('Agla bill '+fmtBill(v)+' hoga ✓');closeInfo()}catch(e){showErr(e)}
+};
+/* 2. Sale ke baad foran jawab: save + sync */
+let _w=null;
+function watchSync(no){
+  clearInterval(_w);let n=0;
+  _w=setInterval(()=>{n++;
+    if(navigator.onLine&&!pendingWrites){clearInterval(_w);toast('☁️ Bill '+fmtBill(no)+' sync ho gaya ✓')}
+    else if(n>90)clearInterval(_w)},700);
+}
+const _c=completeCartSale;
+completeCartSale=function(){
+  const before=(typeof billSeq==='number'?billSeq:0);
+  const r=_c.apply(this,arguments);
+  setTimeout(()=>{try{
+    if((billSeq||0)>before){
+      toast(navigator.onLine?'✅ Bill '+fmtBill(billSeq)+' save · sync ho raha hai…':'📴 Bill '+fmtBill(billSeq)+' save (offline). Net aate hi khud sync hoga');
+      watchSync(billSeq)}
+  }catch(e){}},250);
+  return r;
+};
+window.addEventListener('online',()=>{try{if(pendingWrites)toast('🔄 Net wapas aaya, data sync ho raha hai…')}catch(e){}});
+/* Icon: Accounts */
+const _ra=renderAccounts;
+renderAccounts=function(){_ra.apply(this,arguments);
+  try{const q=document.querySelector('#ac-secs3 .quick');if(!q||q.querySelector('.q-bn')||!can('Owner'))return;
+    q.insertAdjacentHTML('beforeend','<button class="q-btn q-bn" onclick="billNoSet()"><span class="q-ic" style="background:rgba(245,158,11,.22)">🔢</span><span>Bill number</span></button>')}catch(e){}};
 })();
 </script>
 </body>
