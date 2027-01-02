@@ -1022,6 +1022,29 @@ body.polish .is-busy{opacity:.55;pointer-events:none}
 body.poslook.ios #dashboard-screen .navbar,body.poslook.ios.light-theme #dashboard-screen .navbar,body.poslook.ios.dark-theme #dashboard-screen .navbar,body.poslook.ios .navbar{background:#272b57!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom:0!important}
 body.poslook .navbar select,body.poslook .navbar .store-pick,body.poslook .navbar [id*="store-sw"]{color:#fff!important}
 .sd-hero .sd-big{color:#fff!important}
+/* ===== p116: neela rang hata kar safed patti + kaala likha; card ki lakeerein band; side scroll-patti chhupi ===== */
+body.poslook{--pl-navy:#17181c;--pl-navy2:#2a2c33}
+/* ---- LIGHT: safed patti, kaala likha ---- */
+html body.poslook.light-theme .navbar,html body.poslook.light-theme #dashboard-screen .navbar,html body.poslook.ios.light-theme #dashboard-screen .navbar,html body.poslook.ios.light-theme .navbar,html body.poslook.plain.light-theme .navbar{background:#fff!important;border-bottom:1px solid #eceef2!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.poslook.light-theme .navbar,html body.poslook.light-theme .navbar *,html body.poslook.light-theme #navbar-store-name,html body.poslook.light-theme .navbar h2,html body.poslook.light-theme .navbar span,html body.poslook.light-theme .navbar-left span,html body.poslook.light-theme .navbar-left h2{color:#0b0b0c!important}
+html body.poslook.light-theme .navbar .navbar-right button,html body.poslook.light-theme .navbar .icon-btn{background:#f1f2f6!important;border:0!important}
+html body.poslook.light-theme .navbar select,html body.poslook.light-theme .navbar [id*="store-sw"]{background:#f1f2f6!important;color:#0b0b0c!important;border:0!important}
+/* Sale ka upar ka hissa */
+html body.poslook.light-theme #section-sell>div:nth-child(2),html body.poslook.light-theme #section-sell .search-row{background:#fff!important;box-shadow:none!important}
+html body.poslook.light-theme #section-sell>div:nth-child(2) h3,html body.poslook.light-theme #section-sell>div:nth-child(2) *{color:#0b0b0c!important}
+html body.poslook.light-theme #section-sell #pos-search{background:#f1f2f6!important;color:#0b0b0c!important}
+html body.poslook.light-theme #section-sell #pos-search::placeholder{color:#8b8f9a!important}
+html body.poslook.light-theme #section-sell .btn-sm{background:#f1f2f6!important;color:#0b0b0c!important}
+html body.poslook.light-theme #section-sell .scan-btn{color:#fff!important}
+/* ---- DARK: neela nahi, neutral kaala ---- */
+html body.poslook.dark-theme .navbar,html body.poslook.dark-theme #dashboard-screen .navbar,html body.poslook.ios.dark-theme #dashboard-screen .navbar,html body.poslook.ios.dark-theme .navbar{background:#111113!important;border-bottom:1px solid #26262a!important}
+html body.poslook.dark-theme #section-sell>div:nth-child(2),html body.poslook.dark-theme #section-sell .search-row{background:#111113!important}
+html body.poslook.dark-theme #section-sell #pos-search{background:#1e1f24!important}
+/* ---- card ki lakeerein band (light) ---- */
+body.light-theme .card,body.light-theme .settings-card,body.light-theme .sd-card,body.light-theme .list-item,body.light-theme .pos-card,body.light-theme .cart-item-card{border:0!important}
+body.light-theme .card,body.light-theme .sd-card{box-shadow:0 1px 3px rgba(20,24,40,.05)!important}
+/* ---- mobile: side ki scroll-patti nahi dikhani ---- */
+@media(max-width:899px){html,body,*{scrollbar-width:none!important}html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none!important;width:0!important}}
 </style>
 </head>
 <body class="dark-theme">
@@ -3284,7 +3307,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2027-02-19';
+const APP_VER='2027-02-20';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
