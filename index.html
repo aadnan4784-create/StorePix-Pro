@@ -3284,7 +3284,7 @@ async function installApp(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   alert('Chrome ke teen dots (⋮) dabayein, phir "Install app" ya "Add to Home screen" chunein.');
 }
-const APP_VER='2027-02-15';
+const APP_VER='2027-02-19';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -4744,6 +4744,7 @@ const BT={
  boutique:{i:'👗',l:'Kapra / Boutique',d:'Thaan aur suit ka stock, meter/gaz me bechna (jaise 2.5 meter), design ka stock. Silai orders bhi le sakte hain.',cats:['Thaan / Fabric roll','Unstitched suit','Ready-made','Dupatta / Shawl','Lining / Accessories'],f:[['unit','Unit','sel',['meter','gaz','suit','piece','thaan']],['design','Design / Article no.'],['fabric','Fabric','sel',['Lawn','Cotton','Khaddar','Karandi','Wash & Wear','Linen','Chiffon','Silk','Organza','Velvet','Other']],['color','Color'],['brand','Brand']]},
  other:{i:'🏷️',l:'Other / General',d:'Aam setup. Koi extra field nahi, sab kuch baad me badal sakte hain.',f:[]}
 };
+BT.medapt=Object.assign({},BT.pharmacy,{i:'💊',l:'Medical Store + Appointment',d:'Medical store ka poora hisaab (patta/goli, expiry) aur sath mein patient appointment, dawai refill ki yaad-dehani aur WhatsApp reminder.'});
 let bizType='other',regType='';
 function pickBT(k){
   regType=k;
@@ -7025,7 +7026,7 @@ function stockTxt(it){
   const p=Math.floor(q/pk),l=q%pk;return (p?p+' patta':'')+(p&&l?' + ':'')+(l||!p?l+' goli':'');
 }
 function applyPharmaForm(){
-  const on=bizType==='pharmacy',bx=document.getElementById('inv-pack-box');if(!bx)return;
+  const on=(bizType==='pharmacy'||bizType==='medapt'),bx=document.getElementById('inv-pack-box');if(!bx)return;
   bx.style.display=on?'block':'none';
   document.getElementById('inv-qty').placeholder=on?'Poore patte/dabbe (kitne)':'Quantity';
   document.getElementById('inv-low').placeholder=on?'Low alert (patte me, default 2)':'Low stock alert (default 5)';
@@ -7107,10 +7108,10 @@ function addInventoryItem(){
   const code=document.getElementById('inv-code').value.trim();
   let cost=parseFloat(document.getElementById('inv-cost').value);
   let price=parseFloat(document.getElementById('inv-price').value);
-  let qty=bizType==='pharmacy'?parseInt(document.getElementById('inv-qty').value):parseFloat(document.getElementById('inv-qty').value);
+  let qty=(bizType==='pharmacy'||bizType==='medapt')?parseInt(document.getElementById('inv-qty').value):parseFloat(document.getElementById('inv-qty').value);
   const lowRaw=document.getElementById('inv-low').value;
   let low=lowRaw===''?5:parseInt(lowRaw),pk=1,wpk=parseFloat(document.getElementById('inv-wprice').value)||0;
-  if(bizType==='pharmacy'){
+  if((bizType==='pharmacy'||bizType==='medapt')){
     pk=parseInt(document.getElementById('inv-pack').value)||1;
     if(pk<1||pk>1000)return alert('Ek patte me goliyan 1 se 1000 ke beech likhein.');
     const loose=parseInt(document.getElementById('inv-loose').value)||0;
@@ -7142,7 +7143,7 @@ function editInventoryItem(name){
   const it=inventoryStock[name];if(!it)return;
   editingProduct=name;invImg=null;photoShow(it.img);
   document.getElementById('inv-name').value=name;document.getElementById('inv-code').value=it.code||'';
-  document.getElementById('inv-cat').value=it.category||'';{const e=document.getElementById('inv-opts');if(e)e.value=it.opts||''}{const pk=(bizType==='pharmacy')?packOf(it):1;
+  document.getElementById('inv-cat').value=it.category||'';{const e=document.getElementById('inv-opts');if(e)e.value=it.opts||''}{const pk=((bizType==='pharmacy'||bizType==='medapt'))?packOf(it):1;
   document.getElementById('inv-cost').value=fmt(it.costPrice*pk);document.getElementById('inv-price').value=fmt(it.sellPrice*pk);document.getElementById('inv-wprice').value=it.wholesalePrice?fmt(it.wholesalePrice*pk):'';
   document.getElementById('inv-qty').value=pk>1?Math.floor(it.qty/pk):it.qty;document.getElementById('inv-low').value=pk>1?Math.round(lowOf(it)/pk*100)/100:lowOf(it);
   renderExtra(it.attrs);
@@ -7607,7 +7608,8 @@ function completeCartSale(){
   const rm=restMeta();
   if(promo.loy>0){const _c=customers[loyName()];if(!_c||(_c.points||0)<promo.loy){promo.loy=0;recalcCart();return alert('Points kam hain, dobara check karein.')}}
   const discount=fmt(getDiscount());
-  const total=fmt(currentSubtotal-discount);
+  const svcAmt=(typeof svcChargeAmt==='function')?svcChargeAmt():0;
+  const total=fmt(currentSubtotal-discount+svcAmt);
   let paid=total,credit=0,customer='',cashGiven=null,change=0,splitInfo=null;
   if(selectedPaymentMethod==='Split'){
     const sc=Math.max(0,num(document.getElementById('split-cash').value)),so=Math.max(0,num(document.getElementById('split-online').value));
@@ -7658,7 +7660,7 @@ function completeCartSale(){
   b.set(dref('counters','bill'),{n:inc(1)},{merge:true});billSeq=billNo;
   const txDoc={type:'SELL',billNo,src,day,ts:Date.now(),date:timeStr,
     itemName:items.map(i=>i.name+' x'+i.qty).join(', '),items,price:total,subtotal:fmt(currentSubtotal),discount,profit,
-    ...rm,...(promo.code?{coupon:promo.code}:{}),...(promo.loy>0?{loyUsed:promo.loy}:{}),color:'var(--ac)',method:methodStr,customer,buyer,priceMode,credit,cashPart,onlinePart,returned:false,by:currentUid,byName:currentName};
+    ...(svcAmt>0?{svc:svcAmt}:{}),...rm,...(promo.code?{coupon:promo.code}:{}),...(promo.loy>0?{loyUsed:promo.loy}:{}),color:'var(--ac)',method:methodStr,customer,buyer,priceMode,credit,cashPart,onlinePart,returned:false,by:currentUid,byName:currentName};
   b.set(dref('transactions',txId),txDoc);
   b.set(dref('days',day),{sales:inc(total),profit:inc(profit),cash:inc(cashPart),online:inc(onlinePart),credit:inc(credit),count:inc(1),cats:catAgg(items,1),srcs:{[src]:{s:inc(total),c:inc(1)}}},{merge:true});
   if(customer){
@@ -7681,7 +7683,7 @@ function completeCartSale(){
   }catch(e){console.warn('optimistic',e)}
   commit(b);
 
-  fillReceipt({billNo,items,subtotal:fmt(currentSubtotal),total,discount,method:methodStr,customer,buyer,paid,credit,time:timeStr,cashGiven,change,otype:rm.otype,tbl:rm.tbl,split:splitInfo});
+  fillReceipt({svc:svcAmt,billNo,items,subtotal:fmt(currentSubtotal),total,discount,method:methodStr,customer,buyer,paid,credit,time:timeStr,cashGiven,change,otype:rm.otype,tbl:rm.tbl,split:splitInfo});
   {const e=document.getElementById('rest-table');if(e)e.value=''}
   if(lcu&&growth.loyPct>0)document.getElementById('rec-totals').insertAdjacentHTML('beforeend','<div class="rec-line"><span>⭐ Points</span><span>+'+earn+(promo.loy?' / −'+promo.loy:'')+' = '+Math.max(0,Math.floor((lcu.points||0)+earn-(promo.loy||0)))+'</span></div>');
   promo={code:'',loy:0};{const e=document.getElementById('coupon-code');if(e)e.value=''}
@@ -8779,7 +8781,7 @@ async function loadDemo(){
   if(demoCount())return toast('Demo data pehle se maujood hai');
   if(Object.keys(inventoryStock).length&&!confirm('Aap ke asli products pehle se hain. Phir bhi demo data saath me daalna hai? (Baad me hata sakte hain)'))return;
   if(!checkProdLimit(10))return;
-  const set=DEMO_SETS[bizType]||DEMO_SETS.other;
+  const set=DEMO_SETS[bizType==='medapt'?'pharmacy':bizType]||DEMO_SETS.other;
   const b=newBatch(),prods=[];
   set.forEach(r=>{
     const id=newId('products'),pk=r[4]||1,qty=20*pk;
@@ -12200,6 +12202,415 @@ renderAccounts=function(){_ra.apply(this,arguments);
   try{const q=document.querySelector('#ac-secs3 .quick');if(!q||q.querySelector('.q-bn')||!can('Owner'))return;
     q.insertAdjacentHTML('beforeend','<button class="q-btn q-bn" onclick="billNoSet()"><span class="q-ic" style="background:rgba(245,158,11,.22)">🔢</span><span>Bill number</span></button>')}catch(e){}};
 })();
+/* ===== p113: KOT print (kitchen parchi) + Mahana fixed kharcha ===== */
+(function(){
+const R=n=>Math.round(+n||0).toLocaleString('en-US');
+/* ---------- KOT ---------- */
+function kotHtml(title,lines,note,meta){
+  const t=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  return '<!doctype html><html><head><meta charset="utf-8"><title>KOT</title><style>@page{size:80mm auto;margin:3mm}body{font-family:Arial,sans-serif;width:72mm;margin:0;color:#000}h1{font-size:20px;margin:0 0 2px;text-align:center}.m{text-align:center;font-size:13px;margin-bottom:6px}.h{font-size:24px;font-weight:900;text-align:center;border-top:2px dashed #000;border-bottom:2px dashed #000;padding:6px 0;margin:6px 0}.l{display:flex;justify-content:space-between;font-size:20px;font-weight:800;padding:4px 0;border-bottom:1px dotted #999}.n{margin-top:8px;font-size:16px;font-weight:700}.f{text-align:center;font-size:11px;margin-top:10px}</style></head><body><h1>KITCHEN ORDER</h1><div class="m">'+esc(storeName||'')+'<br>'+t+(meta?' · '+esc(meta):'')+'</div><div class="h">'+esc(title)+'</div>'
+   +lines.map(x=>'<div class="l"><span>'+esc(String(x.n).slice(0,40))+'</span><span>× '+esc(String(x.q))+'</span></div>').join('')
+   +(note?'<div class="n">📝 '+esc(note)+'</div>':'')+'<div class="f">— KOT —</div></body></html>';
+}
+function doPrint(html){
+  try{
+    const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+    document.body.appendChild(f);f.contentDocument.open();f.contentDocument.write(html);f.contentDocument.close();
+    setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('Print nahi ho saka')}setTimeout(()=>f.remove(),4000)},350);
+  }catch(e){toast('Print nahi ho saka')}
+}
+window.kotPrintOrder=function(id){
+  const o=(onlineOrders||[]).find(x=>x.id===id);if(!o)return;
+  const lines=(o.items||[]).map(x=>({n:x.n||'',q:x.q||1}));
+  if(!lines.length)return toast('Is order mein item nahi');
+  doPrint(kotHtml(o.tbl?('TABLE '+o.tbl):(o.take?'PARCEL':('#'+ordCode(o))),lines,o.note||'','#'+ordCode(o)));
+  try{audit('KOT print','#'+ordCode(o))}catch(e){}
+};
+window.kotPrintCart=function(){
+  const lines=Object.keys(cartItems||{}).filter(n=>(cartItems[n].qty||0)>0).map(n=>({n,q:cartItems[n].qty}));
+  if(!lines.length)return toast('Cart khali hai');
+  const tb=document.getElementById('rest-tbl')||document.querySelector('#rest-box select,#rest-box input');
+  const tv=tb&&tb.value?String(tb.value).trim():'';
+  doPrint(kotHtml(tv?('TABLE '+tv):'COUNTER',lines,'',''));
+};
+/* kitchen screen: har order par 🖨 KOT */
+const _kr=kitchenRender;
+kitchenRender=function(){
+  _kr.apply(this,arguments);
+  try{
+    const k=document.getElementById('kitchen');if(!k||k.style.display!=='block')return;
+    const l=onlineOrders.filter(o=>!o.kind&&(o.status==='new'||o.status==='cooking')).sort((a,b)=>(a.ts||0)-(b.ts||0));
+    k.querySelectorAll('.kc').forEach((c,i)=>{const o=l[i];if(!o||c.querySelector('.kot-b'))return;
+      const b=document.createElement('button');b.className='kot-b';b.style.cssText='background:#2b2b2f;color:#fff;margin-top:8px';b.textContent='🖨 KOT print';b.onclick=()=>kotPrintOrder(o.id);c.appendChild(b)});
+  }catch(e){}
+};
+/* Orders card par bhi */
+const _oc=ordCard;
+ordCard=function(o,ro){
+  let h=_oc.apply(this,arguments);
+  try{if(!ro&&!o.kind&&typeof h==='string'&&(o.status==='new'||o.status==='cooking'))h=h.replace(/<\/div>\s*$/,'<button class="btn btn-sm" style="width:auto;margin:8px 0 0;background:#2b2b2f;color:#fff" onclick="kotPrintOrder(\''+esc(o.id)+'\')">🖨 KOT</button></div>')}catch(e){}
+  return h;
+};
+/* Cart (counter par bani order) */
+const _oc2=openCartModal;
+openCartModal=function(){
+  _oc2.apply(this,arguments);
+  try{setTimeout(()=>{
+    const bt=document.querySelector('.complete-sale-green-btn');
+    if(!bt||document.getElementById('kot-cart-b')||bizType!=='restaurant')return;
+    const b=document.createElement('button');b.id='kot-cart-b';b.className='btn';b.style.cssText='width:100%;margin:0 0 10px;background:#2b2b2f;color:#fff';b.textContent='🖨 Kitchen ke liye KOT print';b.onclick=kotPrintCart;bt.parentNode.insertBefore(b,bt)},60)}catch(e){}
+};
+/* ---------- Mahana kharcha ---------- */
+let _rc={list:[],done:{}};
+const mG=async()=>{try{const s=await fb.F.getDoc(dref('meta','recurring'));return s.exists()?s.data():{}}catch(e){return {}}};
+const mS=d=>fb.F.setDoc(dref('meta','recurring'),d,{merge:true}).catch(showErr);
+async function rcLoad(){const d=await mG();_rc.list=Array.isArray(d.list)?d.list:[];_rc.done=d.done&&typeof d.done==='object'?d.done:{}}
+const ym=()=>dayKey().slice(0,7);
+window.recOpen=async function(){
+  if(!can('Owner'))return alert('Ye sirf Owner kar sakta hai.');
+  await rcLoad();
+  const cats=(typeof EXP_CATS!=='undefined'?EXP_CATS:['Dusra']);
+  const IB='class="input-box" style="margin-bottom:8px"';
+  openInfo('🔁 Mahana kharcha',`<div style="text-align:left"><small style="color:var(--sub-text)">Ek baar likhein. Har mahine is tareekh par kharcha khud lag jayega (jab Owner app kholega).</small>
+   <div style="margin:10px 0">${_rc.list.length?_rc.list.map(x=>`<div class="list-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>${esc(x.name)}</b><br><small style="color:var(--sub-text)">Har mahine ${x.day} tareekh · ${esc(x.cat)}</small></span><span><b>Rs ${R(x.amount)}</b> <button class="btn btn-sm" style="width:auto;margin:0 0 0 6px;background:#ef4444;color:#fff" onclick="recDel('${esc(x.id)}')">✕</button></span></div>`).join(''):'<p style="color:var(--sub-text)">Abhi koi nahi.</p>'}</div>
+   <input id="rc-n" ${IB} placeholder="Naam (jaise Dukaan ka kiraya)" maxlength="40">
+   <div style="display:flex;gap:8px"><input id="rc-a" ${IB} type="number" inputmode="decimal" placeholder="Raqam Rs"><input id="rc-d" ${IB} type="number" inputmode="numeric" placeholder="Tareekh (1-28)" min="1" max="28"></div>
+   <select id="rc-c" ${IB}>${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select>
+   <button class="btn" onclick="recAdd()">➕ Mahana kharcha jodein</button></div>`);
+};
+window.recAdd=async function(){
+  const name=(document.getElementById('rc-n').value||'').trim().slice(0,40),amount=Math.round((+document.getElementById('rc-a').value||0)*100)/100,day=Math.floor(+document.getElementById('rc-d').value||0),cat=document.getElementById('rc-c').value||'Dusra';
+  if(!name||amount<=0||day<1||day>28)return alert('Naam, raqam aur tareekh (1 se 28) sahi likhein.');
+  await rcLoad();if(_rc.list.length>=30)return alert('Zyada se zyada 30 mahana kharche.');
+  _rc.list.push({id:'r'+Date.now().toString(36),name,amount,day,cat});
+  await mS({list:_rc.list});try{audit('Mahana kharcha jora',name+' Rs '+amount)}catch(e){}
+  toast('✅ Mahana kharcha jur gaya');recOpen();setTimeout(recRun,500);
+};
+window.recDel=async function(id){
+  if(!confirm('Ye mahana kharcha hata dein? (pehle lage hue kharche nahi hatenge)'))return;
+  await rcLoad();_rc.list=_rc.list.filter(x=>x.id!==id);await mS({list:_rc.list});recOpen();
+};
+let _ran='';
+async function recRun(){
+  try{
+    if(currentUserRole!=='Owner'||!activeOwnerUid||!fb||!fb.F||!fb.F.getDoc)return;
+    const today=dayKey(),dn=+today.slice(8,10),m=ym();
+    await rcLoad();if(!_rc.list.length)return;
+    const done=(_rc.done[m]||[]).slice();let n=0,tot=0;
+    for(const x of _rc.list){
+      if(dn<x.day||done.includes(x.id))continue;
+      done.push(x.id);
+      await mS({done:{[m]:done}});              /* pehle nishan, phir kharcha (dobara na lage) */
+      const b=newBatch();
+      b.set(dref('expenses',newId('expenses')),{amount:x.amount,cat:x.cat,note:('Mahana: '+x.name).slice(0,100),day:today,ts:Date.now(),by:currentUid,byName:currentName,auto:true});
+      b.set(dref('days',today),{expenses:inc(x.amount)},{merge:true});
+      commit(b);n++;tot+=x.amount;
+    }
+    if(n){toast('🔁 '+n+' mahana kharcha lag gaya (Rs '+R(tot)+')');try{audit('Mahana kharcha auto',n+' · Rs '+tot)}catch(e){}setTimeout(()=>{try{loadMonthProfit()}catch(e){}},1500)}
+  }catch(e){}
+}
+window.recRun=recRun;
+setInterval(()=>{const k=dayKey()+(currentUserRole||'');if(_ran===k)return;if(currentUserRole==='Owner'&&typeof activeOwnerUid!=='undefined'&&activeOwnerUid){_ran=k;setTimeout(recRun,4000)}},5000);
+/* Accounts icon */
+const _ra=renderAccounts;
+renderAccounts=function(){_ra.apply(this,arguments);
+  try{const q=document.querySelector('#ac-secs3 .quick');if(!q||q.querySelector('.q-rc')||!can('Owner'))return;
+    q.insertAdjacentHTML('beforeend','<button class="q-btn q-rc" onclick="recOpen()"><span class="q-ic" style="background:rgba(59,130,246,.22)">🔁</span><span>Mahana kharcha</span></button>')}catch(e){}
+};
+})();
+
+/* ===== p114: Appointment + Dawai refill yaad-dehani (WhatsApp ek tap) ===== */
+(function(){
+const IB='class="input-box" style="margin-bottom:8px"';
+const mG=async()=>{try{const s=await fb.F.getDoc(dref('meta','appts'));return s.exists()?s.data():{}}catch(e){return {}}};
+const mS=d=>fb.F.setDoc(dref('meta','appts'),d,{merge:true}).catch(showErr);
+let _a=[],_q='';
+const today=()=>dayKey();
+const addDays=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return dayKey(x)};
+const stOf=x=>x.st||(x.done?'came':'book');
+const ST={book:['Booked','#3b82f6'],came:['Aaya ✓','#10b981'],miss:['Nahi aaya','#f59e0b'],cancel:['Cancel','#9ca3af']};
+const R=n=>Math.round(+n||0).toLocaleString('en-US');
+async function load(){const d=await mG();_a=Array.isArray(d.list)?d.list:[]}
+async function save(){_a=_a.sort((x,y)=>(x.date+(x.time||'')).localeCompare(y.date+(y.time||''))).slice(-300);await mS({list:_a})}
+const fmtD=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'})}catch(e){return d}};
+const fmtT=t=>{if(!t)return '';const [h,m]=t.split(':').map(Number);return (h%12||12)+':'+String(m).padStart(2,'0')+(h>=12?' PM':' AM')};
+function msg(x){
+  const st=storeName||'Hamari dukaan';
+  if(x.kind==='refill')return 'Salam '+x.name+',\n'+st+' ki taraf se yaad-dehani: aapki dawai'+(x.note?' ('+x.note+')':'')+' khatam hone wali hai. Dobara lene ke liye tashreef layein.\nShukriya.';
+  return 'Salam '+x.name+',\n'+st+' ki taraf se yaad-dehani: aapki appointment '+fmtD(x.date)+(x.time?' ko '+fmtT(x.time):'')+' par hai'+(x.doc?' ('+x.doc+')':'')+'.'+(x.note?'\n'+x.note:'')+'\nAane se pehle agar tabdeeli karni ho to bata dein. Shukriya.';
+}
+const due=()=>{const lim=addDays(today(),1);return _a.filter(x=>stOf(x)==='book'&&!x.rem&&x.date<=lim&&x.phone)};
+const tokenOf=x=>{if(x.kind==='refill')return 0;const l=_a.filter(z=>z.kind!=='refill'&&z.date===x.date&&stOf(z)!=='cancel').sort((p,q)=>(p.time||'').localeCompare(q.time||'')||p.id.localeCompare(q.id));return l.findIndex(z=>z.id===x.id)+1};
+function row(x){
+  const t=today(),s=stOf(x),tag=x.date<t&&s==='book'?'<span style="color:#dc2626">guzar gaya</span>':x.date===t?'<b style="color:#10b981">Aaj</b>':fmtD(x.date),tk=tokenOf(x);
+  return `<div class="list-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;${s==='cancel'||s==='miss'?'opacity:.6':''}"><span style="min-width:0"><b>${x.kind==='refill'?'💊 ':'📅 '}${tk?'<span style="color:var(--sub-text)">#'+tk+'</span> ':''}${esc(x.name)}</b> <span style="font-size:11px;font-weight:800;color:${ST[s][1]}">${ST[s][0]}</span><br><small style="color:var(--sub-text)">${tag}${x.time?' · '+esc(fmtT(x.time)):''}${x.doc?' · '+esc(x.doc):''}${x.note?' · '+esc(x.note):''}${x.fee?' · Rs '+R(x.fee):''}${x.rem?' · ✅ reminder gaya':''}</small></span>
+   <span style="white-space:nowrap">${x.phone?`<button class="btn btn-sm" style="width:auto;margin:0 4px 0 0;background:#25d366!important;color:#fff!important" onclick="aptWA('${esc(x.id)}')">💬</button>`:''}<button class="btn btn-sm" style="width:auto;margin:0;background:#2b2b2f!important;color:#fff!important" onclick="aptAct('${esc(x.id)}')">⋯</button></span></div>`;
+}
+window.aptSearch=function(v){_q=String(v||'').toLowerCase();aptList()};
+function aptList(){
+  const el=document.getElementById('ap-list');if(!el)return;
+  const t=today(),f=x=>!_q||(x.name+' '+(x.phone||'')+' '+(x.doc||'')).toLowerCase().includes(_q);
+  const A=_a.filter(f),tod=A.filter(x=>stOf(x)==='book'&&x.date<=t),soon=A.filter(x=>stOf(x)==='book'&&x.date>t),dn=A.filter(x=>stOf(x)!=='book').slice(-8).reverse();
+  el.innerHTML=`<p style="font-weight:800;margin:6px 0">Aaj aur guzre hue (${tod.length})</p>${tod.length?tod.map(row).join(''):'<p style="color:var(--sub-text);margin:0 0 6px">Koi nahi.</p>'}
+   <p style="font-weight:800;margin:12px 0 6px">Aane wale (${soon.length})</p>${soon.length?soon.map(row).join(''):'<p style="color:var(--sub-text);margin:0 0 6px">Koi nahi.</p>'}
+   ${dn.length?'<p style="font-weight:800;margin:12px 0 6px">Pichli entries</p>'+dn.map(row).join(''):''}`;
+}
+window.aptOpen=async function(){
+  if(!can('Owner'))return alert('Appointment sirf Owner likh sakta hai.');
+  await load();_q='';const t=today(),td=_a.filter(x=>x.kind!=='refill'&&x.date===t),came=td.filter(x=>stOf(x)==='came'),fee=came.reduce((a,x)=>a+(+x.fee||0),0),dc=due().length;
+  openInfo('📅 Appointment / Yaad-dehani',`<div style="text-align:left">
+   <div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn" style="margin:0" onclick="aptNew('appt')">➕ Appointment</button><button class="btn" style="margin:0;background:#2b2b2f!important;color:#fff!important" onclick="aptNew('refill')">💊 Dawai refill</button></div>
+   <div style="display:flex;gap:8px;margin-bottom:10px;font-size:13px"><span class="chip" style="flex:1;text-align:center">Aaj: <b>${td.filter(x=>stOf(x)!=='cancel').length}</b></span><span class="chip" style="flex:1;text-align:center">Aaye: <b>${came.length}</b></span><span class="chip" style="flex:1;text-align:center">Fees: <b>Rs ${R(fee)}</b></span></div>
+   ${dc?`<button class="btn" style="background:#25d366!important;color:#fff!important;margin:0 0 12px" onclick="aptNext()">💬 Agla reminder bhejein (${dc} baaqi)</button>`:''}
+   <input ${IB} placeholder="🔍 Naam, number ya doctor dhoondhein" oninput="aptSearch(this.value)">
+   <div id="ap-list"></div></div>`);
+  aptList();
+};
+window.aptAct=function(id){
+  const x=_a.find(z=>z.id===id);if(!x)return;
+  const B=(l,f,c)=>`<button class="btn" style="margin:0 0 8px;${c?'background:'+c+'!important;color:#fff!important':''}" onclick="${f}">${l}</button>`;
+  openInfo(esc(x.name),`<div style="text-align:left"><small style="color:var(--sub-text)">${esc(fmtD(x.date))}${x.time?' · '+esc(fmtT(x.time)):''}${x.doc?' · '+esc(x.doc):''}</small><div style="margin-top:10px">
+   ${B('✓ Aaya (visit hua)',"aptSet('"+id+"','came')",'#10b981')}${B('Nahi aaya',"aptSet('"+id+"','miss')",'#f59e0b')}${B('Cancel karein',"aptSet('"+id+"','cancel')",'#6b7280')}${stOf(x)!=='book'?B('↩ Wapas "Booked" karein',"aptSet('"+id+"','book')",'#3b82f6'):''}
+   ${B('🕒 Tareekh / waqt badlein',"aptNew('"+x.kind+"','"+id+"')",'#2b2b2f')}${B('🗑 Hata dein',"aptDel('"+id+"')",'#ef4444')}</div></div>`);
+};
+window.aptSet=async function(id,st){await load();const x=_a.find(z=>z.id===id);if(!x)return;x.st=st;x.done=st==='came'?1:0;
+  if(st==='came'&&x.kind!=='refill'&&!x.fee){const f=prompt('Fees kitni li? (khali chorein to skip)','');if(f!==null&&+f>0)x.fee=Math.round(+f)}
+  await save();aptOpen()};
+window.aptNew=async function(kind,id){
+  await load();const e=id?_a.find(z=>z.id===id):null,r=kind==='refill',c=e||{};
+  const names=[...new Map(_a.map(x=>[x.name,x])).values()];
+  openInfo(e?'🕒 Badlav':(r?'💊 Dawai refill yaad-dehani':'📅 Nayi appointment'),`<div style="text-align:left">
+   <input id="ap-n" ${IB} list="ap-dl" placeholder="Naam *" maxlength="40" value="${esc(c.name||'')}" onchange="aptFill(this.value)">
+   <datalist id="ap-dl">${names.map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist>
+   <input id="ap-p" ${IB} placeholder="WhatsApp number *" inputmode="tel" maxlength="20" value="${esc(c.phone||'')}">
+   ${r?`<input id="ap-m" ${IB} placeholder="Dawai ka naam (jaise Glucophage)" maxlength="40" value="${esc(c.note||'')}"><input id="ap-k" ${IB} type="number" inputmode="numeric" placeholder="Kitne din ki dawai di? (jaise 30)" value="30">`
+      :`<div style="display:flex;gap:8px"><input id="ap-d" type="date" ${IB} value="${esc(c.date||today())}"><input id="ap-t" type="time" ${IB} value="${esc(c.time||'17:00')}"></div>
+         <input id="ap-o" ${IB} placeholder="Doctor / kis se milna hai (optional)" maxlength="40" value="${esc(c.doc||'')}">
+         <input id="ap-m" ${IB} placeholder="Kis liye? (optional)" maxlength="60" value="${esc(c.note||'')}">
+         <input id="ap-f" ${IB} type="number" inputmode="numeric" placeholder="Fees Rs (optional)" value="${c.fee||''}">`}
+   <button class="btn" onclick="aptSave('${kind}','${id||''}')">Save karein</button>
+   <p style="font-size:12px;color:var(--sub-text);margin:8px 0 0">${r?'Dawai khatam hone se 2 din pehle yaad-dehani lagegi.':'Appointment se 1 din pehle aur usi din reminder bhejne ka option milega.'}</p></div>`);
+};
+window.aptFill=function(n){const x=[..._a].reverse().find(z=>z.name===n);if(!x)return;const p=document.getElementById('ap-p');if(p&&!p.value)p.value=x.phone||'';const o=document.getElementById('ap-o');if(o&&!o.value)o.value=x.doc||''};
+window.aptSave=async function(kind,id){
+  const V=i=>{const e=document.getElementById(i);return e?(e.value||'').trim():''};
+  const name=V('ap-n').slice(0,40),phone=V('ap-p').slice(0,20),note=V('ap-m').slice(0,60),doc=V('ap-o').slice(0,40),fee=Math.max(0,Math.round(+V('ap-f')||0));
+  if(!name||!phone)return alert('Naam aur WhatsApp number likhein.');
+  let date,time='';
+  if(kind==='refill'){const k=Math.floor(+V('ap-k')||0);if(k<1||k>365)return alert('Din 1 se 365 ke beech likhein.');date=addDays(today(),Math.max(0,k-2))}
+  else{date=V('ap-d');time=V('ap-t');if(!date)return alert('Tareekh chunein.')}
+  await load();
+  if(kind!=='refill'){const cl=_a.find(z=>z.id!==id&&z.kind!=='refill'&&stOf(z)==='book'&&z.date===date&&z.time===time&&(z.doc||'')===doc);if(cl&&!confirm('⚠️ Is waqt par pehle se '+cl.name+' ki appointment hai. Phir bhi save karein?'))return}
+  if(id){const x=_a.find(z=>z.id===id);if(!x)return;Object.assign(x,{name,phone,date,time,note,doc,fee:fee||0,rem:0,st:'book',done:0})}
+  else{if(_a.length>=300)return alert('300 se zyada entries nahi ho sakti. Purani hata dein.');_a.push({id:'a'+Date.now().toString(36),kind,name,phone,date,time,note,doc,fee:fee||0,rem:0,st:'book',done:0})}
+  await save();try{audit('Appointment',name+' '+date)}catch(e){}
+  toast('✅ Save ho gaya');aptOpen();
+};
+window.aptWA=async function(id){
+  await load();const x=_a.find(z=>z.id===id);if(!x)return;
+  const n=(()=>{try{return waNum(x.phone)}catch(e){return ''}})();if(!n)return alert('Number theek nahi.');
+  x.rem=1;await save();window.open('https://wa.me/'+n+'?text='+encodeURIComponent(msg(x)),'_blank');setTimeout(aptOpen,400);
+};
+window.aptNext=async function(){await load();const x=due()[0];if(!x)return toast('Sab ko reminder ja chuka ✓');aptWA(x.id)};
+window.aptDel=async function(id){if(!confirm('Hata dein?'))return;await load();_a=_a.filter(z=>z.id!==id);await save();aptOpen()};
+/* app khulne par yaad dilao (din mein ek baar) */
+let _ck='';
+async function check(){
+  try{
+    if(currentUserRole!=='Owner'||typeof activeOwnerUid==='undefined'||!activeOwnerUid)return;
+    const k=today();if(_ck===k)return;_ck=k;
+    await load();const n=due().length;if(!n)return;
+    const m='📅 '+n+' appointment/refill ka reminder baaqi hai';
+    toast(m+' — Accounts → Appointment');try{ncPush('📅',m)}catch(e){}
+  }catch(e){}
+}
+window.aptCheck=check;
+setInterval(()=>{if(_ck!==today())setTimeout(check,3000)},20000);
+/* Icons: Accounts + (medical+appointment ho to) Dashboard */
+const _ra=renderAccounts;
+renderAccounts=function(){_ra.apply(this,arguments);
+  try{const q=document.querySelector('#ac-secs3 .quick');if(!q||q.querySelector('.q-ap')||!can('Owner'))return;
+    q.insertAdjacentHTML('beforeend','<button class="q-btn q-ap" onclick="aptOpen()"><span class="q-ic" style="background:rgba(16,185,129,.22)">📅</span><span>Appointment</span></button>')}catch(e){}
+};
+const _rq=renderQuick;
+renderQuick=function(){_rq.apply(this,arguments);
+  try{if(bizType!=='medapt')return;const g=document.getElementById('quick-grid');if(!g||g.querySelector('.q-ap2')||!can('Owner'))return;
+    const b='<button class="q-btn q-ap2" onclick="aptOpen()"><span class="q-ic" style="background:rgba(16,185,129,.22)">📅</span><span>Appointment</span></button>';const m=g.querySelector('.q-more');if(m)m.insertAdjacentHTML('beforebegin',b);else g.insertAdjacentHTML('afterbegin',b)}catch(e){}
+};
+})();
+
+/* ===== p115: Branch ki qism chunna, Bill split, Waiter, Service charge, Stock transfer ===== */
+(function(){
+const R=n=>Math.round(+n||0).toLocaleString('en-US');
+const IB='class="input-box" style="margin-bottom:8px"';
+const BTN=(c)=>'background:'+c+'!important;color:#fff!important';
+/* ---------- A) Branch: qism chuno + qism badalne par chetawani ---------- */
+addBranch=async function(){
+  if(currentUserRole!=='Owner')return;
+  if(!lim().branch)return upgradeMsg('Kai dukaanein (branches) Pro plan me hain.');
+  if(branches.length>=4)return alert('Zyada se zyada 5 dukaanein (1 main + 4 branches).');
+  const nm=prompt('Nayi branch ka naam:',(homeName||'')+' - ');
+  if(!nm||!nm.trim())return;
+  window._brNm=nm.trim().slice(0,40);
+  openInfo('Is branch ki qism chunein','<div style="text-align:left"><small style="color:var(--sub-text)">Nayi branch khali shuru hoti hai. Aapki maujooda dukaan ka koi data nahi badalta, aur wapas switch karne par sab wahin milta hai.</small><div style="display:grid;gap:8px;margin-top:10px">'
+    +Object.keys(BT).map(k=>`<button type="button" class="settings-menu-item" style="margin:0" onclick="brMake('${k}')"><span>${BT[k].i} ${esc(BT[k].l)}</span><span>›</span></button>`).join('')+'</div></div>');
+};
+window.brMake=async function(k){
+  if(!BT[k]||!window._brNm)return;closeInfo();
+  const id=homeStore+'_'+Math.random().toString(36).slice(2,6),nm=window._brNm;window._brNm='';
+  try{
+    await fb.F.setDoc(fb.F.doc(fb.db,'stores',id,'meta','store'),{storeName:nm,bizType:k,createdAt:Date.now()});
+    await fb.F.setDoc(fb.F.doc(fb.db,'stores',homeStore,'meta','store'),{branches:fb.F.arrayUnion({id,name:nm})},{merge:true});
+    toast('Branch ban gayi ✓ ('+BT[k].l+')');
+  }catch(e){showErr(e)}
+};
+const _bs=btSet;
+btSet=function(k){
+  if(BT[k]&&k!==bizType&&can('Owner')&&Object.keys(inventoryStock||{}).length>0){
+    if(!confirm('⚠️ Is dukaan mein pehle se maal aur data hai.\nQism badalne se data delete nahi hota, lekin fields aur hisaab ka andaaz badal jata hai.\nAlag karobar ke liye behtar hai "Nayi branch" banayein (Settings → Branches).\n\nPhir bhi qism badalni hai?'))return;
+  }
+  return _bs.apply(this,arguments);
+};
+/* ---------- B) Bill split (barabar baantna) ---------- */
+window.splitBillOpen=function(){
+  const t=+currentCartTotal||0;if(t<=0)return toast('Cart khali hai');
+  openInfo('✂️ Bill baantein',`<div style="text-align:left"><p style="margin:0 0 8px">Total: <b>Rs ${R(t)}</b></p>
+   <input id="sb-n" ${IB} type="number" inputmode="numeric" min="2" max="30" value="2" oninput="splitBillCalc()" placeholder="Kitne log?">
+   <div id="sb-out" style="margin-top:6px"></div></div>`);
+  splitBillCalc();
+};
+window.splitBillCalc=function(){
+  const t=+currentCartTotal||0,n=Math.max(2,Math.min(30,Math.floor(+(document.getElementById('sb-n')||{}).value||2))),each=Math.ceil(t/n),last=t-each*(n-1);
+  const el=document.getElementById('sb-out');if(!el)return;
+  el.innerHTML=`<div class="list-item" style="display:flex;justify-content:space-between"><span>Har ek ke</span><b>Rs ${R(each)}</b></div>`+(last!==each?`<div class="list-item" style="display:flex;justify-content:space-between"><span>Aakhri shakhs ke</span><b>Rs ${R(last)}</b></div>`:'')+`<p style="font-size:12px;color:var(--sub-text);margin:8px 0 0">Ye sirf hisaab dikhata hai. Bill ek hi banega; jitna har ek de, wo aap wasool karein.</p>`;
+};
+/* ---------- C) Waiter ---------- */
+const wKey='ms_waiter';
+function wNames(){let a=[];try{a=JSON.parse(localStorage.getItem('ms_waiters')||'[]')}catch(e){}return a}
+function injectCart(){
+  try{
+    const rb=document.getElementById('rest-box');
+    if(rb&&!document.getElementById('rest-waiter')){
+      const row=rb.firstElementChild;
+      if(row){const i=document.createElement('input');i.id='rest-waiter';i.className='light-input';i.setAttribute('list','rest-wl');i.placeholder='Waiter ka naam';i.maxLength=30;i.style.cssText='font-size:15px;margin:0 0 8px;width:100%';
+        try{i.value=localStorage.getItem(wKey)||''}catch(e){}
+        i.onchange=()=>{const v=i.value.trim();try{localStorage.setItem(wKey,v);if(v){const a=wNames().filter(x=>x!==v);a.unshift(v);localStorage.setItem('ms_waiters',JSON.stringify(a.slice(0,12)))}}catch(e){}};
+        const dl=document.createElement('datalist');dl.id='rest-wl';dl.innerHTML=wNames().map(n=>`<option value="${esc(n)}">`).join('');
+        row.after(i);i.after(dl)}
+    }
+    const hb=[...document.querySelectorAll('#cart-modal button')].find(b=>/holdBill/.test(b.getAttribute('onclick')||''));
+    if(hb&&!document.getElementById('sb-btn')){const b=document.createElement('button');b.id='sb-btn';b.className='btn btn-sm';b.style.cssText='background:#2b2b2f!important;color:#fff!important;margin:6px 0';b.textContent='✂️ Bill baantein (barabar)';b.onclick=splitBillOpen;hb.after(b)}
+  }catch(e){}
+}
+const _ocm=openCartModal;
+openCartModal=function(){const r=_ocm.apply(this,arguments);setTimeout(injectCart,40);return r};
+const _rm=restMeta;
+restMeta=function(){const r=_rm.apply(this,arguments);try{if(bizType==='restaurant'){const w=((document.getElementById('rest-waiter')||{}).value||'').trim().slice(0,30);if(w)r.waiter=w}}catch(e){}return r};
+window.waiterReport=function(){
+  const t=dayKey(),m=t.slice(0,7),g={};
+  (transactionHistory||[]).filter(x=>x.type==='SELL'&&!x.returned).forEach(x=>{
+    const w=x.waiter||'(naam nahi likha)',a=g[w]||(g[w]={td:0,tc:0,md:0,mc:0});
+    if(x.day===t){a.td+=+x.price||0;a.tc++}if(String(x.day||'').slice(0,7)===m){a.md+=+x.price||0;a.mc++}});
+  const l=Object.keys(g).sort((a,b)=>g[b].md-g[a].md);
+  openInfo('👨‍🍳 Waiter ki sale',`<div style="text-align:left">${l.length?l.map(w=>`<div class="list-item" style="display:flex;justify-content:space-between;gap:8px"><span><b>${esc(w)}</b><br><small style="color:var(--sub-text)">Aaj: ${g[w].tc} bill · Rs ${R(g[w].td)}</small></span><span style="text-align:right"><b>Rs ${R(g[w].md)}</b><br><small style="color:var(--sub-text)">is mahine · ${g[w].mc} bill</small></span></div>`).join(''):'<p style="color:var(--sub-text)">Abhi koi bill nahi.</p>'}
+   <p style="font-size:12px;color:var(--sub-text);margin:10px 0 0">Ye aakhri 200 bills ke hisaab se hai. Waiter ka naam cart mein likhna hota hai.</p></div>`);
+};
+/* ---------- D) Service charge (sirf Dine-in, Owner tay karta hai) ---------- */
+let _svc=0;
+async function svcLoad(){try{const s=await fb.F.getDoc(dref('meta','store'));const v=s.exists()?+s.data().svcPct:0;_svc=(v>0&&v<=30)?v:0}catch(e){}}
+window.svcChargeAmt=function(){
+  try{if(bizType!=='restaurant'||!(_svc>0))return 0;const ty=(document.getElementById('rest-type')||{}).value||'Dine-in';if(ty!=='Dine-in')return 0;
+    return Math.round(Math.max(0,currentSubtotal-getDiscount())*_svc/100)}catch(e){return 0}
+};
+window.svcOpen=async function(){
+  if(!can('Owner'))return alert('Ye sirf Owner tay kar sakta hai.');
+  await svcLoad();
+  openInfo('🧾 Service charge',`<div style="text-align:left"><small style="color:var(--sub-text)">Sirf <b>Dine-in</b> bills par, discount ke baad ki raqam par lagta hai. 0 likhein to band.</small>
+   <input id="sv-p" ${IB} type="number" inputmode="decimal" min="0" max="30" step="0.5" value="${_svc}" placeholder="Percent (jaise 5)" style="margin-top:10px">
+   <button class="btn" onclick="svcSave()">Save karein</button>
+   <p style="font-size:12px;color:var(--sub-text);margin:8px 0 0">Ye raqam bill ke total aur sale mein shamil hoti hai. Bill wapas (return) karne par ye alag se wapas nahi hoti.</p></div>`);
+};
+window.svcSave=async function(){
+  const v=Math.max(0,Math.min(30,+document.getElementById('sv-p').value||0));
+  try{await fb.F.setDoc(dref('meta','store'),{svcPct:v},{merge:true});_svc=v;try{audit('Service charge',v+'%')}catch(e){}toast(v>0?'✅ Service charge '+v+'%':'Service charge band');closeInfo();try{recalcCart()}catch(e){}}catch(e){showErr(e)}
+};
+const _rc=recalcCart;
+recalcCart=function(reset){
+  _rc.apply(this,arguments);
+  try{
+    const s=svcChargeAmt(),id='cart-svc-line';let el=document.getElementById(id);
+    if(s>0){
+      currentCartTotal=fmt(currentCartTotal+s);
+      document.getElementById('summary-total').innerText='Rs '+currentCartTotal;document.getElementById('btn-total-text').innerText='Rs '+currentCartTotal;
+      if(reset===true||document.getElementById('btn-exact').classList.contains('active'))document.getElementById('amount-received-input').value=currentCartTotal;
+      onAmountReceivedInput();onUdhaarPaidInput();try{splitRefresh()}catch(e){}
+      if(!el){const t=document.getElementById('summary-total');const row=t&&t.closest('.summary-row,div');el=document.createElement('div');el.id=id;el.style.cssText='display:flex;justify-content:space-between;font-size:14px;margin:4px 0';if(row&&row.parentNode)row.parentNode.insertBefore(el,row)}
+      if(el)el.innerHTML='<span>Service charge ('+_svc+'%)</span><span>Rs '+s+'</span>';
+    }else if(el)el.remove();
+  }catch(e){}
+};
+const _fr=fillReceipt;
+fillReceipt=function(r){
+  _fr.apply(this,arguments);
+  try{if(r&&r.svc>0){const tb=document.getElementById('rec-totals');const ln=[...tb.querySelectorAll('.rec-line')].find(x=>x.firstChild&&/^TOTAL$/.test(x.firstChild.textContent));
+    const h='<div class="rec-line"><span>Service charge</span><span>Rs '+fmt(r.svc)+'</span></div>';if(ln)ln.insertAdjacentHTML('beforebegin',h);else tb.insertAdjacentHTML('afterbegin',h)}}catch(e){}
+};
+/* ---------- E) Stock transfer (branch se branch) ---------- */
+let _tlog=[];
+window.trfOpen=async function(){
+  if(!can('Owner'))return alert('Stock transfer sirf Owner kar sakta hai.');
+  const all=[{id:homeStore,name:homeName||'Main'}].concat(branches).filter(b=>b.id!==activeOwnerUid);
+  if(!all.length)return alert('Transfer ke liye pehle doosri branch banayein (Settings → Branches).');
+  const names=Object.keys(inventoryStock||{}).sort((a,b)=>a.localeCompare(b));
+  if(!names.length)return alert('Is dukaan mein koi maal nahi.');
+  openInfo('🔀 Stock transfer',`<div style="text-align:left"><small style="color:var(--sub-text)">Maal is dukaan se doosri branch mein jata hai. Is dukaan ka stock kam hoga, wahan ka barhega.</small>
+   <select id="tr-to" ${IB} style="margin-top:10px">${all.map(b=>`<option value="${esc(b.id)}">➡️ ${esc(b.name)}</option>`).join('')}</select>
+   <input id="tr-p" ${IB} list="tr-dl" placeholder="Maal ka naam" oninput="trHint()"><datalist id="tr-dl">${names.slice(0,500).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+   <input id="tr-q" ${IB} type="number" inputmode="decimal" min="0" placeholder="Kitni quantity?">
+   <div id="tr-h" style="font-size:12px;color:var(--sub-text);margin-bottom:8px"></div>
+   <button class="btn" id="tr-go" onclick="trGo()">Transfer karein</button>
+   <button class="btn btn-sm" style="${BTN('#2b2b2f')};margin-top:8px" onclick="trLog()">📜 Pichle transfers</button></div>`);
+};
+window.trHint=function(){const n=(document.getElementById('tr-p')||{}).value,it=inventoryStock[n],h=document.getElementById('tr-h');if(h)h.textContent=it?('Yahan maujood: '+it.qty):''};
+window.trGo=async function(){
+  const to=document.getElementById('tr-to').value,name=(document.getElementById('tr-p').value||'').trim(),q=Math.round((+document.getElementById('tr-q').value||0)*1000)/1000,it=inventoryStock[name];
+  if(!it)return alert('Ye maal is dukaan mein nahi mila.');
+  if(!(q>0))return alert('Quantity likhein.');
+  if(q>(+it.qty||0))return alert('Itna stock nahi hai (maujood: '+it.qty+').');
+  const bn=(branches.concat([{id:homeStore,name:homeName||'Main'}]).find(b=>b.id===to)||{}).name||to;
+  if(!confirm('"'+name+'" ki '+q+' quantity "'+bn+'" ko bhejni hai?'))return;
+  const go=document.getElementById('tr-go');if(go){go.disabled=true;go.textContent='Ho raha hai…'}
+  try{
+    const f=fb.F,col=f.collection(fb.db,'stores',to,'products'),sn=await f.getDocs(col);
+    let tgt=null;sn.docs.forEach(d=>{const x=d.data();if(!tgt&&String(x.name||'').trim().toLowerCase()===name.toLowerCase())tgt={id:d.id,d:x}});
+    const b=newBatch();
+    b.update(dref('products',it.id),{qty:inc(-q)});
+    if(tgt)b.update(f.doc(fb.db,'stores',to,'products',tgt.id),{qty:inc(q)});
+    else b.set(f.doc(f.collection(fb.db,'stores',to,'products')),{name,code:'',costPrice:it.costPrice||0,sellPrice:it.sellPrice||0,wholesalePrice:it.wholesalePrice||0,qty:q,low:it.low||0,pack:it.pack||1,category:it.category||'',attrs:it.attrs||{}});
+    commit(b);
+    try{it.qty=Math.round((it.qty-q)*1000)/1000;renderInventoryList();filterPosItems()}catch(e){}
+    try{const s=await f.getDoc(dref('meta','transfers'));const l=s.exists()&&Array.isArray(s.data().list)?s.data().list:[];l.unshift({ts:Date.now(),to:bn,name,qty:q,by:currentName||''});await f.setDoc(dref('meta','transfers'),{list:l.slice(0,100)},{merge:true})}catch(e){}
+    try{audit('Stock transfer',name+' x'+q+' → '+bn)}catch(e){}
+    toast('✅ '+q+' '+name+' → '+bn);closeInfo();
+  }catch(e){showErr(e);const g=document.getElementById('tr-go');if(g){g.disabled=false;g.textContent='Transfer karein'}}
+};
+window.trLog=async function(){
+  try{const s=await fb.F.getDoc(dref('meta','transfers'));_tlog=s.exists()&&Array.isArray(s.data().list)?s.data().list:[]}catch(e){_tlog=[]}
+  openInfo('📜 Pichle transfers',`<div style="text-align:left">${_tlog.length?_tlog.map(x=>`<div class="list-item"><span><b>${esc(x.name)}</b> × ${esc(String(x.qty))}<br><small style="color:var(--sub-text)">➡️ ${esc(x.to)} · ${new Date(x.ts).toLocaleDateString()} · ${esc(x.by||'')}</small></span></div>`).join(''):'<p style="color:var(--sub-text)">Abhi koi nahi.</p>'}</div>`);
+};
+/* ---------- Accounts icons ---------- */
+const _ra=renderAccounts;
+renderAccounts=function(){_ra.apply(this,arguments);
+  try{const q=document.querySelector('#ac-secs3 .quick');if(!q||q.querySelector('.q-p115')||!can('Owner'))return;
+    let h='<span class="q-p115" style="display:none"></span>';
+    const B=(cls,fn,ic,l,col)=>`<button class="q-btn ${cls}" onclick="${fn}"><span class="q-ic" style="background:${col}">${ic}</span><span>${l}</span></button>`;
+    if(branches&&branches.length)h+=B('q-tr','trOpen()','🔀','Stock transfer','rgba(99,102,241,.22)');
+    if(bizType==='restaurant'){h+=B('q-wt','waiterReport()','👨‍🍳','Waiter sale','rgba(245,158,11,.22)')+B('q-sv','svcOpen()','🧾','Service charge','rgba(16,185,129,.22)')}
+    q.insertAdjacentHTML('beforeend',h)}catch(e){}
+};
+setTimeout(svcLoad,6000);setInterval(()=>{if(activeOwnerUid&&bizType==='restaurant')svcLoad()},120000);
+})();
+
 </script>
 </body>
 </html>
